@@ -1,0 +1,10 @@
+class: CartItem
+table: cart_item
+fields:
+  cart: Cart?, relation(onDelete=Cascade)
+  product: Product?, relation(onDelete=Cascade)
+  quantity: int
+indexes:
+  cart_item_cart_product_unique_idx:
+    fields: cartId, productId
+    unique: true

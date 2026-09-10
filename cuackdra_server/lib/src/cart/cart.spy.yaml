@@ -1,0 +1,8 @@
+class: Cart
+table: cart
+fields:
+  serverUser: ServerUser?, relation(onDelete=Cascade)
+indexes:
+  cart_server_user_unique_idx:
+    fields: serverUserId
+    unique: true

@@ -1,0 +1,6 @@
+class: LoyaltyReward
+table: loyalty_reward
+fields:
+  name: String
+  cuacksCost: int
+  imageUrl: String

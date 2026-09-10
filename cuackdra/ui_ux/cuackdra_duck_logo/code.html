@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="duckGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEE08B" />
+      <stop offset="100%" stop-color="#FACC15" />
+    </linearGradient>
+    <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74" />
+      <stop offset="100%" stop-color="#FB923C" />
+    </linearGradient>
+    <filter id="softGlow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#F59E0B" flood-opacity="0.15" />
+    </filter>
+  </defs>
+  <!-- Background Circle -->
+  <circle cx="100" cy="100" r="92" fill="#FEFCE8" stroke="#FEF08A" stroke-width="4"/>
+  <!-- Duck Body -->
+  <path d="M60 115 C55 90, 85 85, 105 95 C120 102, 140 102, 150 112 C162 124, 155 145, 135 152 C105 160, 65 155, 60 115 Z" fill="url(#duckGrad)" filter="url(#softGlow)" />
+  <!-- Duck Tail -->
+  <path d="M58 116 C48 112, 42 100, 48 94 C54 88, 62 100, 65 106 Z" fill="#FACC15" />
+  <!-- Duck Head -->
+  <circle cx="128" cy="80" r="28" fill="url(#duckGrad)" />
+  <!-- Duck Cheek Blush -->
+  <ellipse cx="120" cy="90" rx="6" ry="4" fill="#FCA5A5" opacity="0.6"/>
+  <!-- Duck Eye -->
+  <circle cx="132" cy="74" r="4.5" fill="#1E293B" />
+  <circle cx="134" cy="72" r="1.5" fill="#FFFFFF" />
+  <!-- Duck Beak -->
+  <path d="M148 78 C158 76, 172 82, 166 88 C158 92, 148 88, 146 84 Z" fill="url(#beakGrad)" />
+  <!-- Bubble decoration -->
+  <circle cx="68" cy="62" r="8" fill="#BAE6FD" opacity="0.7"/>
+  <circle cx="82" cy="48" r="5" fill="#BAE6FD" opacity="0.5"/>
+</svg>

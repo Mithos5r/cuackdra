@@ -1,0 +1,6 @@
+class: ProductFeature
+table: product_feature
+fields:
+  label: String
+  icon: String
+  product: Product?, relation(onDelete=Cascade)

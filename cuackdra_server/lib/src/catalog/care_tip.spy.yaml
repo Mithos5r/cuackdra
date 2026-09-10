@@ -1,0 +1,5 @@
+class: CareTip
+table: care_tip
+fields:
+  tip: String
+  product: Product?, relation(onDelete=Cascade)

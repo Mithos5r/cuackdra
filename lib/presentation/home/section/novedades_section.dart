@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+
+import 'package:test_scene_flutter/presentation/home/section/widgets/home_section/home_section_horizontal_scroll.dart';
+import 'package:test_scene_flutter/presentation/home/section/widgets/home_section/home_section_title.dart';
+
+import '../../../domain/home_domain.dart';
+import '../../../l10n/app_localizations.dart';
+import 'widgets/product_card_compact.dart';
+
+class NovedadesSection extends StatelessWidget {
+  final HomeContentDomain domain;
+
+  const NovedadesSection({super.key, required this.domain});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HomeSectionTitle(title: AppLocalizations.of(context).navNovedades),
+        HomeSectionHorizontalScroll(
+          children: (constraints, standardWidth) {
+            return domain.novedades
+                .map(
+                  (product) => Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: ProductCardCompact(
+                      product: product,
+                      width: standardWidth.clamp(120, 160),
+                    ),
+                  ),
+                )
+                .toList();
+          },
+        ),
+      ],
+    );
+  }
+}

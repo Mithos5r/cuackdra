@@ -1,0 +1,3 @@
+exception: CuackServerException
+fields:
+  code: String

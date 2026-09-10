@@ -1,0 +1,6 @@
+class: ProductSpec
+table: product_spec
+fields:
+  label: String
+  value: String
+  product: Product?, relation(onDelete=Cascade)

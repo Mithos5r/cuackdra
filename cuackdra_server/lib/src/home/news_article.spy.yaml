@@ -1,0 +1,8 @@
+class: NewsArticle
+table: news_article
+fields:
+  title: String
+  excerpt: String
+  category: String
+  imageUrl: String
+  date: DateTime

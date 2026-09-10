@@ -1,0 +1,7 @@
+class: OrderPage
+fields:
+  items: List<OrderView>
+  totalCount: int
+  page: int
+  pageSize: int
+  hasMore: bool

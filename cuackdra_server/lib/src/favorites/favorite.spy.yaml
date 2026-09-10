@@ -1,0 +1,9 @@
+class: Favorite
+table: favorite
+fields:
+  serverUser: ServerUser?, relation(onDelete=Cascade)
+  product: Product?, relation(onDelete=Cascade)
+indexes:
+  favorite_user_product_unique_idx:
+    fields: serverUserId, productId
+    unique: true

@@ -1,0 +1,241 @@
+{
+  "@@locale": "es",
+  "appTitle": "Cuackdra",
+  "@appTitle": {
+    "description": "Título de la aplicación"
+  },
+  "tabHome": "Inicio",
+  "tabCatalog": "Catálogo",
+  "tabProfile": "Perfil",
+  "navNovedades": "Novedades",
+  "navMasVendidos": "Más vendidos",
+  "navCuackticias": "Cuackticias",
+  "cuackPoints": "Cuacks",
+  "productPoints": "+{points} Cuacks",
+  "@productPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "wishlist": "Favoritos",
+  "add": "Añadir",
+  "buyNow": "Comprar ahora",
+  "buyNowWithPrice": "Comprar ahora · {price}",
+  "@buyNowWithPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "quantity": "Cantidad",
+  "searchHint": "Buscar patitos...",
+  "searchResults": "Mostrando {count} patitos listos para nadar",
+  "@searchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchResultsFor": "{count} resultados para \"{query}\"",
+  "@searchResultsFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAll": "Todos ({count})",
+  "@filterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterClasicos": "Clásicos",
+  "filterProfesiones": "Profesiones",
+  "filterFantasia": "Fantasía",
+  "filterCine": "Cine & Series",
+  "filterOro": "Edición Oro",
+  "freeShipping": "ENVÍO GRATIS +$20",
+  "heroModelsCount": "+{count} modelos",
+  "@heroModelsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcome": "Bienvenido a\nCuackdra! 🦆",
+  "heroSubtitle": "Los patitos de goma más adorables\ndel estanque.",
+  "exploreLagoon": "Explorar laguna",
+  "clubCuackdra": "Club Cuackdra",
+  "clubDescription": "+12,000 coleccionistas ya acumulan Cuacks.",
+  "profile": "Perfil",
+  "myAccount": "Tu cuenta",
+  "profileData": "Datos de Perfil",
+  "myOrders": "Mis Pedidos",
+  "ordersSummary": "{count} pedidos, {inTransit} en camino",
+  "@ordersSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "inTransit": {
+        "type": "int"
+      }
+    }
+  },
+  "myCart": "Mi Carrito",
+  "cartItems": "{count} items",
+  "@cartItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myCuacks": "Mis Cuacks y Recompensas",
+  "favoriteDucks": "Patitos Favoritos",
+  "favoriteCount": "{count} favoritos",
+  "@favoriteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings": "Ajustes y Alertas de Drops",
+  "logout": "Cerrar Sesión Segura",
+  "loginRegister": "Iniciar Sesión / Registrarse",
+  "cancel": "Cancelar",
+  "comingSoon": "¡Próximamente!",
+  "productUnavailable": "Producto no disponible.",
+  "view360Title": "Vista 360°",
+  "viewer360Label": "360 Interactivo",
+  "editionLimited": "Edición Limitada Coleccionable",
+  "serialBadge": "#{serial} / {total}",
+  "@serialBadge": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addedToCart": "Patito añadido al carrito 🦆",
+  "goToCheckout": "Enviando a la pasarela de pago...",
+  "descripcionTab": "Descripción",
+  "especificacionesTab": "Especificaciones",
+  "cuidadosTab": "Cuidados",
+  "productDescription": "{description}\n\nColecciónala junto a sus compañeras de la {series} y haz crecer tu estanque. Cada patito es único, por eso lleva su número de serie grabado.",
+  "@productDescription": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      },
+      "series": {
+        "type": "String"
+      }
+    }
+  },
+  "communityReview": "Reseña de la comunidad",
+  "reviewsCount": "· {count} reseñas",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewQuote": "\"{comment}\"",
+  "@reviewQuote": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewAuthor": "— {author}",
+  "@reviewAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerHint": "Gira y haz zoom en 3D",
+  "viewerUnavailable": "No se pudo cargar la vista 3D.",
+  "vipLabel": "Coleccionista VIP",
+  "welcomeUser": "Hola, {name}!",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ducksHome": "Patos en Casa",
+  "cuacksClub": "Cuacks Club",
+  "ordersMade": "Pedidos Hechos",
+  "loyaltyTitle": "Mis Cuacks",
+  "cuacksAvailable": "Cuacks Disponibles",
+  "loyaltyProgress": "{percent}% hacia tu recompensa: {reward}",
+  "@loyaltyProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "reward": {
+        "type": "String"
+      }
+    }
+  },
+  "redeemPoints": "Canjear Cuacks",
+  "activeOrder": "Pedido en curso",
+  "trackOrder": "Rastrear",
+  "orderDelivery": "Cuack Delivery · {eta}",
+  "@orderDelivery": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "footerVersion": "Cuackdra App v2.4.0 · Hecho con duck para coleccionistas",
+  "patobot": "Patobot",
+  "patobotSupport": "Soporte 24/7 · Respondemos al instante",
+  "patobotMini": "Patobot: soporte 24/7",
+  "clubCuackBadge": "Club Cuack",
+  "keepYourPond": "No pierdas tu estanque!",
+  "syncText": "Sincroniza tu colección en todos tus\ndispositivos y no pierdas tus Cuacks.",
+  "share": "Compartir",
+  "favoriteAdd": "Agregar a favoritos",
+  "favoriteRemove": "Quitar de favoritos",
+  "loading": "Cargando...",
+  "retry": "Reintentar",
+  "errorLoadingContent": "No se pudo cargar el contenido. Revisa tu conexión e inténtalo de nuevo.",
+  "loginRequired": "Necesitas iniciar sesión para continuar.",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "forgotPasswordDescription": "Ingresa tu correo y te enviaremos un código para restablecer tu contraseña.",
+  "sendCode": "Enviar código",
+  "verificationCodeSent": "Código enviado. Revisa tu correo.",
+  "verificationCode": "Código de verificación",
+  "newPassword": "Nueva contraseña",
+  "confirmPassword": "Confirmar contraseña",
+  "passwordsMismatch": "Las contraseñas no coinciden.",
+  "resetPassword": "Restablecer contraseña",
+  "passwordResetSuccess": "Tu contraseña se restableció correctamente.",
+  "backToProfile": "Volver al perfil",
+  "cartEmpty": "Tu carrito está vacío.",
+  "email": "Correo electrónico"
+}

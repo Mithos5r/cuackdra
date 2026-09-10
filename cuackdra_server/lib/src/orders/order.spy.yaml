@@ -1,0 +1,11 @@
+class: Order
+table: order
+fields:
+  serverUser: ServerUser?, relation(onDelete=Cascade)
+  status: OrderStatus
+  totalCents: int
+  eta: DateTime?
+  createdAt: DateTime
+indexes:
+  order_user_created_idx:
+    fields: serverUserId, createdAt

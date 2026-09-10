@@ -1,0 +1,5 @@
+class: CartView
+fields:
+  items: List<CartItemView>
+  totalCents: int
+  itemCount: int

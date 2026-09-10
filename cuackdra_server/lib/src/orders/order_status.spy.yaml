@@ -1,0 +1,7 @@
+enum: OrderStatus
+serialized: byName
+values:
+  - preparing
+  - in_transit
+  - delivered
+  - cancelled

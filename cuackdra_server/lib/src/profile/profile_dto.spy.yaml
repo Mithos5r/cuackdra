@@ -1,0 +1,8 @@
+class: Profile
+fields:
+  user: ProfileUser
+  loyalty: LoyaltySummary
+  activeOrderCount: int
+  inTransitCount: int
+  cartItemCount: int
+  favoriteCount: int

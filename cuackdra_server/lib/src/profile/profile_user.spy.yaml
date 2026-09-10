@@ -1,0 +1,10 @@
+class: ProfileUser
+fields:
+  name: String
+  email: String
+  level: String
+  levelLabel: String
+  ducksInHome: int
+  cuacksClub: int
+  avatarUrl: String?
+  ordersMade: int

@@ -1,0 +1,7 @@
+class: Review
+table: review
+fields:
+  author: String
+  rating: double
+  comment: String
+  product: Product?, relation(onDelete=Cascade)

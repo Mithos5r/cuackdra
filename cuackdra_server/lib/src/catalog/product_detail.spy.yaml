@@ -1,0 +1,7 @@
+class: ProductDetail
+fields:
+  product: Product
+  features: List<ProductFeature>
+  specs: List<ProductSpec>
+  careTips: List<String>
+  reviews: List<Review>

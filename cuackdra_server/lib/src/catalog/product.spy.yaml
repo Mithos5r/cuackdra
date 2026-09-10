@@ -1,0 +1,25 @@
+class: Product
+table: product
+fields:
+  name: String
+  descriptionShort: String
+  descriptionFull: String
+  series: String
+  priceCents: int
+  originalPriceCents: int?
+  ratingScore: double
+  reviewCount: int
+  cuackPoints: int
+  imageUrl: String
+  gallery: List<String>
+  badges: List<String>
+  tintColorHex: String?
+  serialNumber: int?
+  totalEdition: int?
+  published: bool
+  category: Category?, relation(optional)
+indexes:
+  product_category_idx:
+    fields: categoryId
+  product_rating_idx:
+    fields: ratingScore

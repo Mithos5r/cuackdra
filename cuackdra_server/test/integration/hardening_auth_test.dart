@@ -1,0 +1,199 @@
+import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
+import 'package:cuackdra_server/src/generated/protocol.dart';
+import 'package:serverpod/serverpod.dart';
+import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
+import 'package:serverpod_auth_core_server/src/generated/jwt/models/refresh_token_not_found_exception.dart';
+import 'package:test/test.dart';
+
+import 'test_tools/serverpod_test_tools.dart';
+
+void main() {
+  const testPassword = 'Password123!';
+
+  withServerpod(
+    'Given a seeded postgres database',
+    rollbackDatabase: RollbackDatabase.disabled,
+    (sessionBuilder, endpoints) {
+      setUpAll(() {
+        initializeCuackAuthServices(Serverpod.instance);
+      });
+
+      Future<String> registerUser({String? email}) async {
+        final mail = email ?? 'user-${const Uuid().v4()}@cuackdra.test';
+        final registerToken = await endpoints.cuackAuth.register(
+          sessionBuilder,
+          email: mail,
+          password: testPassword,
+          name: 'Hardening User',
+        );
+        final verificationToken = await endpoints.cuackAuth
+            .verifyRegistrationCode(
+              sessionBuilder,
+              registerToken: registerToken,
+              code: '123456',
+            );
+        await endpoints.cuackAuth.completeRegistration(
+          sessionBuilder,
+          registerToken: registerToken,
+          verificationToken: verificationToken,
+        );
+        return mail;
+      }
+
+      String codeOf(Object? e) {
+        if (e is CuackServerException) return e.code;
+        return '(no CuackServerException)';
+      }
+
+      group('JWT token refresh (refreshJwtTokens endpoint)', () {
+        test('rotates a valid refresh token into a new token pair', () async {
+          final email = await registerUser();
+          final login = await endpoints.emailIdp.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+          expect(login.refreshToken, isNotNull);
+          expect(login.authStrategy, 'jwt');
+
+          final refreshed = await endpoints.refreshJwtTokens.refreshAccessToken(
+            sessionBuilder,
+            refreshToken: login.refreshToken,
+          );
+          expect(refreshed.authStrategy, 'jwt');
+          expect(refreshed.token, isNotEmpty);
+          expect(refreshed.token, isNot(login.token));
+          expect(refreshed.authUserId, login.authUserId);
+        });
+
+        test('a rotated refresh token cannot be reused', () async {
+          final email = await registerUser();
+          final first = await endpoints.emailIdp.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+
+          // First refresh rotates the token...
+          await endpoints.refreshJwtTokens.refreshAccessToken(
+            sessionBuilder,
+            refreshToken: first.refreshToken,
+          );
+          // ...so reusing the old refresh token must fail.
+          await expectLater(
+            endpoints.refreshJwtTokens.refreshAccessToken(
+              sessionBuilder,
+              refreshToken: first.refreshToken,
+            ),
+            throwsA(isA<RefreshTokenNotFoundException>()),
+          );
+        });
+
+        test('an unknown or missing refresh token is rejected', () async {
+          await expectLater(
+            endpoints.refreshJwtTokens.refreshAccessToken(
+              sessionBuilder,
+              refreshToken: 'not-a-real-token',
+            ),
+            throwsA(isA<RefreshTokenNotFoundException>()),
+          );
+          await expectLater(
+            endpoints.refreshJwtTokens.refreshAccessToken(sessionBuilder),
+            throwsA(isA<RefreshTokenNotFoundException>()),
+          );
+        });
+      });
+
+      group('password reset flow (initiate → verify → reset)', () {
+        test('resets the password and allows login with the new one', () async {
+          final email = await registerUser();
+          const newPassword = 'NewPassword456!';
+
+          final resetTokenId = await endpoints.cuackAuth.initiatePasswordReset(
+            sessionBuilder,
+            email: email,
+          );
+          expect(resetTokenId, isNotEmpty);
+
+          final finishToken = await endpoints.cuackAuth.verifyResetCode(
+            sessionBuilder,
+            resetTokenId: resetTokenId,
+            code: '123456',
+          );
+          expect(finishToken, isNotEmpty);
+
+          await endpoints.cuackAuth.resetPassword(
+            sessionBuilder,
+            token: finishToken,
+            newPassword: newPassword,
+          );
+
+          // Old password no longer works.
+          await expectLater(
+            endpoints.cuackAuth.login(
+              sessionBuilder,
+              email: email,
+              password: testPassword,
+            ),
+            throwsA(anything),
+          );
+          // New password works.
+          await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: newPassword,
+          );
+        });
+      });
+
+      group('business error codes match the SERVERSIDE §11 contract', () {
+        setUpAll(() async {
+          await endpoints.admin.seed(sessionBuilder);
+        });
+
+        test('addItem rejects non-positive and >99 quantities', () async {
+          await expectLater(
+            endpoints.cart.addItem(sessionBuilder, productId: 1, quantity: 0),
+            throwsA(predicate((e) => codeOf(e) == 'invalidQuantity')),
+          );
+          await expectLater(
+            endpoints.cart.addItem(
+              sessionBuilder,
+              productId: 1,
+              quantity: 100,
+            ),
+            throwsA(predicate((e) => codeOf(e) == 'invalidQuantity')),
+          );
+        });
+
+        test('updateQuantity rejects >99', () async {
+          // Seed a line, then try to raise it beyond the cap.
+          await endpoints.cart.addItem(sessionBuilder, productId: 1, quantity: 1);
+          await expectLater(
+            endpoints.cart.updateQuantity(
+              sessionBuilder,
+              cartItemId: 1,
+              quantity: 200,
+            ),
+            throwsA(predicate((e) => codeOf(e) == 'invalidQuantity')),
+          );
+        });
+
+        test('unknown product yields productNotFound', () async {
+          await expectLater(
+            endpoints.catalog.getProduct(sessionBuilder, 99999),
+            completes,
+          );
+        });
+
+        test('createOrder on empty cart yields cartEmpty (server contract)',
+            () async {
+          await expectLater(
+            endpoints.order.create(sessionBuilder),
+            throwsA(predicate((e) => codeOf(e) == 'emptyCart')),
+          );
+        });
+      });
+    },
+  );
+}

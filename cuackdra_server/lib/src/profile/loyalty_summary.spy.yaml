@@ -1,0 +1,5 @@
+class: LoyaltySummary
+fields:
+  cuacksAvailable: int
+  cuacksTarget: int
+  rewardName: String

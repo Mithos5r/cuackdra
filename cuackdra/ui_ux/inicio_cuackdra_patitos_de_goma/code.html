@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f9f9ff;}body{overscroll-behavior:none;font-family:'Plus Jakarta Sans',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "primary": "#735c00", "tertiary-fixed": "#ffd8ed", "on-secondary-container": "#145283", "on-background": "#111c2d", "error-container": "#ffdad6", "on-tertiary-fixed": "#2c1325", "on-tertiary": "#ffffff", "on-secondary": "#ffffff", "secondary-container": "#93c5fd", "surface-container": "#e7eeff", "outline-variant": "#d1c6ab", "outline": "#7f7660", "surface-container-low": "#f0f3ff", "on-primary-container": "#6c5700", "on-primary-fixed": "#231b00", "surface-dim": "#cfdaf2", "error": "#ba1a1a", "primary-fixed": "#ffe083", "surface-container-high": "#dee8ff", "on-tertiary-fixed-variant": "#5c3d51", "on-tertiary-container": "#714f64", "surface-container-highest": "#d8e3fb", "on-surface-variant": "#4d4632", "tertiary-container": "#f0c5de", "inverse-surface": "#263143", "on-secondary-fixed": "#001d35", "on-surface": "#111c2d", "on-primary": "#ffffff", "secondary-fixed-dim": "#9ccaff", "primary-container": "#facc15", "on-error": "#ffffff", "secondary": "#2b6193", "inverse-on-surface": "#ecf1ff", "secondary-fixed": "#d0e4ff", "background": "#f9f9ff", "surface-tint": "#735c00", "tertiary-fixed-dim": "#e5bad3", "on-primary-fixed-variant": "#574500", "surface-variant": "#d8e3fb", "on-secondary-fixed-variant": "#03497a", "tertiary": "#765469", "on-error-container": "#93000a", "surface-container-lowest": "#ffffff", "surface": "#f9f9ff", "primary-fixed-dim": "#eec200", "inverse-primary": "#eec200", "surface-bright": "#f9f9ff" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-lg": "1.25rem", "space-xs": "0.5rem", "space-2xs": "0.25rem", "screen-gutter-tablet": "1.5rem", "space-2xl": "2rem", "card-gap": "0.875rem", "space-md": "1rem", "space-sm": "0.75rem", "space-3xl": "2.5rem", "screen-gutter-mobile": "1rem", "space-xl": "1.5rem" }, "fontFamily": { "display-hero-mobile": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "display-hero": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"] }, "fontSize": { "display-hero-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "800" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "700" }], "display-hero": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "800" }] } } } }</script></head><body class="bg-background text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-screen-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><img alt="Cuackdra Duck Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1XVGb0WTaU2X7ADoq-EiOVbSw4pG8p_u-ZlAN-LjkBHwSG6S0_-pX4Ji3rQU3mVeCKelLzgnFaRoUbgLyhUUjK25AxV3sOP7TUYeXfu5lCtbGVEMF4OSFk8Zx0Yf6MsML8Vcr8NngIEGJ_-wUrg40_jGec5UfXBv5Zfjjhh4r5VeucpK2bpLVRMDitO0bC4Ysr5XhKdVtSsDV6xCcmFtTdnozBI8XzJYflImYiEo5cLaN30BCoapr57Zm8"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">Cuackdra</span><span class="font-label-sm text-label-sm text-primary font-bold">Inicio</span></div></div><div class="flex items-center gap-space-xs"><button class="relative min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors"><span class="material-symbols-outlined text-[22px]">shopping_bag</span><span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-primary-container text-on-primary-container font-label-sm text-label-sm rounded-full flex items-center justify-center font-bold">2</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-28 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Hero Section -->
+<section class="px-screen-gutter-mobile pt-space-xs">
+<div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary-fixed/40 via-surface-container-low to-secondary-container/30 p-space-lg shadow-sm">
+<!-- Decorative Organic Pond Ripple Blob -->
+<div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-primary-container/25 blur-2xl pointer-events-none"></div>
+<div class="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-secondary-container/40 blur-xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col gap-space-sm">
+<!-- Promo Badge -->
+<div class="inline-flex items-center gap-space-2xs bg-surface-container-lowest px-space-sm py-1 rounded-full shadow-sm w-fit">
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">local_shipping</span>
+<span class="font-label-sm text-label-sm text-on-surface">Envío gratis en tu 1er pedido</span>
+</div>
+<!-- Headline & Copy -->
+<div class="flex flex-col gap-space-2xs">
+<h1 class="font-display-hero-mobile text-display-hero-mobile text-on-surface">
+            ¡Bienvenido a Cuackdra! 🦆
+          </h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Descubre los patitos de goma más exclusivos para tu colección o para acompañar tu día con estilo y diversión.
+          </p>
+</div>
+<!-- Hero Actions -->
+<div class="flex items-center gap-space-xs pt-space-2xs">
+<button class="bg-primary-container text-on-primary-container font-label-md text-label-md px-space-lg py-space-xs rounded-full shadow-sm active:scale-95 transition-transform flex items-center gap-space-2xs">
+<span>Explorar laguna</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<div class="flex items-center gap-1.5 px-space-sm py-space-xs bg-surface-container-lowest/80 backdrop-blur rounded-full text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-label-sm text-label-sm">+400 modelos</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Carrusel 1: Novedades -->
+<section class="flex flex-col gap-space-sm pt-space-xl">
+<div class="flex items-center justify-between px-screen-gutter-mobile">
+<div class="flex items-center gap-space-2xs">
+<div class="w-2.5 h-6 rounded-full bg-secondary-container"></div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Novedades</h2>
+<span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded-full">Recientes</span>
+</div>
+<button class="font-label-md text-label-md text-secondary hover:underline flex items-center gap-0.5">
+        Ver todo
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<!-- Scroll Horizontal Cards -->
+<div class="flex overflow-x-auto gap-space-sm px-screen-gutter-mobile no-scrollbar py-space-2xs snap-x snap-mandatory">
+<!-- Card 1: Pato Astronauta -->
+<div class="min-w-[190px] max-w-[190px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex flex-col justify-between shadow-sm relative group">
+<div class="flex flex-col">
+<div class="relative w-full aspect-square rounded-DEFAULT bg-secondary-container/25 flex items-center justify-center overflow-hidden mb-space-xs">
+<img class="w-full h-full object-cover" data-alt="A cute collectible rubber duck dressed as an astronaut with a reflective bubble helmet and white spacesuit, soft pastel blue background studio lighting, warm minimal product photo 3D figurine style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuu_VTbrhVFy5JCeD1uV_HibZ4GSrqJ4T3-0_vtTFHRj2VAE_jiqYkS9_rfNqg4q9pbddi3HgbEW6JokTMSvN4SOz7GzcjH8_rBch-sWSrak__GLHnYDYBlLng8FozjyAH7PUApj30krW_cukiXWtZjLzDKzX0eO2-3ov8ehFOoLIJgEaVVxTLrzuWgcjVftAGp_Hf4U3dP-lhN_TY9VpCHjSEz-mEaZLKrtC62vU5i4VaATOLVQnG"/>
+<span class="absolute top-2 left-2 bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full">¡Nuevo!</span>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-lowest/90 flex items-center justify-center text-on-surface shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</button>
+</div>
+<div class="flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(38)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 leading-snug">Pato Astronauta Galáctico</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Serie CosmoDuck</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-2xs">
+<span class="font-headline-md text-headline-md text-on-surface">$14.99</span>
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-space-sm py-1.5 rounded-full shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Añadir</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Pato Chef Pastelero -->
+<div class="min-w-[190px] max-w-[190px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex flex-col justify-between shadow-sm relative group">
+<div class="flex flex-col">
+<div class="relative w-full aspect-square rounded-DEFAULT bg-tertiary-container/30 flex items-center justify-center overflow-hidden mb-space-xs">
+<img class="w-full h-full object-cover" data-alt="Charming rubber duck dressed in a tall white chef hat holding a miniature wooden rolling pin and cupcake, delicate pastel pink backdrop, soft studio lighting, vinyl toy collector aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZT_eFPVWXO3un20uW02esAj5rhMTY4_4BsKWvVB2v5UDnpVVgjLC9dniWp_BeWnO37MhXnfB510X7dnVuNgx9F5t8gSVY4p6Uh5dtOUwJcwIR3Snjr0jNuRPB7NGsoRQCWyS0W7Qj_QrIuyGA9Axaxk8DCY-VpaECYrLZvz2bCVzJQGqw1jMATHWDiy7Kz7zGWH392BYndC2onXS_9v1r5h0kEDTzG3F9_7x3yzsdR4GfDr0CwBd1"/>
+<span class="absolute top-2 left-2 bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full">Ed. Limitada</span>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-lowest/90 flex items-center justify-center text-on-surface shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</button>
+</div>
+<div class="flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.8</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(52)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 leading-snug">Pato Chef Pastelero</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Serie Gourmand</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-2xs">
+<span class="font-headline-md text-headline-md text-on-surface">$12.50</span>
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-space-sm py-1.5 rounded-full shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Añadir</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Pato Cyberpunk Neón -->
+<div class="min-w-[190px] max-w-[190px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex flex-col justify-between shadow-sm relative group">
+<div class="flex flex-col">
+<div class="relative w-full aspect-square rounded-DEFAULT bg-surface-container-high flex items-center justify-center overflow-hidden mb-space-xs">
+<img class="w-full h-full object-cover" data-alt="Futuristic rubber duck collectible with glowing neon visor glasses and metallic chrome body accents, pastel synthwave cyan and lavender studio setting, playful designer toy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbFMT44iUpk2fs3qL9lBoZh6WM3T3fnaAUNcyINm3mk5X2RHYZ-ijSxcdnxf2IXHFMonIEjI52LJ7iCH0QENwNzmvj6KLKZ_L2oFuIekqB2_lLTIPY29OEvJK6JxjyA7-Sf7XCswAFmaRxj-2PjVcU15F4vsUXkAxxjnBdLMZURkYzqzAMmcTFG2km4FRlEDJdmQBC4YYKRWyJZO_QLaczJk8jwTeWCE8ZgSRwidHa0QtTvPjhQSIo"/>
+<span class="absolute top-2 left-2 bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full">Nuevo</span>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-lowest/90 flex items-center justify-center text-on-surface shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</button>
+</div>
+<div class="flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(21)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 leading-snug">Pato Cyberpunk Neón</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Serie CyberDuck</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-2xs">
+<span class="font-headline-md text-headline-md text-on-surface">$16.00</span>
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-space-sm py-1.5 rounded-full shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Añadir</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Pato Detective Sherlock -->
+<div class="min-w-[190px] max-w-[190px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex flex-col justify-between shadow-sm relative group">
+<div class="flex flex-col">
+<div class="relative w-full aspect-square rounded-DEFAULT bg-primary-fixed/20 flex items-center justify-center overflow-hidden mb-space-xs">
+<img class="w-full h-full object-cover" data-alt="Classic rubber duck in a miniature tweed deerstalker cap holding a magnifying glass, charming British detective aesthetic, soft warm cream background, delightful collector duck model" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-S97K9uM7jdJyAKDp3Kidw4HyRknby2DvUwY9IVNQi_HULg402cI8PyzYC7djNlCLd3vHpT9tzfyhl0GIht0xHDWZMEzDqXnOvDjVWowVHvsptEFnObrNhHXIgYV6oYvRKG0TJBY77T4rU_DEpOIhFuf8e4Adl3GhT6D2aG1d1zuIzw3LNWytMGhNUB2U_3K46XkEVyY8iWt6FxvzOzSQo6jeE7FlUsJeKittg-ZrgS-2rcv9PwbB"/>
+<button class="absolute top-2 right-2 w-8 h-8 rounded-full bg-surface-container-lowest/90 flex items-center justify-center text-on-surface shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+</button>
+</div>
+<div class="flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.7</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(64)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-1 leading-snug">Pato Detective Sherlock</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Serie Misterio</span>
+</div>
+<div class="flex items-center justify-between mt-space-sm pt-space-2xs">
+<span class="font-headline-md text-headline-md text-on-surface">$13.50</span>
+<button class="bg-primary-container text-on-primary-container font-label-sm text-label-sm px-space-sm py-1.5 rounded-full shadow-sm active:scale-95 transition-transform flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Añadir</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Carrusel 2: Más Vendidos (Horizontal Cards Layout) -->
+<section class="flex flex-col gap-space-sm pt-space-xl">
+<div class="flex items-center justify-between px-screen-gutter-mobile">
+<div class="flex items-center gap-space-2xs">
+<div class="w-2.5 h-6 rounded-full bg-primary-container"></div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Más Vendidos</h2>
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full">Favoritos</span>
+</div>
+<button class="font-label-md text-label-md text-secondary hover:underline flex items-center gap-0.5">
+        Ver ranking
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+<div class="flex overflow-x-auto gap-space-sm px-screen-gutter-mobile no-scrollbar py-space-2xs snap-x snap-mandatory">
+<!-- Best Seller 1: Pato Clásico Amarillo -->
+<div class="min-w-[270px] max-w-[270px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex gap-space-sm shadow-sm relative">
+<div class="w-24 h-24 rounded-DEFAULT bg-primary-fixed/30 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Iconic bright yellow rubber duck with bright orange beak floating in pristine calm water, high-end toy photography, sunny warm minimalist lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADAIpy0gf_cc0tULKMirv3R3uXaSDa0GjMHCm-rfnA26EdAWABhfa5fNv0yaZhND24KyPg3gSOzie792pM2S8F2RNlpPmlYYRrRtq2wIqmf0Z1VFrLWSCHAl4rGn1AXis9z_n8E-O9ps4pN5P5EyDQdbY-eZrZT5sCmZn9g87OMvRK__1MiAEnCkqM8O5dl23W4NsUid-6olDmQA9Ggt4I-uf9KR42CKqNZ3L6fudv8G9QRNkcMQDS"/>
+<span class="absolute bottom-1 left-1 bg-primary-container text-on-primary-container font-label-sm text-label-sm px-1.5 py-0.2 rounded-full font-bold">#1</span>
+</div>
+<div class="flex flex-col justify-between flex-1 min-w-0">
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="bg-primary-fixed/60 text-on-primary-container font-label-sm text-label-sm px-1.5 py-0.5 rounded-full truncate">Más Vendido</span>
+<button class="text-on-surface-variant hover:text-error active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1; color: #ba1a1a;">favorite</span>
+</button>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate mt-1">Pato Clásico Cuack</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">5.0</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(1.2k)</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">$8.99</span>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-95 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Best Seller 2: Pato Vikingo Valhalla -->
+<div class="min-w-[270px] max-w-[270px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex gap-space-sm shadow-sm relative">
+<div class="w-24 h-24 rounded-DEFAULT bg-secondary-container/30 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Detailed rubber duck wearing a miniature horned viking helmet with a braided beard and wooden shield, Nordic themed collectible duck, smooth soft studio light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBcScuQ4Pqh1_gLOJwUDcFcDFc-Y91UdzeDr8rvJtKhupogHfxSIRtYehHVnvYp1Kmgff3hB383sAdZ1wGfg_UtliBwuXK4cCVI8EqnVUyyBDqRv1ggQbUvbK5nfTO5VQE-NGywOx65xiQMU8dXa8Oi7MjAUdHowTREytxDGEF4U9b3QKQth3dpmprMWMM9UapTDshTA4jddKMopIGqFJsJy5lvRpG-vz1CvVOiUrGgGCzwRsGmxVNV"/>
+</div>
+<div class="flex flex-col justify-between flex-1 min-w-0">
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-1.5 py-0.5 rounded-full truncate">Valhalla Series</span>
+<button class="text-on-surface-variant hover:text-error active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate mt-1">Pato Vikingo Valhalla</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">5.0</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(428)</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">$15.20</span>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-95 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Best Seller 3: Pato Unicornio Mágico -->
+<div class="min-w-[270px] max-w-[270px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex gap-space-sm shadow-sm relative">
+<div class="w-24 h-24 rounded-DEFAULT bg-tertiary-container/35 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Whimsical rubber duck with pastel rainbow mane and tiny golden spiral unicorn horn, dreamy pastel lilac atmosphere, sparkling cute toy collectible photograph" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCO_3B0cvUWVl5X0JEu6AMRL6olfhTnleTxXzA20HJYg18e3hOfWUHZuRrkpaibXIpH0QIZuW-HHZUoLSAIFA_GkdXNfIrHscL_b6W8SI9KeL1cNj07M1KNtG796OPh_yxcGJeVOM-vaUzIklxRFCc_BgcxW5Y5TNFbLB0I1hRVMCiBZOeGQhf3bywLiFPSMnou6SrX1cwyJJRtjrDL3FntNdYnphjfpn_vGbH7QoDeb350FiPYOQHG"/>
+</div>
+<div class="flex flex-col justify-between flex-1 min-w-0">
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded-full truncate">Fantasía</span>
+<button class="text-on-surface-variant hover:text-error active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate mt-1">Pato Unicornio Mágico</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.8</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(310)</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">$14.00</span>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-95 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Best Seller 4: Pato Gamer RGB -->
+<div class="min-w-[270px] max-w-[270px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg p-space-sm flex gap-space-sm shadow-sm relative">
+<div class="w-24 h-24 rounded-DEFAULT bg-surface-container-high flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Playful rubber duck wearing illuminated over-ear gaming headphones with a tiny mini gamepad under its wing, subtle rainbow ambient light accents, premium toy design" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDFnDS8KsNLNEx5nXmPfud1JDlbIRU_uoxiKy_ztWUI3OHWPzpOspsr8cM_w5Y5SNKTn2pX1_zOtO-U7NF6mXHuKSoyLJ09hBjoewFCKo4a0irc3i3vDAFqTKHkxF3NyRU97cmwqOk7N6rUDSPrZyKlabMWoAxXPcS5DtecTFLDzsjCTJXCxxZJIRtxQIBidEw8eWqtASU5w7KL2GoKJ6yJD4idIkoOkU0YA8WN_V8GmcG3nbHby1B"/>
+</div>
+<div class="flex flex-col justify-between flex-1 min-w-0">
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="bg-surface-container-highest text-on-surface font-label-sm text-label-sm px-1.5 py-0.5 rounded-full truncate">Gamer Zone</span>
+<button class="text-on-surface-variant hover:text-error active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+</button>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate mt-1">Pato Gamer RGB</h3>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary-container" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-on-surface">4.9</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(512)</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-headline-md text-headline-md text-on-surface">$15.99</span>
+<button class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center active:scale-95 transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Carrusel 3: Cuackticias -->
+<section class="flex flex-col gap-space-sm pt-space-xl">
+<div class="flex items-center justify-between px-screen-gutter-mobile">
+<div class="flex items-center gap-space-2xs">
+<div class="w-2.5 h-6 rounded-full bg-tertiary-container"></div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Cuackticias</h2>
+<span class="bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded-full">Comunidad</span>
+</div>
+</div>
+<div class="flex overflow-x-auto gap-space-sm px-screen-gutter-mobile no-scrollbar py-space-2xs snap-x snap-mandatory">
+<!-- Noticia 1: DuckCon 2025 -->
+<div class="min-w-[260px] max-w-[260px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm flex flex-col">
+<div class="h-32 w-full relative overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="An energetic toy expo convention hall filled with joyful collectors admiring huge displays of collectible rubber ducks, soft ambient festival lighting, clean modern event photography" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU2AlONx6B3weticeIyCOOzkl0BHRbshBst1ovCPPsarPCIzMBpW3QdOcFmspAYDWpRHEcYTcZ9UAtRAYsxXuEWahgorEqP32Kc34ny146PbyEYuzqL1iEXv33J04VGOBoECxSoK8SHAcmpesnVl1EAwdgFRE5YbjzQyCBTKG3uChC5XxICiCn4iOQifQbzA5NrrlndT8yg58z0-CFutIjVH1K4vdjgz-t6k28VhBNrqM1WLy3WS9m"/>
+<span class="absolute top-2 left-2 bg-surface-container-lowest/90 backdrop-blur font-label-sm text-label-sm text-on-surface px-2 py-0.5 rounded-full font-bold">18-20 Octubre</span>
+</div>
+<div class="p-space-sm flex flex-col justify-between flex-1 gap-space-xs">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-snug">
+              DuckCon 2025: La convención anual llega a la ciudad
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              El evento más esperado por coleccionistas de todo el país con lanzamientos exclusivos.
+            </p>
+</div>
+<button class="w-fit font-label-md text-label-md text-secondary hover:underline flex items-center gap-1 pt-1">
+<span>Leer nota</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Noticia 2: Mitología Griega -->
+<div class="min-w-[260px] max-w-[260px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm flex flex-col">
+<div class="h-32 w-full relative overflow-hidden bg-primary-fixed/20">
+<img class="w-full h-full object-cover" data-alt="Trio of artisanal rubber ducks dressed as Greek mythological gods Zeus Poseidon and Athena with tiny golden lightning bolt and trident, marble pedestal display, clean art direction" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU6yX7frtoj0Ae6xpabYgYJ8mL2mFBQqdsqswd8mHSODp64PWEs-XH_42hT7OCMR0HkSCHUehpH-VBhYcqQuSwDq7DTqyCAsRFcNgjbXd4HydRgPkm4eAyRrufsDWfaYSEiQ5VdTFNa24xHc14MDIDpA-aPqkbFxLfcPVuxIA-WHWH-AvriPatgRezKha620kbq1XsPMHLdG6mIGQqD8xAcK8vHoJEhb0hCxjAuHPxQg_bCxlXMqaC"/>
+<span class="absolute top-2 left-2 bg-primary-container text-on-primary-container font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">Próximamente</span>
+</div>
+<div class="p-space-sm flex flex-col justify-between flex-1 gap-space-xs">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-snug">
+              Lanzamiento exclusivo: Serie Mitología Griega
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Zeus, Poseidón y Atenea listos para gobernar tu bañera con acabados en dorado mate.
+            </p>
+</div>
+<button class="w-fit font-label-md text-label-md text-secondary hover:underline flex items-center gap-1 pt-1">
+<span>Conoce la serie</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Noticia 3: Adopta un Cuack -->
+<div class="min-w-[260px] max-w-[260px] flex-shrink-0 snap-start bg-surface-container-lowest rounded-lg overflow-hidden shadow-sm flex flex-col">
+<div class="h-32 w-full relative overflow-hidden bg-secondary-container/40">
+<img class="w-full h-full object-cover" data-alt="Crystal clear freshwater ripple pond with cute yellow rubber duck swimming gently, clean eco-friendly environmental protection water conservation concept" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQccy6vmHHfXQHJZ3e9De7qWtexyRBjIC0yqnreN8vspYfAT7HIPHK-igup1l00wyabYy9WYL7sAFV9L7jTgip7w0EPm60CTOgbakCN2pWtfnyJJfyQwjySCuQcaSut9fiVzmBO-7RudyOb2wTMMYUdoBlYar1L6_3cjDBiqt0hfPcskHnVi0EG2pia9XCigiu9jGm80WmZR8QILUu-5lrBvTaVRPx7pcLYmeU96ANFU23spWeDX1D"/>
+<span class="absolute top-2 left-2 bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full font-bold">Impacto Social</span>
+</div>
+<div class="p-space-sm flex flex-col justify-between flex-1 gap-space-xs">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 leading-snug">
+              Adopta un Cuack: Agua limpia con cada compra
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 line-clamp-2">
+              Por cada patito vendido donamos litros de agua potable a comunidades necesitadas.
+            </p>
+</div>
+<button class="w-fit font-label-md text-label-md text-secondary hover:underline flex items-center gap-1 pt-1">
+<span>Cómo ayudamos</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Callout de Comunidad: Club Cuackdra -->
+<section class="px-screen-gutter-mobile pt-space-xl">
+<div class="relative overflow-hidden rounded-xl bg-surface-container p-space-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-start gap-space-sm">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[26px]">workspace_premium</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Comunidad Coleccionista</span>
+<h3 class="font-headline-md text-headline-md text-on-surface leading-tight">
+            ¿Tienes una colección enorme?
+          </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Únete gratis al <strong>Club Cuackdra</strong> y acumula puntos Cuacks con cada compra para canjear patitos secretos y accesorios únicos.
+          </p>
+</div>
+</div>
+<!-- Bottom Bar inside Callout -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-xs pt-space-2xs">
+<div class="flex items-center gap-space-xs bg-surface-container-lowest/80 px-space-sm py-2 rounded-full w-fit">
+<div class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></div>
+<span class="font-label-sm text-label-sm text-on-surface">+12,000 cuack-fans unidos</span>
+</div>
+<button class="bg-on-surface text-surface font-label-md text-label-md px-space-lg py-space-xs rounded-full shadow-sm active:scale-95 transition-transform text-center">
+          Unirme al Club
+        </button>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple micro-interaction for duck heart favorites
+  document.querySelectorAll('button:has(.material-symbols-outlined)').forEach(btn => {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (icon && icon.textContent.trim() === 'favorite') {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isFilled = icon.style.fontVariationSettings.includes("'FILL' 1");
+        if (isFilled) {
+          icon.style.fontVariationSettings = "'FILL' 0";
+          icon.style.color = '';
+        } else {
+          icon.style.fontVariationSettings = "'FILL' 1";
+          icon.style.color = '#ba1a1a';
+          btn.classList.add('scale-125');
+          setTimeout(() => btn.classList.remove('scale-125'), 150);
+        }
+      });
+    }
+  });
+</script></main><div class="fixed bottom-4 inset-x-0 z-50 flex justify-center px-screen-gutter-mobile pointer-events-none pb-safe"><nav class="pointer-events-auto bg-surface-container-lowest/90 backdrop-blur-xl rounded-full px-space-xs py-space-2xs shadow-[0_8px_24px_-4px_rgba(30,41,59,0.08),0_2px_6px_-1px_rgba(0,0,0,0.04)] flex items-center gap-space-2xs" data-active-classes="bg-primary-container text-on-primary-container shadow-[0_4px_12px_rgba(250,204,21,0.3)]"><a aria-current="page" class="flex items-center gap-space-xs min-h-[44px] px-space-md py-space-xs rounded-full transition-all bg-primary-container text-on-primary-container shadow-[0_4px_12px_rgba(250,204,21,0.3)]" data-path="inicio" href="#"><span class="material-symbols-outlined text-[20px]">pets</span><span class="font-label-md text-label-md">Inicio</span></a><a class="flex items-center gap-space-xs min-h-[44px] px-space-md py-space-xs rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="buscador" href="#"><span class="material-symbols-outlined text-[20px]">search</span><span class="font-label-md text-label-md">Buscador</span></a><a class="flex items-center gap-space-xs min-h-[44px] px-space-md py-space-xs rounded-full text-on-surface-variant hover:text-on-surface transition-all" data-path="perfil" href="#"><span class="material-symbols-outlined text-[20px]">account_circle</span><span class="font-label-md text-label-md">Perfil</span></a></nav></div></body></html>

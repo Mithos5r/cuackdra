@@ -1,0 +1,120 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:cuackdra_server/src/generated/protocol.dart' as _ij3vv9tz;
+import 'package:serverpod/serverpod.dart' as _is;
+import '../catalog/product.dart' as _ils3gdca;
+import '../home/news_article.dart' as _is0ymqpw;
+
+abstract class HomeFeed
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  HomeFeed._({
+    required this.novedades,
+    required this.masVendidos,
+    required this.cuackticias,
+  });
+
+  factory HomeFeed({
+    required List<_ils3gdca.Product> novedades,
+    required List<_ils3gdca.Product> masVendidos,
+    required List<_is0ymqpw.NewsArticle> cuackticias,
+  }) = _HomeFeedImpl;
+
+  factory HomeFeed.fromJson(Map<String, dynamic> jsonSerialization) {
+    return HomeFeed(
+      novedades: _ij3vv9tz.Protocol().deserialize<List<_ils3gdca.Product>>(
+        jsonSerialization['novedades'],
+      ),
+      masVendidos: _ij3vv9tz.Protocol().deserialize<List<_ils3gdca.Product>>(
+        jsonSerialization['masVendidos'],
+      ),
+      cuackticias: _ij3vv9tz.Protocol()
+          .deserialize<List<_is0ymqpw.NewsArticle>>(
+            jsonSerialization['cuackticias'],
+          ),
+    );
+  }
+
+  List<_ils3gdca.Product> novedades;
+
+  List<_ils3gdca.Product> masVendidos;
+
+  List<_is0ymqpw.NewsArticle> cuackticias;
+
+  /// Returns a shallow copy of this [HomeFeed]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  HomeFeed copyWith({
+    List<_ils3gdca.Product>? novedades,
+    List<_ils3gdca.Product>? masVendidos,
+    List<_is0ymqpw.NewsArticle>? cuackticias,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'HomeFeed',
+      'novedades': novedades.toJson(valueToJson: (v) => v.toJson()),
+      'masVendidos': masVendidos.toJson(valueToJson: (v) => v.toJson()),
+      'cuackticias': cuackticias.toJson(valueToJson: (v) => v.toJson()),
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'HomeFeed',
+      'novedades': novedades.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'masVendidos': masVendidos.toJson(
+        valueToJson: (v) => v.toJsonForProtocol(),
+      ),
+      'cuackticias': cuackticias.toJson(
+        valueToJson: (v) => v.toJsonForProtocol(),
+      ),
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _HomeFeedImpl extends HomeFeed {
+  _HomeFeedImpl({
+    required List<_ils3gdca.Product> novedades,
+    required List<_ils3gdca.Product> masVendidos,
+    required List<_is0ymqpw.NewsArticle> cuackticias,
+  }) : super._(
+         novedades: novedades,
+         masVendidos: masVendidos,
+         cuackticias: cuackticias,
+       );
+
+  /// Returns a shallow copy of this [HomeFeed]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  HomeFeed copyWith({
+    List<_ils3gdca.Product>? novedades,
+    List<_ils3gdca.Product>? masVendidos,
+    List<_is0ymqpw.NewsArticle>? cuackticias,
+  }) {
+    return HomeFeed(
+      novedades:
+          novedades ?? this.novedades.map((e0) => e0.copyWith()).toList(),
+      masVendidos:
+          masVendidos ?? this.masVendidos.map((e0) => e0.copyWith()).toList(),
+      cuackticias:
+          cuackticias ?? this.cuackticias.map((e0) => e0.copyWith()).toList(),
+    );
+  }
+}

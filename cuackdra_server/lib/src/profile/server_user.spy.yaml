@@ -1,0 +1,13 @@
+class: ServerUser
+table: server_user
+fields:
+  authUser: module:auth:AuthUser?, relation(onDelete=Cascade)
+  level: String
+  levelLabel: String
+  ducksInHome: int
+  cuacksClub: int
+  ordersMade: int
+indexes:
+  server_user_auth_unique_idx:
+    fields: authUserId
+    unique: true

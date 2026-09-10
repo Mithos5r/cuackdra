@@ -1,0 +1,123 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:test_scene_flutter/data/mock_data.dart';
+import 'package:test_scene_flutter/domain/profile_domain.dart';
+import 'package:test_scene_flutter/domain/product.dart';
+import 'package:test_scene_flutter/presentation/commons/providers/favorites_provider.dart';
+
+void main() {
+  group('LoyaltyCardDomain', () {
+    test('progress devuelve ratio correcto', () {
+      const loyalty = LoyaltyCardDomain(
+        cuacksAvailable: 450,
+        cuacksTarget: 600,
+        rewardName: 'Pato Neon Astronauta',
+      );
+      expect(loyalty.progress, closeTo(0.75, 0.001));
+    });
+
+    test('progress se satura en 1.0', () {
+      const loyalty = LoyaltyCardDomain(
+        cuacksAvailable: 900,
+        cuacksTarget: 600,
+        rewardName: 'Pato Neon Astronauta',
+      );
+      expect(loyalty.progress, 1.0);
+    });
+
+    test('progress sin objetivo devuelve 0', () {
+      const loyalty = LoyaltyCardDomain(
+        cuacksAvailable: 450,
+        cuacksTarget: 0,
+        rewardName: 'Pato Neon Astronauta',
+      );
+      expect(loyalty.progress, 0);
+    });
+  });
+
+  group('Product', () {
+    test('== y hashCode dependen del id', () {
+      const a = Product(
+        id: '1',
+        name: 'A',
+        descriptionShort: 's',
+        descriptionFull: 'f',
+        series: 'Serie',
+        price: 1,
+        rating: 5,
+        reviewCount: 1,
+        cuackPoints: 1,
+        imageUrl: 'x',
+        gallery: [],
+        badges: [],
+      );
+      const b = Product(
+        id: '1',
+        name: 'B',
+        descriptionShort: 's',
+        descriptionFull: 'f',
+        series: 'Serie',
+        price: 2,
+        rating: 4,
+        reviewCount: 2,
+        cuackPoints: 2,
+        imageUrl: 'y',
+        gallery: [],
+        badges: [],
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+  });
+
+  group('MockData', () {
+    test('no hay ids duplicados entre catálogos', () {
+      final ids = <String>[
+        ...MockData.novedades.map((p) => p.id),
+        ...MockData.masVendidos.map((p) => p.id),
+        ...MockData.fullCatalog.map((p) => p.id),
+      ];
+      expect(ids.toSet().length, ids.length);
+    });
+
+    test('novedades es inmutable', () {
+      expect(
+        () => MockData.novedades.add(_dummyProduct('x')),
+        throwsUnsupportedError,
+      );
+    });
+  });
+
+  group('favoriteProductIdsProvider', () {
+    test('añade y elimina favoritos', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(container.read(favoriteProductIdsProvider), isEmpty);
+
+      container.read(favoriteProductIdsProvider.notifier).state = {'1'};
+      expect(container.read(favoriteProductIdsProvider), {'1'});
+
+      final updated = {...container.read(favoriteProductIdsProvider)}
+        ..remove('1');
+      container.read(favoriteProductIdsProvider.notifier).state = updated;
+      expect(container.read(favoriteProductIdsProvider), isEmpty);
+    });
+  });
+}
+
+Product _dummyProduct(String id) => Product(
+  id: id,
+  name: 'Dummy',
+  descriptionShort: 's',
+  descriptionFull: 'f',
+  series: 'Serie',
+  price: 1,
+  rating: 5,
+  reviewCount: 1,
+  cuackPoints: 1,
+  imageUrl: 'x',
+  gallery: [],
+  badges: [],
+);

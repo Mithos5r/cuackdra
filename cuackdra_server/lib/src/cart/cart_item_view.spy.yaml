@@ -1,0 +1,6 @@
+class: CartItemView
+fields:
+  cartItemId: int
+  product: Product?
+  quantity: int
+  lineTotalCents: int

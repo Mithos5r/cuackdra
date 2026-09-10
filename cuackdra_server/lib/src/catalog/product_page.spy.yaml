@@ -1,0 +1,7 @@
+class: ProductPage
+fields:
+  items: List<Product>
+  totalCount: int
+  page: int
+  pageSize: int
+  hasMore: bool

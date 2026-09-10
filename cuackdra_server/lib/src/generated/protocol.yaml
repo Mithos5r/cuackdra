@@ -1,0 +1,47 @@
+admin:
+  - seed:
+cuackAuth:
+  - register:
+  - verifyRegistrationCode:
+  - completeRegistration:
+  - login:
+  - initiatePasswordReset:
+  - verifyResetCode:
+  - resetPassword:
+emailIdp:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+googleIdp:
+  - login:
+  - loginWithCode:
+  - hasAccount:
+cart:
+  - getCart:
+  - addItem:
+  - updateQuantity:
+  - removeItem:
+  - clear:
+catalog:
+  - listProducts:
+  - getProduct:
+favorites:
+  - getIds:
+  - toggle:
+greeting:
+  - hello:
+home:
+  - feed:
+order:
+  - create:
+  - get:
+  - list:
+profile:
+  - get:
+search:
+  - search:

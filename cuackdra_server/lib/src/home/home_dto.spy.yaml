@@ -1,0 +1,5 @@
+class: HomeFeed
+fields:
+  novedades: List<Product>
+  masVendidos: List<Product>
+  cuackticias: List<NewsArticle>
