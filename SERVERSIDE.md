@@ -1117,8 +1117,17 @@ Cada fase termina en verde: `serverpod generate`, migración creada/aplicada, `f
 - **Verificar**: `flutter analyze` 0 issues; `flutter test` 14/14 (repo+widget+mock); suite server 25/25; **smoke E2E en verde** (`tool/smoke_remote.dart` contra `http://localhost:8080`: seed→home→pdp→search→register con código del log→login→favorites→cart→order→profile→signOut→rechazo post-logout).
 
 ### Fase 5 — Endurecimiento y producción
-- Tests de integración amplios (auth+orden+límites), Dockerfile/CI, claves de producción, README y `MEJORAS.md` actualizados.
-- Opcional: cursor-pagination, búsqueda full-text, web server (`serverpod start` sirviendo el web build de Cuackdra).
+- [x] **JWT Refresh**: `CuackRefreshJwtTokensEndpoint` creado (`lib/src/auth/refresh_jwt_token_endpoint.dart`), registrado en `endpoints.dart` con `MethodConnector.refreshAccessToken`. Client: `EndpointRefreshJwtTokensImpl` en `cuackdra_client/lib/src/protocol/client.dart`.
+- [x] **Tope de cantidad**: `maxLineQuantity = 99` en `CartEndpoint` — addItem y updateQuantity lanzan `invalidQuantity` si `quantity > 99` o `<= 0`.
+- [x] **Error code alignment**: código `cartEmpty` → `emptyCart` (consistente con tabla §11 y ARB key `cartEmpty`).
+- [x] **Pantalla reset password**: flujo de 3 pasos (email → código+nueva contraseña → éxito) en `lib/presentation/profile/reset_password_content.dart`, provider `reset_password_provider.dart`, ruta `/reset-password`, botón "¿Olvidaste tu contraseña?" en `UnauthenticatedSection`.
+- [x] **Tests hardening**: `hardening_auth_test.dart` — JWT refresh happy path, reuse rejection, unknown token, reset password E2E, error code conformance.
+- [x] **Git init + CI**: repo git inicializado, `.github/workflows/ci.yml` con jobs app (flutter analyze+test) y server (dart analyze+tests con postgres service).
+- [x] **Dockerfile**: multi-etapa `cuackdra_server/Dockerfile` (dart:3.12.2 build → alpine runtime).
+- [x] **Documentación despliegue**: sección 14 en SERVERSIDE.md (env vars, puertos, authCookie, CORS, SERVER_URL, email prod, Docker, CI).
+- [ ] **Docker daemon**: tests de integración requieren Docker + postgres `:7190` (pendiente de ejecutar en entorno con Docker).
+- [ ] Google IDP login UI en la app (fuera de alcance v1, requiere `googleClientSecret` real + configuración OAuth por plataforma).
+- [ ] Email sender real en producción (log-only actual; pendiente integrar SMTP/SendGrid/Resend).
 
 ---
 
@@ -1215,3 +1224,140 @@ flutter run -d <device> --dart-define=SERVER_URL=http://localhost:8080/ \
 - Working with users: https://docs.serverpod.dev/concepts/authentication/working-with-users
 - Paginación: https://docs.serverpod.dev/concepts/database/pagination
 - Añadir Serverpod a un proyecto existente: https://github.com/serverpod/serverpod/discussions/2929
+
+---
+
+## 14. Despliegue
+
+### 14.1 Variables de entorno
+
+El servidor carga los secrets desde `config/passwords.yaml` en desarrollo. En **staging/producción** se usan variables de entorno con el prefijo `SERVERPOD_PASSWORD_`:
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `SERVERPOD_PASSWORD_DATABASE` | Contraseña de PostgreSQL | `prod_db_s3cret` |
+| `SERVERPOD_PASSWORD_SERVICE_SECRET` | Secreto interno Serverpod | `HKHp75vw1XZY_LKfsutUj3m71iAc0SEe` |
+| `SERVERPOD_PASSWORD_EMAIL_SECRET_HASH_PEPPER` | Pepper para hash de emails | `<random 32+ bytes>` |
+| `SERVERPOD_PASSWORD_JWT_REFRESH_TOKEN_HASH_PEPPER` | Pepper para refresh tokens | `<random 32+ bytes>` |
+| `SERVERPOD_PASSWORD_JWT_HMAC_SHA512_PRIVATE_KEY` | Clave HMAC para JWTs | `<random 32+ bytes>` |
+| `SERVERPOD_PASSWORD_GOOGLE_CLIENT_SECRET` | JSON del client de Google OAuth | `{"web":{...}}` |
+
+> Si `passwords.yaml` existe para el runMode, se usa ese archivo. Las variables de entorno tienen prioridad sobre el archivo.
+
+### 14.2 Puertos del servidor
+
+| Puerto | Servicio | Exponer en prod |
+|---|---|---|
+| `8080` | API (REST + WebSocket) | Sí |
+| `8081` | Insights (dashboard interno) | No |
+| `8082` | Web (sitio estático) | Sí |
+
+Configurables en `config/<environment>.yaml` → `apiPort`, `insightsPort`, `webPort`.
+
+### 14.3 Cookie de sesión (`authCookie`)
+
+Serverpod gestiona la sesión JWT en una cookie `serverpodJWT`. Para dominios cross-subdomain se configura `authCookie` en `config/<env>.yaml`:
+
+```yaml
+authCookie:
+  name: serverpodJWT
+  domain: .cuackdra.com       # permite subdominios (app.cuackdra.com, api.cuackdra.com)
+  path: /
+  secure: true                 # solo HTTPS
+  httpOnly: true
+  sameSite: lax
+```
+
+### 14.4 CORS / Allowed Origins
+
+En `config/production.yaml` (o `server.dart`):
+
+```yaml
+# Configuración de Serverpod
+allowedImports:
+  - package:cuackdra_server
+
+# CORS se configura a nivel de Serverpod server:
+allowedOrigins:
+  - https://cuackdra.com
+  - https://app.cuackdra.com
+  - https://www.cuackdra.com
+```
+
+> En desarrollo, `localhost:8082` está permitido por defecto.
+
+### 14.5 `SERVER_URL` para la app
+
+La app usa la constante `SERVER_URL` definida por `--dart-define`:
+
+```bash
+# Desarrollo local
+flutter run --dart-define=SERVER_URL=http://localhost:8080/
+
+# Dispositivo físico (misma red)
+flutter run --dart-define=SERVER_URL=http://192.168.1.x:8080/
+
+# Producción
+flutter run --dart-define=SERVER_URL=https://api.cuackdra.com/
+```
+
+Fallores de resolución: ver `getServerUrl()` en `serverpod_flutter` — busca `SERVER_URL` en `--dart-define`, luego `assets/config.json`, luego fallback `http://localhost:8080/`.
+
+### 14.6 Email en producción
+
+Los callbacks `sendRegistrationVerificationCode` y `sendPasswordResetVerificationCode` en `server.dart` **loguean al console en dev**. Para producción, integrar un servicio de email:
+
+- **SMTP**: paquete Dart `mailer` o `smtp_client`.
+- **API transaccional**: SendGrid, Mailgun, Resend, Amazon SES.
+
+```dart
+// Ejemplo con Resend (producción)
+Future<void> _sendRegistrationCode(
+  Session session, {
+  required String email,
+  required dynamic accountRequestId,
+  required String verificationCode,
+  required Transaction? transaction,
+}) async {
+  if (session.serverpod.runMode == RunMode.production) {
+    await resend.emails.send(
+      from: 'noreply@cuackdra.com',
+      to: email,
+      subject: 'Tu código de verificación Cuackdra',
+      html: '<p>Tu código es: <strong>$verificationCode</strong></p>',
+    );
+  } else {
+    session.log('[Cuackdra][Mailbox] Código de registro para $email: $verificationCode');
+  }
+}
+```
+
+> **TODO prod**: configurar servicio de email, DNS (SPF/DKIM), y rate limits适应ados al volumen esperado.
+
+### 14.7 Docker
+
+El `Dockerfile` en `cuackdra_server/` usa build multi-etapa:
+
+```bash
+# Build
+cd cuackdra_server
+docker build -t cuackdra-server .
+
+# Ejecutar (producción)
+docker run -p 8080:8080 \
+  -e SERVERPOD_PASSWORD_DATABASE=<db_pass> \
+  -e SERVERPOD_PASSWORD_SERVICE_SECRET=<secret> \
+  -e SERVERPOD_PASSWORD_EMAIL_SECRET_HASH_PEPPER=<pepper> \
+  -e SERVERPOD_PASSWORD_JWT_REFRESH_TOKEN_HASH_PEPPER=<pepper> \
+  -e SERVERPOD_PASSWORD_JWT_HMAC_SHA512_PRIVATE_KEY=<key> \
+  cuackdra-server
+```
+
+### 14.8 CI (GitHub Actions)
+
+El workflow `.github/workflows/ci.yml` ejecuta en cada push/PR a `main`:
+
+- **app**: `flutter analyze` + `flutter test`
+- **server**: `dart analyze` + unit tests + integration tests con servicio PostgreSQL 16 en puerto 7190
+
+Secrets de test (no sensibles) están hardcodeados en el workflow para la suite de integración.
