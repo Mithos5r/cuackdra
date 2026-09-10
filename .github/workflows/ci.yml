@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Flutter analyze + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.x"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+        working-directory: .
+
+      - run: flutter analyze --no-pub
+        working-directory: .
+
+      - run: flutter test
+        working-directory: .
+
+  server:
+    name: Server analyze + integration tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: <REDACTED_SECRET_VALUE>
+          POSTGRES_DB: cuackdra_test
+        ports:
+          - 7190:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      # Serverpod looks for DATABASE_* in env when passwords.yaml is absent
+      DATABASE_HOST: localhost
+      DATABASE_PORT: "7190"
+      DATABASE_NAME: cuackdra_test
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: <REDACTED_SECRET_VALUE>
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.13.x"
+
+      - name: Create passwords.yaml for test mode
+        run: |
+          cat > cuackdra_server/config/passwords.yaml <<'EOF'
+          test:
+            database: '<REDACTED_SECRET_VALUE>'
+            emailSecretHashPepper: '<REDACTED_SECRET_VALUE>'
+            jwtRefreshTokenHashPepper: '<REDACTED_SECRET_VALUE>'
+            jwtHmacSha512PrivateKey: '<REDACTED_SECRET_VALUE>'
+            googleClientSecret: '{}'
+          EOF
+
+      - name: Install dependencies
+        run: dart pub get
+        working-directory: cuackdra_server
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+        working-directory: cuackdra_server
+
+      - name: Run unit tests (no integration tag)
+        run: dart test --exclude-tags integration
+        working-directory: cuackdra_server
+
+      - name: Run integration tests
+        run: dart test --tags integration
+        working-directory: cuackdra_server
