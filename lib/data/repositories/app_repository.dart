@@ -21,6 +21,8 @@ abstract interface class AppRepository {
 
   Future<void> signInAsGuest();
 
+  Future<void> signInWithGoogle();
+
   Future<void> signOut();
 
   Future<HomeContentDomain> getHomeContent();

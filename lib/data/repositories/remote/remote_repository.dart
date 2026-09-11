@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart'
     hide UserProfile;
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -59,6 +60,19 @@ class RemoteAppRepository implements AppRepository {
     throw UnsupportedError(
       'Modo real: inicia sesión con cuentas del servidor.',
     );
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    final account = await GoogleSignIn.instance.authenticate();
+    final idToken = account.authentication.idToken;
+    if (idToken == null) throw Exception('No se obtuvo ID token de Google');
+
+    final authSuccess = await _client.googleIdp.login(
+      idToken: idToken,
+      accessToken: null,
+    );
+    await _client.auth.updateSignedInUser(authSuccess);
   }
 
   @override

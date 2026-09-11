@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:test_scene_flutter/main.dart';
+import 'package:cuackdra_ecommerce/main.dart';
 
 void main() {
   testWidgets('Cuackdra app renders', (WidgetTester tester) async {

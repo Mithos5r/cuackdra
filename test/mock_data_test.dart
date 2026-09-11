@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:test_scene_flutter/data/mock_data.dart';
-import 'package:test_scene_flutter/domain/profile_domain.dart';
-import 'package:test_scene_flutter/domain/product.dart';
-import 'package:test_scene_flutter/presentation/commons/providers/favorites_provider.dart';
+import 'package:cuackdra_ecommerce/data/mock_data.dart';
+import 'package:cuackdra_ecommerce/domain/profile_domain.dart';
+import 'package:cuackdra_ecommerce/domain/product.dart';
+import 'package:cuackdra_ecommerce/presentation/commons/providers/favorites_provider.dart';
 
 void main() {
   group('LoyaltyCardDomain', () {

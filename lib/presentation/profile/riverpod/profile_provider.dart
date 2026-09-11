@@ -16,6 +16,11 @@ Future<void> signInAsGuest(WidgetRef ref) async {
   ref.read(isAuthenticatedProvider.notifier).state = true;
 }
 
+/// Inicia sesión con Google (mock o servidor real).
+Future<void> signInWithGoogle(WidgetRef ref) async {
+  await ref.read(appRepositoryProvider).signInWithGoogle();
+}
+
 /// Cierra la sesión activa (mock o servidor).
 Future<void> signOut(WidgetRef ref) async {
   await ref.read(appRepositoryProvider).signOut();

@@ -233,9 +233,10 @@
   "newPassword": "Nueva contraseña",
   "confirmPassword": "Confirmar contraseña",
   "passwordsMismatch": "Las contraseñas no coinciden.",
-  "resetPassword": "Restablecer contraseña",
+  "resetPasswordButton": "Restablecer contraseña",
   "passwordResetSuccess": "Tu contraseña se restableció correctamente.",
   "backToProfile": "Volver al perfil",
   "cartEmpty": "Tu carrito está vacío.",
-  "email": "Correo electrónico"
+  "email": "Correo electrónico",
+  "continueWithGoogle": "Continuar con Google"
 }

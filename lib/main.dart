@@ -1,15 +1,23 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/repositories/app_repository.dart';
 import 'data/repositories/remote/remote_repository.dart';
+import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/profile/riverpod/profile_provider.dart';
 
+const _googleServerClientId =
+    '1002867516457-23nve1o9de3n68f6sj0cb7q7v9fe8d04.apps.googleusercontent.com';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await GoogleSignIn.instance.initialize(serverClientId: _googleServerClientId);
 
   const useMocks = bool.fromEnvironment('MOCK', defaultValue: true);
   final overrides = <Override>[];

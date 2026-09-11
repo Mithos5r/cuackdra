@@ -350,4 +350,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get email => 'Correo electrónico';
+
+  @override
+  String get continueWithGoogle => 'Continuar con Google';
 }

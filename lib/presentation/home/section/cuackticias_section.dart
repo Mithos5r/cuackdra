@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:test_scene_flutter/presentation/home/section/widgets/home_section/home_section_horizontal_scroll.dart';
-import 'package:test_scene_flutter/presentation/home/section/widgets/home_section/home_section_title.dart';
+import 'package:cuackdra_ecommerce/presentation/home/section/widgets/home_section/home_section_horizontal_scroll.dart';
+import 'package:cuackdra_ecommerce/presentation/home/section/widgets/home_section/home_section_title.dart';
 
 import '../../../domain/home_domain.dart';
 import '../../../l10n/app_localizations.dart';

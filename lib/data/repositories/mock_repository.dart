@@ -37,6 +37,14 @@ class MockAppRepository implements AppRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    _authenticated = true;
+    _authController.add(true);
+    if (_favorites.isEmpty) _favorites.addAll(const {'5', '7'});
+    _cartItemCount = 2;
+  }
+
+  @override
   Future<void> signOut() async {
     _authenticated = false;
     _authController.add(false);

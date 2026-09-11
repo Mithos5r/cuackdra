@@ -104,6 +104,18 @@ class UnauthenticatedSection extends ConsumerWidget {
             ),
             child: Text(l10n.loginRegister),
           ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => signInWithGoogle(ref),
+              icon: const Icon(Icons.g_mobiledata, size: 24),
+              label: Text(l10n.continueWithGoogle),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
           Center(
             child: TextButton(

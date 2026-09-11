@@ -1,4 +1,4 @@
-name: test_scene_flutter
+name: cuackdra_ecommerce
 description: "Cuackdra: e-commerce de patitos de goma coleccionables (prototipo Flutter)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -50,6 +50,8 @@ dependencies:
   serverpod_flutter: 4.0.0-rc.2
   serverpod_auth_core_client: 4.0.0-rc.2
   serverpod_auth_core_flutter: 4.0.0-rc.2
+  firebase_core: ^4.14.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

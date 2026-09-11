@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:test_scene_flutter/data/repositories/mock_repository.dart';
+import 'package:cuackdra_ecommerce/data/repositories/mock_repository.dart';
 
 void main() {
   group('MockAppRepository', () {

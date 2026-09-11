@@ -1,4 +1,4 @@
-package com.example.test_scene_flutter
+package com.cuackdra.ecommerce
 
 import io.flutter.embedding.android.FlutterActivity
 

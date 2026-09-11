@@ -699,6 +699,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Correo electrónico'**
   String get email;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get continueWithGoogle;
 }
 
 class _AppLocalizationsDelegate
