@@ -23,16 +23,37 @@ abstract interface class AppRepository {
 
   Future<void> signInWithGoogle();
 
+  /// Inicia sesión con email/contraseña. Devuelve `true` si el usuario quedó
+  /// autenticado, `false` si las credenciales no son válidas.
+  Future<bool> login(String email, String password);
+
+  /// Paso 1 del registro: crea la solicitud de cuenta y devuelve un token
+  /// opaco para [finishRegistration]. En mock el código de verificación es
+  /// siempre `123456`; en servidor se envía por email.
+  Future<String> register({
+    required String email,
+    required String password,
+    required String name,
+  });
+
+  /// Paso 2 del registro: verifica el código y completa la cuenta. Devuelve
+  /// `true` si el usuario quedó autenticado tras registrarse.
+  Future<bool> finishRegistration({
+    required String registerToken,
+    required String code,
+  });
+
   Future<void> signOut();
 
   Future<HomeContentDomain> getHomeContent();
 
-  /// Búsqueda paginada; [categoryId] es el slug del filtro ('todos' = todo).
+  /// Búsqueda paginada (0-indexada, `page` 0 = primera página); [categoryId]
+  /// es el slug del filtro ('todos' = todo).
   Future<SearchContentDomain> search({
     required String query,
     String? categoryId,
-    int page = 1,
-    int pageSize = 20,
+    int page = 0,
+    int pageSize = 50,
   });
 
   Future<PdpContentDomain?> getProductDetail(String productId);

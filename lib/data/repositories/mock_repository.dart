@@ -21,6 +21,14 @@ class MockAppRepository implements AppRepository {
   final Set<String> _favorites = <String>{};
   int _cartItemCount = 0;
 
+  static const String _mockCode = '123456';
+  final Map<String, String> _accounts = <String, String>{
+    'socio@cuackdra.test': 'cuackdra123',
+  };
+  String? _pendingRegisterToken;
+  String? _pendingResetToken;
+  bool _resetCodeValid = false;
+
   @override
   bool get isAuthenticated => _authenticated;
 
@@ -45,6 +53,49 @@ class MockAppRepository implements AppRepository {
   }
 
   @override
+  Future<bool> login(String email, String password) async {
+    final current = _accounts[email.trim().toLowerCase()];
+    if (current == null || current != password) return false;
+
+    _authenticated = true;
+    _authController.add(true);
+    if (_favorites.isEmpty) _favorites.addAll(const {'5', '7'});
+    _cartItemCount = 2;
+    return true;
+  }
+
+  @override
+  Future<String> register({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    if (_accounts.containsKey(normalized)) {
+      throw StateError('La cuenta ya está registrada');
+    }
+    _accounts[normalized] = password;
+    _pendingRegisterToken = 'reg-$normalized';
+    return _pendingRegisterToken!;
+  }
+
+  @override
+  Future<bool> finishRegistration({
+    required String registerToken,
+    required String code,
+  }) async {
+    if (_pendingRegisterToken != registerToken || code != _mockCode) {
+      throw StateError('Código de verificación inválido');
+    }
+    _pendingRegisterToken = null;
+    _authenticated = true;
+    _authController.add(true);
+    if (_favorites.isEmpty) _favorites.addAll(const {'5', '7'});
+    _cartItemCount = 2;
+    return true;
+  }
+
+  @override
   Future<void> signOut() async {
     _authenticated = false;
     _authController.add(false);
@@ -59,8 +110,8 @@ class MockAppRepository implements AppRepository {
   Future<SearchContentDomain> search({
     required String query,
     String? categoryId,
-    int page = 1,
-    int pageSize = 20,
+    int page = 0,
+    int pageSize = 50,
   }) async {
     final normalizedQuery = query.trim().toLowerCase();
     var results = MockData.fullCatalog.where((p) {
@@ -76,7 +127,7 @@ class MockAppRepository implements AppRepository {
       return matchesQuery && matchesFilter;
     }).toList();
 
-    final start = (page - 1) * pageSize;
+    final start = page * pageSize;
     results = results.skip(start).take(pageSize).toList(growable: false);
     return SearchContentDomain(
       filters: MockData.searchFilters,
@@ -126,7 +177,13 @@ class MockAppRepository implements AppRepository {
 
   @override
   Future<String> requestPasswordReset(String email) async {
-    throw UnimplementedError('Reset de contraseña no disponible en modo mock');
+    final normalized = email.trim().toLowerCase();
+    if (!_accounts.containsKey(normalized)) {
+      throw StateError('No hay cuenta registrada para este correo');
+    }
+    _pendingResetToken = 'reset-$normalized';
+    _resetCodeValid = true;
+    return _pendingResetToken!;
   }
 
   @override
@@ -134,7 +191,11 @@ class MockAppRepository implements AppRepository {
     required String resetTokenId,
     required String code,
   }) async {
-    throw UnimplementedError('Reset de contraseña no disponible en modo mock');
+    if (_pendingResetToken != resetTokenId || code != _mockCode) {
+      throw StateError('Código de verificación inválido');
+    }
+    _resetCodeValid = true;
+    return 'finish-$_pendingResetToken';
   }
 
   @override
@@ -142,6 +203,12 @@ class MockAppRepository implements AppRepository {
     required String token,
     required String newPassword,
   }) async {
-    throw UnimplementedError('Reset de contraseña no disponible en modo mock');
+    if (!_resetCodeValid || token != 'finish-$_pendingResetToken') {
+      throw StateError('Token de reset inválido');
+    }
+    _resetCodeValid = false;
+    _pendingResetToken = null;
+    _authenticated = false;
+    _authController.add(false);
   }
 }

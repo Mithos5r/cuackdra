@@ -11,8 +11,11 @@ import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
 import 'presentation/profile/riverpod/profile_provider.dart';
 
-const _googleServerClientId =
-    '1002867516457-23nve1o9de3n68f6sj0cb7q7v9fe8d04.apps.googleusercontent.com';
+const _googleServerClientId = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue:
+      '1002867516457-23nve1o9de3n68f6sj0cb7q7v9fe8d04.apps.googleusercontent.com',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

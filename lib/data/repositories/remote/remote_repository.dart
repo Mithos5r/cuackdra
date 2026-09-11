@@ -80,13 +80,44 @@ class RemoteAppRepository implements AppRepository {
     await _client.auth.signOutDevice();
   }
 
-  /// Inicia sesión con email/contraseña mediante el IDP de email del servidor.
+  @override
   Future<bool> login(String email, String password) async {
-    final authSuccess = await _client.emailIdp.login(
+    await _client.cuackAuth.login(email: email, password: password);
+    final isNowAuthenticated = _authSessionManager.isAuthenticated;
+    if (isNowAuthenticated) {
+      _authController.add(true);
+    }
+    return isNowAuthenticated;
+  }
+
+  @override
+  Future<String> register({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    return await _client.cuackAuth.register(
       email: email,
       password: password,
+      name: name,
     );
-    await _client.auth.updateSignedInUser(authSuccess);
+  }
+
+  @override
+  Future<bool> finishRegistration({
+    required String registerToken,
+    required String code,
+  }) async {
+    final verificationToken = await _client.cuackAuth.verifyRegistrationCode(
+      registerToken: registerToken,
+      code: code,
+    );
+    // El servidor fija la sesión internamente; el caller aplica la clave de
+    // auth que viaja en la respuesta.
+    await _client.cuackAuth.completeRegistration(
+      registerToken: registerToken,
+      verificationToken: verificationToken,
+    );
     return isAuthenticated;
   }
 
