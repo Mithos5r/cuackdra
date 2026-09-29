@@ -52,3 +52,11 @@ flutter_scene_generated/
 
 # Blender source project (not needed in repo)
 blender_project/
+
+# Xcode / SwiftPM build output.
+# macos/.gitignore no cubre build/, así que sin esto 'git add -A' se lleva
+# por delante ~2.3 GB de checkouts de SPM (pack de firebase-ios-sdk, xcframeworks
+# de gRPC) y bundles .app compilados.
+/macos/build/
+**/SourcePackages/
+*.xcfilelist
