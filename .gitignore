@@ -60,3 +60,6 @@ blender_project/
 /macos/build/
 **/SourcePackages/
 *.xcfilelist
+
+# dotenv environment variables file
+.env*
