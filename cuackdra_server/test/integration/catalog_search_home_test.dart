@@ -1,9 +1,15 @@
+import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
+import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
   withServerpod('Given seeded catalog', (sessionBuilder, endpoints) {
+    setUpAll(() {
+      initializeCuackAuthServices(Serverpod.instance);
+    });
+
     setUp(() async {
       await endpoints.admin.seed(sessionBuilder);
     });
@@ -43,7 +49,16 @@ void main() {
 
       // Default sort is newest (id descending).
       expect(page0.items.first.id, 18);
-      expect(page0.items.map((p) => p.id).toSet(), {18, 17, 16, 14, 13, 12, 11, 10});
+      expect(page0.items.map((p) => p.id).toSet(), {
+        18,
+        17,
+        16,
+        14,
+        13,
+        12,
+        11,
+        10,
+      });
     });
 
     test('listProducts filters by category slug', () async {
@@ -54,7 +69,14 @@ void main() {
         categoryId: 'fantasia',
       );
       expect(fantasy.totalCount, 3);
-      expect(fantasy.items.map((p) => p.name), containsAll(['Pato Vikingo Valhalla', 'Pato Unicornio Mágico', 'Pato Magia Arcoíris']));
+      expect(
+        fantasy.items.map((p) => p.name),
+        containsAll([
+          'Pato Vikingo Valhalla',
+          'Pato Unicornio Mágico',
+          'Pato Magia Arcoíris',
+        ]),
+      );
 
       final oro = await endpoints.catalog.listProducts(
         sessionBuilder,
@@ -194,7 +216,10 @@ void main() {
       }
 
       expect(feed.cuackticias.length, 3);
-      expect(feed.cuackticias.first.title, 'DuckCon 2025: La convención pato del año');
+      expect(
+        feed.cuackticias.first.title,
+        'DuckCon 2025: La convención pato del año',
+      );
     });
   });
 }

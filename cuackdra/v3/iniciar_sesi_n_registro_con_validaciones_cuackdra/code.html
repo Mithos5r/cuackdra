@@ -1,0 +1,560 @@
+<!DOCTYPE html><html lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9ff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #111c2d;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 16px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+    @keyframes floatDuck {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float-duck {
+      animation: floatDuck 4s ease-in-out infinite;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#735c00",
+            "primary-container": "#facc15",
+            "on-primary-container": "#6c5700",
+            "primary-fixed": "#ffe083",
+            "primary-fixed-dim": "#eec200",
+            "secondary": "#2b6193",
+            "secondary-container": "#93c5fd",
+            "on-secondary-container": "#145283",
+            "secondary-fixed": "#d0e4ff",
+            "tertiary": "#765469",
+            "tertiary-container": "#f0c5de",
+            "tertiary-fixed": "#ffd8ed",
+            "surface": "#f9f9ff",
+            "surface-dim": "#cfdaf2",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "surface-container": "#e7eeff",
+            "surface-container-high": "#dee8ff",
+            "surface-container-highest": "#d8e3fb",
+            "on-surface": "#111c2d",
+            "on-surface-variant": "#4d4632",
+            "outline": "#7f7660",
+            "outline-variant": "#d1c6ab",
+            "inverse-surface": "#263143",
+            "inverse-on-surface": "#ecf1ff",
+            "mint-badge": "#a7f3d0",
+            "mint-badge-text": "#166534",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "1.5rem",
+            "xl": "2rem",
+            "full": "9999px"
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f9f9ff] text-on-surface min-h-screen flex flex-col justify-between selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Appbar (Segundo Nivel con botón atrás y cerrar) -->
+<header class="w-full pt-safe px-5 h-16 flex items-center justify-between z-20">
+<button aria-label="Volver atrás" class="min-w-[42px] min-h-[42px] w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition-all active:scale-90" onclick="history.back()">
+<span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span>
+</button>
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary-container/40 flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-[18px]">pets</span>
+</div>
+<span class="font-bold text-[17px] tracking-tight text-on-surface">Club Cuackdra</span>
+</div>
+<div class="min-w-[42px] min-h-[42px] w-10 h-10"></div>
+</header>
+<!-- Main Container -->
+<main class="flex-1 w-full max-w-md mx-auto px-5 py-2 flex flex-col justify-center">
+<!-- Hero Duck Mascot Mascot & Welcome -->
+<div class="flex flex-col items-center text-center mt-2 mb-4">
+<div class="relative w-28 h-28 mb-3 flex items-center justify-center">
+<!-- Soft decorative glow ripple -->
+<div class="absolute inset-0 rounded-full bg-gradient-to-tr from-primary-container/50 to-secondary-container/40 blur-xl"></div>
+<div class="relative z-10 w-24 h-24 rounded-full bg-surface-container-lowest shadow-md p-1.5 flex items-center justify-center overflow-hidden border-2 border-primary-container/40">
+<img alt="Mascota Patito Coleccionista Cuackdra" class="w-full h-full object-cover rounded-full animate-float-duck select-none pointer-events-none" src="https://lh3.googleusercontent.com/aida/AEtjO1XNteslmlQt8TkX7Wt03LpjJcydKGn2ANIb_SxNfd8yCy5UvZIY1eod3Q4upae6s4tYP4GmAxEiWQO2Zn0hIYB8ZCKAWkC7TPSfouwZ2YocaBbwZbSXCr7sMvRb8Hht7IbE9qEfza_KH7pM-Wrtda9bhEU95zzFd_ElYT942YD4cqHW2jYUE-VmsipCPC4tTOfFFtD79ns0B7T2e9REu05ZRWdhFjoSt7tZczKyTeAY6YPfxWKBYDr01VK6">
+</div>
+<!-- Little floating badge -->
+<div class="absolute -bottom-1 -right-1 z-20 bg-primary-container text-on-primary-container text-[11px] font-bold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-0.5">
+<span class="">+50 Cuacks</span>
+<span class="material-symbols-outlined text-[13px]">stars</span>
+</div>
+</div>
+<h1 class="text-[24px] font-extrabold text-on-surface tracking-tight" id="authTitle">¡Únete al Club Cuackdra! 🐣</h1>
+<p class="text-[13px] text-on-surface-variant mt-1 max-w-[290px] leading-snug" id="authSubtitle">Registra tu estanque para coleccionar patos únicos y desbloquear premios.</p>
+</div>
+<!-- Segmented Control Tabs (Iniciar Sesión / Registrarse) -->
+<div class="w-full bg-surface-container-low p-1 rounded-full flex items-center mb-5 shadow-inner border border-surface-container">
+<button class="flex-1 py-2.5 rounded-full font-semibold text-[13px] text-on-surface-variant hover:text-on-surface transition-all" id="tabLogin" onclick="switchAuthMode('login')">
+        Iniciar Sesión
+      </button>
+<button class="flex-1 py-2.5 rounded-full font-bold text-[13px] transition-all bg-surface-container-lowest text-on-surface shadow-sm" id="tabRegister" onclick="switchAuthMode('register')">
+        Crear Cuenta
+      </button>
+</div>
+<!-- Social Fast Logins -->
+<div class="w-full mb-4">
+<button class="w-full flex items-center justify-center gap-2.5 bg-surface-container-lowest hover:bg-surface-container-low py-3 px-4 rounded-2xl shadow-sm border border-outline-variant/30 text-on-surface text-[14px] font-semibold transition-all active:scale-95" onclick="handleSocialAuth('Google')">
+<svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path></svg>
+<span id="socialGoogleText" class="">Registrarse con Google</span>
+</button>
+</div>
+<!-- Divider -->
+<div class="flex items-center gap-3 my-2">
+<div class="h-px bg-surface-container flex-1"></div>
+<span class="text-[11px] font-bold uppercase tracking-wider text-outline">o con tu correo</span>
+<div class="h-px bg-surface-container flex-1"></div>
+</div>
+<!-- Dynamic Form -->
+<form class="flex flex-col gap-3 mt-1" id="authForm" novalidate="" onsubmit="event.preventDefault(); submitAuth();">
+<!-- Name Field (Visible only in Register Mode) -->
+<div class="flex flex-col gap-1" id="fieldFullName">
+<label class="text-[12px] font-bold text-on-surface px-1 flex justify-between items-center" for="inputName">
+<span class="">Tu Nombre Coleccionista</span>
+<span class="text-[10px] font-bold hidden items-center gap-0.5 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" id="nameStatusBadge">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Válido
+          </span>
+</label>
+<div class="relative flex items-center bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/30 transition-all" id="boxInputName">
+<span class="material-symbols-outlined text-outline text-[20px] ml-3.5 pointer-events-none">badge</span>
+<input class="w-full bg-transparent px-3 py-3 text-[14px] text-on-surface placeholder:text-outline focus:outline-none" id="inputName" placeholder="Ej. Lucas Duckman" type="text">
+<div class="mr-3 shrink-0 flex items-center justify-center" id="iconNameStatus"></div>
+</div>
+<p class="text-[11px] font-medium text-error px-1 hidden transition-all duration-200" id="errorName"></p>
+</div>
+<!-- Email Field -->
+<div class="flex flex-col gap-1">
+<label class="text-[12px] font-bold text-on-surface px-1 flex justify-between items-center" for="inputEmail">
+<span class="">Correo Electrónico</span>
+<span class="text-[10px] font-bold hidden items-center gap-0.5 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" id="emailStatusBadge">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Válido
+          </span>
+</label>
+<div class="relative flex items-center bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/30 transition-all" id="boxInputEmail">
+<span class="material-symbols-outlined text-outline text-[20px] ml-3.5 pointer-events-none">mail</span>
+<input class="w-full bg-transparent px-3 py-3 text-[14px] text-on-surface placeholder:text-outline focus:outline-none" id="inputEmail" placeholder="tu.pato@ejemplo.com" type="email">
+<div class="mr-3 shrink-0 flex items-center justify-center" id="iconEmailStatus"></div>
+</div>
+<p class="text-[11px] font-medium text-error px-1 hidden transition-all duration-200" id="errorEmail"></p>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between px-1">
+<label class="text-[12px] font-bold text-on-surface flex items-center gap-1.5" for="inputPassword">
+<span class="">Contraseña</span>
+<span class="text-[10px] font-bold hidden items-center gap-0.5 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" id="passStatusBadge">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Válida
+            </span>
+</label>
+<a class="text-[11px] font-semibold text-secondary hover:underline hidden" href="#" id="forgotPasswordLink" onclick="showToast('Se enviará un código a tu correo')">¿Olvidaste tu contraseña?</a>
+</div>
+<div class="relative flex items-center bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/30 transition-all" id="boxInputPassword">
+<span class="material-symbols-outlined text-outline text-[20px] ml-3.5 pointer-events-none">lock</span>
+<input class="w-full bg-transparent px-3 py-3 text-[14px] text-on-surface placeholder:text-outline focus:outline-none" id="inputPassword" placeholder="••••••••••••" type="password">
+<div class="shrink-0 flex items-center justify-center" id="iconPassStatus"></div>
+<button aria-label="Mostrar contraseña" class="mr-3 text-outline hover:text-on-surface transition-colors p-1" onclick="togglePasswordVisibility('inputPassword', 'eyeIcon')" type="button">
+<span class="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span>
+</button>
+</div>
+<p class="text-[11px] font-medium text-error px-1 hidden transition-all duration-200" id="errorPassword"></p>
+<!-- Password Strength Meter (Only in Register Mode) -->
+<div class="mt-1 p-3.5 rounded-2xl bg-surface-container-low border border-surface-container transition-all flex flex-col gap-2.5" id="passwordStrengthMeter">
+<div class="flex items-center justify-between px-0.5">
+<span class="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">FORTALEZA DEL NIDO</span>
+<span class="text-[11px] font-bold text-outline" id="strengthLabel">Sin escribir</span>
+</div>
+<div class="w-full h-1.5 bg-outline-variant/30 rounded-full overflow-hidden">
+<div class="h-full bg-surface-container-highest rounded-full transition-all duration-300 w-0" id="meterProgressBar"></div>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-0.5">
+<div class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-highest text-outline transition-all" id="reqLength">
+<span class="material-symbols-outlined text-[14px]" id="reqLengthIcon">radio_button_unchecked</span>
+<span class="">Mínimo 8 caracteres</span>
+</div>
+<div class="flex items-center gap-1.5 text-[11px] font-medium text-outline transition-all" id="reqUpper">
+<span class="material-symbols-outlined text-[14px]" id="reqUpperIcon">radio_button_unchecked</span>
+<span class="">Una letra mayúscula</span>
+</div>
+<div class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-highest text-outline transition-all" id="reqSpecial">
+<span class="material-symbols-outlined text-[14px]" id="reqSpecialIcon">radio_button_unchecked</span>
+<span class="">Un número o símbolo</span>
+</div>
+<div class="flex items-center gap-1.5 text-[11px] font-medium text-outline transition-all" id="reqSecure">
+<span class="material-symbols-outlined text-[14px]" id="reqSecureIcon">radio_button_unchecked</span>
+<span class="">Segura para tu nido</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Repeat Password Field (Confirm Password - Register Only) -->
+<div class="flex flex-col gap-1" id="fieldConfirmPassword">
+<label class="text-[12px] font-bold text-on-surface px-1 flex justify-between items-center" for="inputConfirmPassword">
+<span class="">Repetir Contraseña</span>
+<span class="text-[10px] font-bold hidden items-center gap-0.5 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" id="confirmStatusBadge">
+<span class="material-symbols-outlined text-[13px]">check_circle</span> Coinciden
+          </span>
+</label>
+<div class="relative flex items-center bg-surface-container-lowest rounded-2xl shadow-sm border border-outline-variant/30 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/30 transition-all" id="boxInputConfirmPassword">
+<span class="material-symbols-outlined text-outline text-[20px] ml-3.5 pointer-events-none">shield</span>
+<input class="w-full bg-transparent px-3 py-3 text-[14px] text-on-surface placeholder:text-outline focus:outline-none" id="inputConfirmPassword" placeholder="••••••••••••" type="password">
+<div class="shrink-0 flex items-center justify-center" id="iconConfirmStatus"></div>
+<button aria-label="Mostrar u ocultar confirmación de contraseña" class="mr-3 text-outline hover:text-on-surface transition-colors p-1" onclick="togglePasswordVisibility('inputConfirmPassword', 'eyeConfirmIcon')" type="button">
+<span class="material-symbols-outlined text-[20px]" id="eyeConfirmIcon">visibility</span>
+</button>
+</div>
+<p class="text-[11px] font-medium text-error px-1 hidden transition-all duration-200" id="errorConfirmPassword"></p>
+</div>
+<!-- Terms and Perks Notice (Register Only) -->
+
+<!-- Primary Action Button -->
+<button class="w-full mt-2 py-3.5 px-5 rounded-full bg-primary-container text-on-primary-container font-bold text-[15px] shadow-[0_4px_16px_rgba(250,204,21,0.35)] flex items-center justify-center gap-2 hover:bg-primary-fixed-dim active:scale-95 transition-all" id="submitBtn" type="submit">
+<span class="" id="submitBtnText">Crear mi Cuenta</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</form>
+</main>
+<!-- Friendly Duck Security Footer -->
+<footer class="w-full px-5 py-3 pb-safe flex items-center justify-center gap-2 text-center text-[11px] text-outline">
+<span class="material-symbols-outlined text-[15px] text-secondary">verified_user</span>
+<span class="">Conexión 100% segura • Tus datos están protegidos en el nido de Cuackdra</span>
+</footer>
+<!-- Toast Notification -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-full text-[13px] font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2" id="authToast">
+<span class="material-symbols-outlined text-primary-container text-[18px]" id="toastIcon">check_circle</span>
+<span class="" id="toastMsg">Sesión iniciada con éxito</span>
+</div>
+<script>
+    let currentMode = 'register';
+
+    // Elements
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const fieldName = document.getElementById('fieldFullName');
+    const fieldConfirm = document.getElementById('fieldConfirmPassword');
+    const passwordStrengthMeter = document.getElementById('passwordStrengthMeter');
+    const registerPerks = document.getElementById('registerPerks');
+    const submitText = document.getElementById('submitBtnText');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const forgotLink = document.getElementById('forgotPasswordLink');
+    const socialGoogleText = document.getElementById('socialGoogleText');
+
+    const inputName = document.getElementById('inputName');
+    const inputEmail = document.getElementById('inputEmail');
+    const inputPassword = document.getElementById('inputPassword');
+    const inputConfirmPassword = document.getElementById('inputConfirmPassword');
+
+    // Setup input listeners for real-time validation
+    inputName.addEventListener('input', () => { if (currentMode === 'register') validateName(); });
+    inputName.addEventListener('blur', () => { if (currentMode === 'register') validateName(); });
+
+    inputEmail.addEventListener('input', () => { validateEmail(); });
+    inputEmail.addEventListener('blur', () => { validateEmail(); });
+
+    inputPassword.addEventListener('input', () => {
+      validatePassword();
+      if (currentMode === 'register') {
+        updatePasswordStrength();
+        if (inputConfirmPassword.value.length > 0) {
+          validateConfirmPassword();
+        }
+      }
+    });
+    inputPassword.addEventListener('blur', () => { validatePassword(); });
+
+    inputConfirmPassword.addEventListener('input', () => { if (currentMode === 'register') validateConfirmPassword(); });
+    inputConfirmPassword.addEventListener('blur', () => { if (currentMode === 'register') validateConfirmPassword(); });
+
+    function setFieldState(boxId, errorId, iconId, badgeId, isValid, errorMessage) {
+      const box = document.getElementById(boxId);
+      const errorEl = document.getElementById(errorId);
+      const iconEl = iconId ? document.getElementById(iconId) : null;
+      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
+
+      if (isValid === true) {
+        box.classList.remove('border-error', 'ring-2', 'ring-error/20', 'border-outline-variant/30');
+        box.classList.add('border-emerald-500', 'ring-2', 'ring-emerald-500/20');
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.remove('hidden');
+        if (iconEl) {
+          iconEl.innerHTML = `<span class="material-symbols-outlined text-emerald-500 text-[18px]">check_circle</span>`;
+        }
+      } else if (isValid === false) {
+        box.classList.remove('border-emerald-500', 'ring-emerald-500/20', 'border-outline-variant/30');
+        box.classList.add('border-error', 'ring-2', 'ring-error/20');
+        errorEl.textContent = errorMessage;
+        errorEl.classList.remove('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (iconEl) {
+          iconEl.innerHTML = `<span class="material-symbols-outlined text-error text-[18px]">error</span>`;
+        }
+      } else {
+        // Reset state
+        box.classList.remove('border-error', 'ring-error/20', 'border-emerald-500', 'ring-emerald-500/20');
+        box.classList.add('border-outline-variant/30');
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (iconEl) iconEl.innerHTML = '';
+      }
+    }
+
+    function validateName() {
+      const val = inputName.value.trim();
+      if (!val) {
+        setFieldState('boxInputName', 'errorName', 'iconNameStatus', 'nameStatusBadge', false, 'Por favor, ingresa tu nombre de coleccionista.');
+        return false;
+      }
+      if (val.length < 3) {
+        setFieldState('boxInputName', 'errorName', 'iconNameStatus', 'nameStatusBadge', false, 'El nombre debe tener al menos 3 caracteres.');
+        return false;
+      }
+      setFieldState('boxInputName', 'errorName', 'iconNameStatus', 'nameStatusBadge', true);
+      return true;
+    }
+
+    function validateEmail() {
+      const val = inputEmail.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!val) {
+        setFieldState('boxInputEmail', 'errorEmail', 'iconEmailStatus', 'emailStatusBadge', false, 'El correo electrónico es requerido.');
+        return false;
+      }
+      if (!emailRegex.test(val)) {
+        setFieldState('boxInputEmail', 'errorEmail', 'iconEmailStatus', 'emailStatusBadge', false, 'Introduce un correo válido (ej. patito@cuackdra.com).');
+        return false;
+      }
+      setFieldState('boxInputEmail', 'errorEmail', 'iconEmailStatus', 'emailStatusBadge', true);
+      return true;
+    }
+
+    function validatePassword() {
+      const val = inputPassword.value;
+      if (!val) {
+        setFieldState('boxInputPassword', 'errorPassword', 'iconPassStatus', 'passStatusBadge', false, 'La contraseña es obligatoria.');
+        return false;
+      }
+      if (currentMode === 'register' && val.length < 8) {
+        setFieldState('boxInputPassword', 'errorPassword', 'iconPassStatus', 'passStatusBadge', false, 'La contraseña debe tener mínimo 8 caracteres.');
+        return false;
+      }
+      setFieldState('boxInputPassword', 'errorPassword', 'iconPassStatus', 'passStatusBadge', true);
+      return true;
+    }
+
+    function updatePasswordStrength() {
+      const val = inputPassword.value;
+      const b1 = document.getElementById('meterBar1');
+      const b2 = document.getElementById('meterBar2');
+      const b3 = document.getElementById('meterBar3');
+      const label = document.getElementById('strengthLabel');
+      const reqLen = document.getElementById('reqLength');
+      const reqLenIcon = document.getElementById('reqLengthIcon');
+      const reqSpec = document.getElementById('reqSpecial');
+      const reqSpecIcon = document.getElementById('reqSpecialIcon');
+
+      const hasLen = val.length >= 8;
+      const hasNumberOrSymbol = /[\d!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val);
+
+      // Micro pills update
+      if (hasLen) {
+        reqLen.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 transition-all';
+        reqLenIcon.textContent = 'check_circle';
+      } else {
+        reqLen.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-highest text-outline transition-all';
+        reqLenIcon.textContent = 'radio_button_unchecked';
+      }
+
+      if (hasNumberOrSymbol) {
+        reqSpec.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 transition-all';
+        reqSpecIcon.textContent = 'check_circle';
+      } else {
+        reqSpec.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-highest text-outline transition-all';
+        reqSpecIcon.textContent = 'radio_button_unchecked';
+      }
+
+      // Strength level calc
+      let score = 0;
+      if (val.length > 0) score++;
+      if (hasLen) score++;
+      if (hasLen && hasNumberOrSymbol) score++;
+
+      // Reset bars
+      b1.className = 'h-1.5 rounded-full bg-surface-container-highest transition-all duration-300';
+      b2.className = 'h-1.5 rounded-full bg-surface-container-highest transition-all duration-300';
+      b3.className = 'h-1.5 rounded-full bg-surface-container-highest transition-all duration-300';
+
+      if (score === 0) {
+        label.textContent = 'Por ingresar';
+        label.className = 'text-[11px] font-bold text-outline';
+      } else if (score === 1) {
+        b1.className = 'h-1.5 rounded-full bg-amber-400 transition-all duration-300';
+        label.textContent = 'Débil (necesita 8 caracteres)';
+        label.className = 'text-[11px] font-bold text-amber-600';
+      } else if (score === 2) {
+        b1.className = 'h-1.5 rounded-full bg-yellow-400 transition-all duration-300';
+        b2.className = 'h-1.5 rounded-full bg-yellow-400 transition-all duration-300';
+        label.textContent = 'Media (agrega un número/símbolo)';
+        label.className = 'text-[11px] font-bold text-yellow-600';
+      } else if (score >= 3) {
+        b1.className = 'h-1.5 rounded-full bg-emerald-500 transition-all duration-300';
+        b2.className = 'h-1.5 rounded-full bg-emerald-500 transition-all duration-300';
+        b3.className = 'h-1.5 rounded-full bg-emerald-500 transition-all duration-300';
+        label.textContent = '¡Fuerte y Segura! 🐣';
+        label.className = 'text-[11px] font-bold text-emerald-600';
+      }
+    }
+
+    function validateConfirmPassword() {
+      const pass = inputPassword.value;
+      const confirm = inputConfirmPassword.value;
+
+      if (!confirm) {
+        setFieldState('boxInputConfirmPassword', 'errorConfirmPassword', 'iconConfirmStatus', 'confirmStatusBadge', false, 'Por favor confirma tu contraseña.');
+        return false;
+      }
+      if (confirm !== pass) {
+        setFieldState('boxInputConfirmPassword', 'errorConfirmPassword', 'iconConfirmStatus', 'confirmStatusBadge', false, 'Las contraseñas no coinciden.');
+        return false;
+      }
+      setFieldState('boxInputConfirmPassword', 'errorConfirmPassword', 'iconConfirmStatus', 'confirmStatusBadge', true);
+      return true;
+    }
+
+    function clearAllValidations() {
+      setFieldState('boxInputName', 'errorName', 'iconNameStatus', 'nameStatusBadge', null);
+      setFieldState('boxInputEmail', 'errorEmail', 'iconEmailStatus', 'emailStatusBadge', null);
+      setFieldState('boxInputPassword', 'errorPassword', 'iconPassStatus', 'passStatusBadge', null);
+      setFieldState('boxInputConfirmPassword', 'errorConfirmPassword', 'iconConfirmStatus', 'confirmStatusBadge', null);
+      updatePasswordStrength();
+    }
+
+    function switchAuthMode(mode) {
+      currentMode = mode;
+      clearAllValidations();
+
+      if (mode === 'register') {
+        tabRegister.className = 'flex-1 py-2.5 rounded-full font-bold text-[13px] transition-all bg-surface-container-lowest text-on-surface shadow-sm';
+        tabLogin.className = 'flex-1 py-2.5 rounded-full font-semibold text-[13px] text-on-surface-variant hover:text-on-surface transition-all';
+        fieldName.classList.remove('hidden');
+        fieldConfirm.classList.remove('hidden');
+        passwordStrengthMeter.classList.remove('hidden');
+        registerPerks.classList.remove('hidden');
+        submitText.textContent = 'Crear mi Cuenta y Ganar 50 Cuacks';
+        authTitle.textContent = '¡Únete al Club Cuackdra! 🐣';
+        authSubtitle.textContent = 'Registra tu estanque para coleccionar patos únicos y desbloquear premios.';
+        forgotLink.classList.add('hidden');
+        socialGoogleText.textContent = 'Registrarse con Google';
+      } else {
+        tabLogin.className = 'flex-1 py-2.5 rounded-full font-bold text-[13px] transition-all bg-surface-container-lowest text-on-surface shadow-sm';
+        tabRegister.className = 'flex-1 py-2.5 rounded-full font-semibold text-[13px] text-on-surface-variant hover:text-on-surface transition-all';
+        fieldName.classList.add('hidden');
+        fieldConfirm.classList.add('hidden');
+        passwordStrengthMeter.classList.add('hidden');
+        registerPerks.classList.add('hidden');
+        submitText.textContent = 'Entrar a mi Estanque';
+        authTitle.textContent = '¡Bienvenido al Estanque! 🦆';
+        authSubtitle.textContent = 'Inicia sesión para sincronizar tus patitos, canjear recompensas y consultar tus pedidos.';
+        forgotLink.classList.remove('hidden');
+        socialGoogleText.textContent = 'Continuar con Google';
+      }
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const pass = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (pass.type === 'password') {
+        pass.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        pass.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function handleSocialAuth(provider) {
+      showToast(`Conectando con ${provider}...`);
+      setTimeout(() => {
+        showToast(`¡Identificado con ${provider}! Redirigiendo...`);
+      }, 1200);
+    }
+
+    function submitAuth() {
+      if (currentMode === 'register') {
+        const isNameValid = validateName();
+        const isEmailValid = validateEmail();
+        const isPassValid = validatePassword();
+        const isConfirmValid = validateConfirmPassword();
+
+        if (!isNameValid || !isEmailValid || !isPassValid || !isConfirmValid) {
+          showToast('Revisa los campos señalados antes de continuar 🐣');
+          return;
+        }
+
+        showToast('¡Cuenta creada con éxito! +50 Cuacks añadidos a tu nido ✨');
+        setTimeout(() => {
+          showToast('Bienvenido a Club Cuackdra');
+        }, 1600);
+      } else {
+        const isEmailValid = validateEmail();
+        const isPassValid = validatePassword();
+
+        if (!isEmailValid || !isPassValid) {
+          showToast('Por favor completa tus credenciales');
+          return;
+        }
+
+        showToast('¡Bienvenido de nuevo, coleccionista! 🦆');
+        setTimeout(() => {
+          showToast('Accediendo a tu estanque...');
+        }, 1500);
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('authToast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    // Initialize in default register mode as configured in layout
+    switchAuthMode('register');
+  </script>
+
+
+
+
+</body></html>

@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/cart_domain.dart';
 import '../../domain/home_domain.dart';
+import '../../domain/order_domain.dart';
 import '../../domain/pdp_domain.dart';
+import '../../domain/product.dart';
 import '../../domain/profile_domain.dart';
 import '../../domain/search_domain.dart';
+import '../../domain/store_event.dart';
 import 'mock_repository.dart';
 
 /// Capa de repositorio (Fase 4): abstrae la fuente de datos de la app.
@@ -19,6 +23,11 @@ abstract interface class AppRepository {
   /// Difunde cambios de sesión para mantener los providers en sincronía.
   Stream<bool> get authStateChanges;
 
+  /// Cambios del almacén en tiempo real (catálogo, favoritos y pedidos). En
+  /// modo mock nunca emite eventos; en modo real combina el canal público
+  /// (`watchCatalog`) con el del usuario cuando hay sesión.
+  Stream<StoreEvent> get storeEvents;
+
   Future<void> signInAsGuest();
 
   Future<void> signInWithGoogle();
@@ -29,7 +38,7 @@ abstract interface class AppRepository {
 
   /// Paso 1 del registro: crea la solicitud de cuenta y devuelve un token
   /// opaco para [finishRegistration]. En mock el código de verificación es
-  /// siempre `123456`; en servidor se envía por email.
+  /// siempre `12345678`; en servidor se envía por email.
   Future<String> register({
     required String email,
     required String password,
@@ -65,6 +74,13 @@ abstract interface class AppRepository {
 
   Future<void> removeFavorite(String productId);
 
+  /// Alterna el favorito de un producto y devuelve el nuevo estado
+  /// (`true` = ahora es favorito).
+  Future<bool> toggleFavorite(String productId);
+
+  /// Productos completos de la lista de favoritos.
+  Future<List<Product>> getFavoriteProducts();
+
   /// Perfil del usuario actual (guest o autenticado) con contadores en vivo.
   Future<ProfileContentDomain> getProfile();
 
@@ -72,6 +88,51 @@ abstract interface class AppRepository {
   Future<int> getCartItemCount();
 
   Future<void> addToCart(String productId, int quantity);
+
+  /// Vista completa del carrito activo (líneas con producto).
+  Future<CartDomain> getCartView();
+
+  /// Cambia la cantidad de una línea del carrito.
+  Future<void> updateCartItemQuantity(int cartItemId, int quantity);
+
+  /// Elimina una línea del carrito.
+  Future<void> removeCartItem(int cartItemId);
+
+  /// Vacía el carrito activo.
+  Future<void> clearCart();
+
+  /// Historial de pedidos del usuario actual, paginado y —opcionalmente—
+  /// filtrado por estado ('preparing' | 'in_transit' | 'delivered' |
+  /// 'cancelled').
+  Future<List<OrderListItemDomain>> getOrderList({
+    String? status,
+    int page = 0,
+    int pageSize = 20,
+  });
+
+  /// Detalle completo de un pedido, o `null` si no existe o no pertenece al
+  /// usuario.
+  Future<OrderDetailDomain?> getOrderDetail(int orderId);
+
+  /// Convierte el carrito activo en un pedido (checkout): persiste la
+  /// dirección de entrega, la facturación y el método de pago, vacía el
+  /// carrito y devuelve el detalle del pedido creado.
+  ///
+  /// Requiere sesión autenticada: lanza [SessionRequiredException] en caso
+  /// contrario. [paymentMethod] es `'card'` o `'transfer'`.
+  Future<OrderDetailDomain> placeOrder({
+    required String receiverName,
+    required String address,
+    required String postalCode,
+    required String city,
+    required String phone,
+    required String paymentMethod,
+    bool billingSameAsShipping = true,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
+  });
 
   /// Inicia un flujo de reset de contraseña: envía (o logea) el código y
   /// devuelve un token de reinicio que se usa en [verifyResetCode].
@@ -86,6 +147,17 @@ abstract interface class AppRepository {
   /// Cambia la contraseña usando el token de [verifyResetCode].
   Future<void> resetPassword({
     required String token,
+    required String newPassword,
+  });
+
+  /// Cambia la contraseña del usuario autenticado: valida [currentPassword] y
+  /// revoca las demás sesiones, dejando viva solo la sesión actual.
+  ///
+  /// Puede lanzar `EmailAccountLoginException` (contraseña actual incorrecta o
+  /// demasiados intentos) o `EmailAccountRequestException` (política) según el
+  /// contrato de `cuackAuth.changePassword`.
+  Future<void> changePassword({
+    required String currentPassword,
     required String newPassword,
   });
 }

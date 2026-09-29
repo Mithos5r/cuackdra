@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/format.dart';
 import '../../../../domain/product.dart';
 import '../../../commons/widgets/color_tint.dart';
 import '../../../commons/widgets/cuackdra/favorite_button.dart';
@@ -110,7 +111,7 @@ class ProductCardWide extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '\$${product.price.toStringAsFixed(2)}',
+                            formatPrice(product.price),
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w800),
                           ),

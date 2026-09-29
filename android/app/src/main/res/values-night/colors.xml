@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Variante nocturna del color de fondo del icono adaptativo.
+
+  launcher_icons solo escribe values/colors.xml; esta la mantiene a mano para
+  que el icono del launcher siga al ajuste de tema del sistema: turquesa claro
+  en modo claro, azul noche en modo oscuro.
+
+  OJO: hay que reaplicar este archivo despues de cada `dart run launcher_icons`,
+  porque la herramienta vuelve a escribir values/colors.xml.
+-->
+<resources>
+    <color name="ic_launcher_background">#0A1128</color>
+</resources>

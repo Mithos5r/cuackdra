@@ -1,0 +1,8 @@
+class: CuratedShelf
+table: curated_shelf
+fields:
+  slug: String
+indexes:
+  curated_shelf_slug_unique_idx:
+    fields: slug
+    unique: true

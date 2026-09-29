@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Detalle de Pedido #CQ-8821 - Cuackdra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#735c00",
+            "primary-container": "#facc15",
+            "on-primary-container": "#6c5700",
+            "primary-fixed": "#ffe083",
+            "secondary": "#2b6193",
+            "secondary-container": "#93c5fd",
+            "on-secondary-container": "#145283",
+            "tertiary": "#765469",
+            "tertiary-container": "#f0c5de",
+            "on-tertiary-container": "#714f64",
+            "background": "#f9f9ff",
+            "surface": "#f9f9ff",
+            "surface-dim": "#cfdaf2",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "surface-container": "#e7eeff",
+            "surface-container-high": "#dee8ff",
+            "surface-container-highest": "#d8e3fb",
+            "on-surface": "#111c2d",
+            "on-surface-variant": "#4d4632",
+            "outline": "#7f7660",
+            "outline-variant": "#d1c6ab",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6"
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          },
+          borderRadius: {
+            'DEFAULT': '1rem',
+            'lg': '1.5rem',
+            'xl': '2rem',
+            'full': '9999px'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 1rem);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  </style>
+</head>
+<body class="bg-[#f9f9ff] text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container">
+
+  <!-- Header Fijo Superior (Sin navbar inferior en esta pantalla) -->
+  <header class="sticky top-0 z-40 bg-[#f9f9ff]/90 backdrop-blur-md border-b border-surface-container-high/60 pt-safe">
+    <div class="h-16 px-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="javascript:history.back()" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-bold text-on-surface tracking-tight">Detalle de Pedido</h1>
+            <span class="text-xs font-semibold text-primary bg-primary-container/30 px-2 py-0.5 rounded-full">#CQ-8821</span>
+          </div>
+          <span class="text-[11px] text-on-surface-variant">Creado: 24 Oct, 2024 • 14:32</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" title="Compartir o descargar recibo">
+          <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        </button>
+        <button class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" title="Ayuda">
+          <span class="material-symbols-outlined text-[20px]">help_outline</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal (Scrollable) -->
+  <main class="flex-1 px-4 py-4 max-w-md mx-auto w-full flex flex-col gap-4 pb-28">
+
+    <!-- Tarjeta de Estado & Tracking Dinámico (OrderStatus: in_transit) -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-[0_4px_16px_-2px_rgba(212,175,55,0.08)] border border-surface-container/60 relative overflow-hidden">
+      <!-- Glow decorativo estanque -->
+      <div class="absolute -right-8 -top-8 w-28 h-28 bg-secondary-container/30 rounded-full blur-xl pointer-events-none"></div>
+
+      <div class="flex items-center justify-between mb-3 relative z-10">
+        <div class="inline-flex items-center gap-1.5 bg-secondary-container/40 text-on-secondary-container px-3 py-1 rounded-full text-xs font-bold"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="">En camino</span></div>
+        <div class="text-right">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-secondary">Llegada estimada</span>
+          <p class="text-sm font-extrabold text-on-surface">Hoy, 18:30 hrs</p>
+        </div>
+      </div>
+
+      <!-- Stepper / Barra de Progreso del Envío -->
+      <div class="pt-2 pb-1 relative z-10">
+        <div class="flex items-center justify-between relative mb-2">
+          <!-- Línea base conectora -->
+          <div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-surface-container rounded-full"></div>
+          <!-- Línea activa de avance -->
+          <div class="absolute left-4 w-[65%] top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-primary-container to-secondary rounded-full"></div>
+
+          <!-- Paso 1: Confirmado -->
+          <div class="flex flex-col items-center relative z-10">
+            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">check</span>
+            </div>
+            <span class="text-[10px] font-bold text-on-surface mt-1">Listo</span>
+          </div>
+
+          <!-- Paso 2: En tránsito (Actual) -->
+          <div class="flex flex-col items-center relative z-10">
+            <div class="w-9 h-9 rounded-full bg-secondary text-white flex items-center justify-center font-bold ring-4 ring-secondary-container/50 shadow-md">
+              <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+            </div>
+            <span class="text-[10px] font-extrabold text-secondary mt-1">En reparto</span>
+          </div>
+
+          <!-- Paso 3: Entregado -->
+          <div class="flex flex-col items-center relative z-10">
+            <div class="w-8 h-8 rounded-full bg-surface-container text-outline flex items-center justify-center font-bold">
+              <span class="material-symbols-outlined text-[16px]">home</span>
+            </div>
+            <span class="text-[10px] font-medium text-outline mt-1">En nido</span>
+          </div>
+        </div>
+
+        <!-- Sub-aviso de reparto -->
+        <div class="mt-4 pt-1"><button class="w-full py-2.5 px-4 rounded-xl bg-secondary-container/30 hover:bg-secondary-container/40 text-on-secondary-container text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95"><span class="material-symbols-outlined text-[18px] text-secondary">near_me</span><span class="">Rastrear en vivo</span><span class="material-symbols-outlined text-[16px] text-secondary">chevron_right</span></button></div>
+      </div>
+    </div>
+
+    <!-- Desglose de Productos (Items del Pedido: OrderItem list) -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container/60 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-surface-container-low pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">package_2</span>
+          <h2 class="font-bold text-sm text-on-surface">Artículos en el paquete</h2>
+        </div>
+        <span class="text-xs bg-surface-container-low text-on-surface-variant px-2 py-0.5 rounded-full font-bold">2 patitos</span>
+      </div>
+
+      <!-- Item 1: Pato Aviador Vintage -->
+      <div class="flex items-center gap-3 py-1">
+        <div class="w-16 h-16 rounded-xl bg-surface-container-low p-1.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCkLo87GF2b_j7cg03vYf_nd2vPfrQ7LtA7OkRpAavyHBTj5Yefjb4vD5qmJQsUWN-EW5cwp7CMok8wu1_hKTMKtyodJZyq830wJS6x-R4rqnnxCPk5WUuN9LsReYMkSTZqw8KTnhyCrmbhjTNfytl4N_j08FeSUFlFT_7ONI3p9VkKq2a-ea0C9aUVEmkC2Qf8MHm4IvfLpvBcqxq5Dqlix9i4-YmA0InGQB1K7Jd33EGcmQKxxJk" alt="Pato Aviador Vintage" class="w-full h-full object-contain drop-shadow-sm">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-1">
+            <h3 class="text-sm font-bold text-on-surface truncate">Pato Aviador Vintage</h3>
+            <span class="text-sm font-extrabold text-on-surface shrink-0">$14.99</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant">Serie Aviadores • Edición 04</p>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-xs text-outline font-medium">Cant: 1 unid.</span>
+            <span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary bg-primary-fixed/50 px-1.5 py-0.5 rounded-md">
+              <span class="material-symbols-outlined text-[11px]">toll</span>
+              +25 Cuacks
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divisor sutil -->
+      <div class="h-px bg-surface-container-low"></div>
+
+      <!-- Item 2: Pato Pirata Barbanegra -->
+      <div class="flex items-center gap-3 py-1">
+        <div class="w-16 h-16 rounded-xl bg-surface-container-low p-1.5 flex-shrink-0 flex items-center justify-center overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM1jS0rwBR20nMJBui7GE6WUqx1kjwz3YexdtPY3h9pRyynIlVL1fPklWTijO9jwG7LrDxBbrmmLzMQRTyc1009Xj9mzk-X5BTx1WbqPPQf00BGtr6yqlPtwXgd-XnMNmuLMVqz4BG5bDGh96-IKyjueBQQNTp-3AnQxkK6_ujzOPw_ukHAOvk_IGLvj6qqSRaLUrNr1w2hW-BArzND35pL6j0xPYj02OZZjoTPy_0gE9f8CMioSnj" alt="Pato Pirata Barbanegra" class="w-full h-full object-contain drop-shadow-sm">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-1">
+            <h3 class="text-sm font-bold text-on-surface truncate">Pato Pirata Barbanegra</h3>
+            <span class="text-sm font-extrabold text-on-surface shrink-0">$12.99</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant">Serie Corsarios • Con espada</p>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-xs text-outline font-medium">Cant: 1 unid.</span>
+            <span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-primary bg-primary-fixed/50 px-1.5 py-0.5 rounded-md">
+              <span class="material-symbols-outlined text-[11px]">toll</span>
+              +20 Cuacks
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Puntos Cuacks Ganados en este Pedido -->
+    <div class="bg-gradient-to-r from-primary-fixed/40 via-surface-container-low to-secondary-container/30 rounded-2xl p-3.5 flex items-center justify-between border border-primary-container/30 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-sm">
+          <span class="material-symbols-outlined text-[20px]">savings</span>
+        </div>
+        <div>
+          <span class="text-xs font-extrabold text-primary block">¡Cuacks Acumulados!</span>
+          <span class="text-[11px] text-on-surface-variant">Se añadirán a tu cuenta al recibir el paquete</span>
+        </div>
+      </div>
+      <div class="text-right">
+        <span class="text-base font-extrabold text-primary">+45 Cuacks</span>
+      </div>
+    </div>
+
+    <!-- Dirección de Entrega y Envío -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container/60 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-surface-container-low pb-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-secondary text-[20px]">location_on</span>
+          <h2 class="font-bold text-sm text-on-surface">Dirección de entrega</h2>
+        </div>
+        <span class="text-[11px] font-semibold text-secondary bg-secondary-container/30 px-2 py-0.5 rounded-full">Estanque Principal</span>
+      </div>
+      <div class="flex flex-col gap-1 text-xs">
+        <span class="font-bold text-on-surface text-sm">Lucas Duckman</span>
+        <span class="text-on-surface-variant">Av. Los Patos 1420, Depto 4B</span>
+        <span class="text-on-surface-variant">Ciudad Laguna, CP 1425</span>
+        <div class="flex items-center gap-1.5 mt-1 text-[11px] text-outline">
+          <span class="material-symbols-outlined text-[14px]">call</span>
+          <span class="">+34 612 345 678</span>
+        </div>
+        <div class="mt-1 bg-surface-container-low rounded-xl p-2 text-[11px] text-on-surface-variant flex items-start gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[14px] mt-0.5">info</span>
+          <span class="">Dejar en conserjería con aroma a vainilla si no estoy en casa.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen de Pago & Facturación (totalCents & desglose) -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container/60 flex flex-col gap-2.5">
+      <div class="flex items-center justify-between border-b border-surface-container-low pb-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">credit_card</span>
+          <h2 class="font-bold text-sm text-on-surface">Resumen de pago</h2>
+        </div>
+        <span class="text-[11px] text-on-surface-variant font-medium">Visa •••• 4242</span>
+      </div>
+
+      <div class="flex justify-between text-xs text-on-surface-variant pt-1">
+        <span class="">Subtotal (2 artículos)</span>
+        <span class="">$27.98</span>
+      </div>
+      <div class="flex justify-between text-xs text-on-surface-variant">
+        <span class="flex items-center gap-1">
+          <span class="">Envío Express Cuack</span>
+          <span class="material-symbols-outlined text-[14px] text-secondary">local_shipping</span>
+        </span>
+        <span class="text-secondary font-bold">GRATIS</span>
+      </div>
+      <div class="flex justify-between text-xs text-on-surface-variant">
+        <span class="">Descuento Club Cuack</span>
+        <span class="text-primary font-bold">-$0.00</span>
+      </div>
+
+      <div class="border-t border-surface-container pt-2.5 flex justify-between items-baseline">
+        <div class="flex flex-col">
+          <span class="text-sm font-extrabold text-on-surface">Total Pagado</span>
+          <span class="text-[10px] text-outline">Incluye IVA y tasas ecológicas</span>
+        </div>
+        <span class="text-lg font-extrabold text-on-surface">$27.98</span>
+      </div>
+    </div>
+
+    <!-- Historial de Estados del Pedido (Timeline detallado) -->
+    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container/60 flex flex-col gap-3">
+      <h2 class="font-bold text-sm text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary text-[20px]">schedule</span>
+        <span class="">Historial del pedido</span>
+      </h2>
+
+      <div class="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
+        <!-- Punto 1 (Más reciente) -->
+        <div class="relative">
+          <div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-secondary border-2 border-surface-container-lowest shadow-sm"></div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-bold text-secondary">En camino hacia tu estanque</span>
+            <span class="text-[10px] text-outline">Hoy, 14:32</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant mt-0.5">El paquete salió del centro de distribución central de patitos.</p>
+        </div>
+
+        <!-- Punto 2 -->
+        <div class="relative">
+          <div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-primary-container border-2 border-surface-container-lowest"></div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-bold text-on-surface">Empacado con cuidado</span>
+            <span class="text-[10px] text-outline">Hoy, 12:15</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant mt-0.5">Caja sellada herméticamente y perfumada con esencia suave.</p>
+        </div>
+
+        <!-- Punto 3 -->
+        <div class="relative">
+          <div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-surface-container-high border-2 border-surface-container-lowest"></div>
+          <div class="flex items-baseline justify-between">
+            <span class="text-xs font-bold text-on-surface">Pago confirmado</span>
+            <span class="text-[10px] text-outline">Hoy, 11:40</span>
+          </div>
+          <p class="text-[11px] text-on-surface-variant mt-0.5">Pedido #CQ-8821 registrado en el sistema.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Botonera Fija Inferior de Acciones Contextuales (SIN barra de navegación global) -->
+  <div class="fixed bottom-0 inset-x-0 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-surface-container-high/80 p-3 pb-safe z-30 shadow-[0_-8px_20px_rgba(0,0,0,0.05)]">
+    <div class="max-w-md mx-auto flex items-center gap-3">
+      <!-- Botón Secundario: Contactar soporte o factura -->
+      <button class="flex-1 py-3 px-4 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+        <span class="material-symbols-outlined text-[16px]">chat</span>
+        <span class="">Soporte Cuack</span>
+      </button>
+
+      <!-- Botón Primario: Rastrear en Vivo -->
+      <button class="flex-[1.5] py-3 px-5 rounded-full bg-primary-container hover:bg-primary-fixed text-on-primary-container font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_4px_12px_rgba(250,204,21,0.35)] transition-all active:scale-95">
+        <span class="material-symbols-outlined text-[18px]">near_me</span>
+        <span class="">Rastrear en Vivo</span>
+      </button>
+    </div>
+  </div>
+
+
+
+
+</body></html>

@@ -5,8 +5,8 @@ import '../../../domain/pdp_domain.dart';
 
 final pdpProductProvider = FutureProvider.autoDispose
     .family<PdpContentDomain?, String>((ref, productId) async {
-  return ref.watch(appRepositoryProvider).getProductDetail(productId);
-});
+      return ref.watch(appRepositoryProvider).getProductDetail(productId);
+    });
 
 final pdpQuantityProvider = StateProvider.family<int, String>(
   (ref, productId) => 1,

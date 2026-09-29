@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../snackbars.dart';
 
 class PatobotBubble extends StatelessWidget {
   final bool compact;
@@ -17,7 +18,7 @@ class PatobotBubble extends StatelessWidget {
       color: AppColors.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
-        onTap: () {},
+        onTap: () => showComingSoon(context),
         borderRadius: BorderRadius.circular(24),
         child: Container(
           padding: const EdgeInsets.all(16),

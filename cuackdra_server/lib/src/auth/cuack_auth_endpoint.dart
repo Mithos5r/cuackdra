@@ -1,7 +1,6 @@
-import 'package:serverpod/server.dart';
+import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
-import 'package:uuid/uuid.dart';
 
 /// Wraps the Email IDP methods to provide a stable, Cuackdra-specific API for
 /// registration, login, email verification, and password reset flows.
@@ -66,12 +65,12 @@ class CuackAuthEndpoint extends Endpoint {
   // Login
   // ---------------------------------------------------------------------------
 
-  Future<void> login(
+  Future<AuthSuccess> login(
     Session session, {
     required String email,
     required String password,
   }) async {
-    await _emailIdp.login(session, email: email, password: password);
+    return _emailIdp.login(session, email: email, password: password);
   }
 
   // ---------------------------------------------------------------------------
@@ -112,5 +111,92 @@ class CuackAuthEndpoint extends Endpoint {
       finishPasswordResetToken: token,
       newPassword: newPassword,
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Change password (logged in)
+  // ---------------------------------------------------------------------------
+
+  /// Cambia la contraseña del usuario autenticado.
+  ///
+  /// Valida la contraseña [currentPassword] contra el hash Argon2id (con
+  /// rate-limit de intentos fallidos) y aplica la política de contraseñas a
+  /// [newPassword]. Tras el cambio se revocan las **otras** sesiones del
+  /// usuario, dejando viva únicamente la sesión que realizó el cambio (su
+  /// refresh token no se toca).
+  ///
+  /// Puede lanzar, ya convertidas a excepciones de cliente:
+  /// - [EmailAccountLoginException] con
+  ///   [EmailAccountLoginExceptionReason.invalidCredentials] si la contraseña
+  ///   actual es incorrecta o la cuenta no tiene password de email.
+  /// - [EmailAccountLoginExceptionReason.tooManyAttempts] tras demasiados
+  ///   intentos fallidos.
+  /// - [EmailAccountRequestException] con
+  ///   [EmailAccountRequestExceptionReason.policyViolation] si la nueva no
+  ///   cumple la política.
+  Future<void> changePassword(
+    Session session, {
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return EmailIdpUtils.withReplacedServerEmailException(() async {
+      final authenticated = session.authenticated!;
+      final authUserId = authenticated.authUserId;
+      final currentRefreshTokenId =
+          UuidValue.withValidation(authenticated.authId);
+
+      final account = await EmailAccount.db.findFirstRow(
+        session,
+        where: (t) => t.authUserId.equals(authUserId),
+      );
+      // Sin cuenta email (Google only o invitado): no hay contraseña que
+      // cambiar. Se reporta como credenciales inválidas para no filtrar info.
+      if (account == null) {
+        throw EmailAccountNotFoundException();
+      }
+
+      // Valida la contraseña actual (hash + rate-limit de intentos fallidos).
+      await _emailIdp.utils.authentication.authenticate(
+        session,
+        email: account.email,
+        password: currentPassword,
+        transaction: null,
+      );
+
+      if (!_emailIdp.config.passwordValidationFunction(newPassword)) {
+        throw EmailPasswordPolicyViolationException();
+      }
+
+      await DatabaseUtil.runInTransactionOrSavepoint(
+        session.db,
+        null,
+        (transaction) async {
+          final passwordHash = await _emailIdp.utils.hashUtil
+              .createHashFromString(secret: newPassword);
+          await EmailAccount.db.updateRow(
+            session,
+            account.copyWith(passwordHash: passwordHash),
+            transaction: transaction,
+          );
+
+          // Revoca únicamente las OTRAS sesiones; la actual sigue viva.
+          final tokens = await AuthServices.instance.tokenManager.listTokens(
+            session,
+            authUserId: authUserId,
+            method: 'email',
+            transaction: transaction,
+          );
+          for (final token in tokens) {
+            if (token.tokenId != currentRefreshTokenId.toString()) {
+              await AuthServices.instance.tokenManager.revokeToken(
+                session,
+                tokenId: token.tokenId,
+                transaction: transaction,
+              );
+            }
+          }
+        },
+      );
+    });
   }
 }

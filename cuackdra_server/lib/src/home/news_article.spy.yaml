@@ -6,3 +6,8 @@ fields:
   category: String
   imageUrl: String
   date: DateTime
+  published: bool, default=true
+  position: int?
+indexes:
+  news_article_position_idx:
+    fields: position

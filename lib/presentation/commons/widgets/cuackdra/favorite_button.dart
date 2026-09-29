@@ -13,8 +13,8 @@ class FavoriteButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final favorites = ref.watch(favoriteProductIdsProvider);
-    final isFav = favorites.contains(productId);
+    final favorites = ref.watch(favoriteProductIdsProvider).valueOrNull;
+    final isFav = favorites?.contains(productId) ?? false;
     final tooltip = isFav ? l10n.favoriteRemove : l10n.favoriteAdd;
 
     return Tooltip(

@@ -3,3 +3,14 @@ fields:
   order: OrderView
   items: List<OrderItem>
   cuacksEarned: int
+  receiverName: String?
+  shippingAddress: String?
+  shippingPostalCode: String?
+  shippingCity: String?
+  shippingPhone: String?
+  paymentMethod: String?
+  billingSameAsShipping: bool
+  billingName: String?
+  billingTaxId: String?
+  billingPostalCode: String?
+  billingAddress: String?

@@ -22,7 +22,11 @@ abstract class OrderView
     required this.createdAt,
     this.eta,
     required this.itemCount,
+    required this.cuacksEarned,
     required this.label,
+    this.receiverName,
+    this.shippingCity,
+    this.paymentMethod,
   });
 
   factory OrderView({
@@ -32,7 +36,11 @@ abstract class OrderView
     required DateTime createdAt,
     DateTime? eta,
     required int itemCount,
+    required int cuacksEarned,
     required String label,
+    String? receiverName,
+    String? shippingCity,
+    String? paymentMethod,
   }) = _OrderViewImpl;
 
   factory OrderView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -49,7 +57,11 @@ abstract class OrderView
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['eta']),
       itemCount: jsonSerialization['itemCount'] as int,
+      cuacksEarned: jsonSerialization['cuacksEarned'] as int,
       label: jsonSerialization['label'] as String,
+      receiverName: jsonSerialization['receiverName'] as String?,
+      shippingCity: jsonSerialization['shippingCity'] as String?,
+      paymentMethod: jsonSerialization['paymentMethod'] as String?,
     );
   }
 
@@ -65,7 +77,15 @@ abstract class OrderView
 
   int itemCount;
 
+  int cuacksEarned;
+
   String label;
+
+  String? receiverName;
+
+  String? shippingCity;
+
+  String? paymentMethod;
 
   /// Returns a shallow copy of this [OrderView]
   /// with some or all fields replaced by the given arguments.
@@ -77,7 +97,11 @@ abstract class OrderView
     DateTime? createdAt,
     DateTime? eta,
     int? itemCount,
+    int? cuacksEarned,
     String? label,
+    String? receiverName,
+    String? shippingCity,
+    String? paymentMethod,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -89,7 +113,11 @@ abstract class OrderView
       'createdAt': createdAt.toJson(),
       if (eta != null) 'eta': eta?.toJson(),
       'itemCount': itemCount,
+      'cuacksEarned': cuacksEarned,
       'label': label,
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
     };
   }
 
@@ -103,7 +131,11 @@ abstract class OrderView
       'createdAt': createdAt.toJson(),
       if (eta != null) 'eta': eta?.toJson(),
       'itemCount': itemCount,
+      'cuacksEarned': cuacksEarned,
       'label': label,
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
     };
   }
 
@@ -123,7 +155,11 @@ class _OrderViewImpl extends OrderView {
     required DateTime createdAt,
     DateTime? eta,
     required int itemCount,
+    required int cuacksEarned,
     required String label,
+    String? receiverName,
+    String? shippingCity,
+    String? paymentMethod,
   }) : super._(
          id: id,
          status: status,
@@ -131,7 +167,11 @@ class _OrderViewImpl extends OrderView {
          createdAt: createdAt,
          eta: eta,
          itemCount: itemCount,
+         cuacksEarned: cuacksEarned,
          label: label,
+         receiverName: receiverName,
+         shippingCity: shippingCity,
+         paymentMethod: paymentMethod,
        );
 
   /// Returns a shallow copy of this [OrderView]
@@ -145,7 +185,11 @@ class _OrderViewImpl extends OrderView {
     DateTime? createdAt,
     Object? eta = _Undefined,
     int? itemCount,
+    int? cuacksEarned,
     String? label,
+    Object? receiverName = _Undefined,
+    Object? shippingCity = _Undefined,
+    Object? paymentMethod = _Undefined,
   }) {
     return OrderView(
       id: id ?? this.id,
@@ -154,7 +198,13 @@ class _OrderViewImpl extends OrderView {
       createdAt: createdAt ?? this.createdAt,
       eta: eta is DateTime? ? eta : this.eta,
       itemCount: itemCount ?? this.itemCount,
+      cuacksEarned: cuacksEarned ?? this.cuacksEarned,
       label: label ?? this.label,
+      receiverName: receiverName is String? ? receiverName : this.receiverName,
+      shippingCity: shippingCity is String? ? shippingCity : this.shippingCity,
+      paymentMethod: paymentMethod is String?
+          ? paymentMethod
+          : this.paymentMethod,
     );
   }
 }

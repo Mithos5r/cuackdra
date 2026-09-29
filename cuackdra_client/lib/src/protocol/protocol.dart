@@ -11,6 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:cuackdra_client/src/protocol/catalog/category.dart'
+    as _ijm9jt69;
+import 'package:cuackdra_client/src/protocol/home/news_article.dart'
+    as _ii9n1av3;
+import 'package:cuackdra_client/src/protocol/home/top_seller.dart' as _if90a3qw;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -30,8 +35,11 @@ import 'catalog/product_spec.dart' as _iv3mb4gd;
 import 'catalog/review.dart' as _i4juua4c;
 import 'favorites/favorite.dart' as _iqtwqzrd;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'home/curated_shelf.dart' as _i1v90y9p;
+import 'home/curated_shelf_item.dart' as _i5r2xs7h;
 import 'home/home_dto.dart' as _inznidu0;
 import 'home/news_article.dart' as _i5izjrcw;
+import 'home/top_seller.dart' as _i1tnai6n;
 import 'orders/order.dart' as _ia2sbmwd;
 import 'orders/order_detail.dart' as _ivx8wz2i;
 import 'orders/order_item.dart' as _is46w9g4;
@@ -44,6 +52,8 @@ import 'profile/profile_dto.dart' as _icoea5aa;
 import 'profile/profile_user.dart' as _ik47rfwj;
 import 'profile/server_user.dart' as _is257gdf;
 import 'shared/errors.dart' as _iz2s1ed8;
+import 'shared/store_update.dart' as _idjnwonv;
+import 'shared/store_update_kind.dart' as _iof9twu6;
 export 'cart/cart.dart';
 export 'cart/cart_item.dart';
 export 'cart/cart_item_view.dart';
@@ -58,8 +68,11 @@ export 'catalog/product_spec.dart';
 export 'catalog/review.dart';
 export 'favorites/favorite.dart';
 export 'greetings/greeting.dart';
+export 'home/curated_shelf.dart';
+export 'home/curated_shelf_item.dart';
 export 'home/home_dto.dart';
 export 'home/news_article.dart';
+export 'home/top_seller.dart';
 export 'orders/order.dart';
 export 'orders/order_detail.dart';
 export 'orders/order_item.dart';
@@ -72,6 +85,8 @@ export 'profile/profile_dto.dart';
 export 'profile/profile_user.dart';
 export 'profile/server_user.dart';
 export 'shared/errors.dart';
+export 'shared/store_update.dart';
+export 'shared/store_update_kind.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager {
@@ -150,11 +165,20 @@ class Protocol extends _isc.SerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _i1v90y9p.CuratedShelf) {
+      return _i1v90y9p.CuratedShelf.fromJson(data) as T;
+    }
+    if (t == _i5r2xs7h.CuratedShelfItem) {
+      return _i5r2xs7h.CuratedShelfItem.fromJson(data) as T;
+    }
     if (t == _inznidu0.HomeFeed) {
       return _inznidu0.HomeFeed.fromJson(data) as T;
     }
     if (t == _i5izjrcw.NewsArticle) {
       return _i5izjrcw.NewsArticle.fromJson(data) as T;
+    }
+    if (t == _i1tnai6n.TopSeller) {
+      return _i1tnai6n.TopSeller.fromJson(data) as T;
     }
     if (t == _ia2sbmwd.Order) {
       return _ia2sbmwd.Order.fromJson(data) as T;
@@ -191,6 +215,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _iz2s1ed8.CuackServerException) {
       return _iz2s1ed8.CuackServerException.fromJson(data) as T;
+    }
+    if (t == _idjnwonv.StoreUpdate) {
+      return _idjnwonv.StoreUpdate.fromJson(data) as T;
+    }
+    if (t == _iof9twu6.StoreUpdateKind) {
+      return _iof9twu6.StoreUpdateKind.fromJson(data) as T;
     }
     if (t == _isc.getType<_insii4vc.Cart?>()) {
       return (data != null ? _insii4vc.Cart.fromJson(data) : null) as T;
@@ -236,11 +266,21 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i1v90y9p.CuratedShelf?>()) {
+      return (data != null ? _i1v90y9p.CuratedShelf.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i5r2xs7h.CuratedShelfItem?>()) {
+      return (data != null ? _i5r2xs7h.CuratedShelfItem.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_inznidu0.HomeFeed?>()) {
       return (data != null ? _inznidu0.HomeFeed.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i5izjrcw.NewsArticle?>()) {
       return (data != null ? _i5izjrcw.NewsArticle.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i1tnai6n.TopSeller?>()) {
+      return (data != null ? _i1tnai6n.TopSeller.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ia2sbmwd.Order?>()) {
       return (data != null ? _ia2sbmwd.Order.fromJson(data) : null) as T;
@@ -281,6 +321,13 @@ class Protocol extends _isc.SerializationManager {
       return (data != null
               ? _iz2s1ed8.CuackServerException.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _isc.getType<_idjnwonv.StoreUpdate?>()) {
+      return (data != null ? _idjnwonv.StoreUpdate.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iof9twu6.StoreUpdateKind?>()) {
+      return (data != null ? _iof9twu6.StoreUpdateKind.fromJson(data) : null)
           as T;
     }
     if (t == List<_ibvkp5p4.CartItemView>) {
@@ -337,6 +384,24 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
+    if (t == List<_if90a3qw.TopSeller>) {
+      return (data as List)
+              .map((e) => deserialize<_if90a3qw.TopSeller>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ii9n1av3.NewsArticle>) {
+      return (data as List)
+              .map((e) => deserialize<_ii9n1av3.NewsArticle>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ijm9jt69.Category>) {
+      return (data as List)
+              .map((e) => deserialize<_ijm9jt69.Category>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iaic.Protocol().deserialize<T>(data, t);
     } on _isc.DeserializationTypeNotFoundException catch (_) {}
@@ -362,8 +427,11 @@ class Protocol extends _isc.SerializationManager {
       _i4juua4c.Review => 'Review',
       _iqtwqzrd.Favorite => 'Favorite',
       _izw8z7ou.Greeting => 'Greeting',
+      _i1v90y9p.CuratedShelf => 'CuratedShelf',
+      _i5r2xs7h.CuratedShelfItem => 'CuratedShelfItem',
       _inznidu0.HomeFeed => 'HomeFeed',
       _i5izjrcw.NewsArticle => 'NewsArticle',
+      _i1tnai6n.TopSeller => 'TopSeller',
       _ia2sbmwd.Order => 'Order',
       _ivx8wz2i.OrderDetail => 'OrderDetail',
       _is46w9g4.OrderItem => 'OrderItem',
@@ -376,6 +444,8 @@ class Protocol extends _isc.SerializationManager {
       _ik47rfwj.ProfileUser => 'ProfileUser',
       _is257gdf.ServerUser => 'ServerUser',
       _iz2s1ed8.CuackServerException => 'CuackServerException',
+      _idjnwonv.StoreUpdate => 'StoreUpdate',
+      _iof9twu6.StoreUpdateKind => 'StoreUpdateKind',
       _ => null,
     };
   }
@@ -418,10 +488,16 @@ class Protocol extends _isc.SerializationManager {
         return 'Favorite';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i1v90y9p.CuratedShelf():
+        return 'CuratedShelf';
+      case _i5r2xs7h.CuratedShelfItem():
+        return 'CuratedShelfItem';
       case _inznidu0.HomeFeed():
         return 'HomeFeed';
       case _i5izjrcw.NewsArticle():
         return 'NewsArticle';
+      case _i1tnai6n.TopSeller():
+        return 'TopSeller';
       case _ia2sbmwd.Order():
         return 'Order';
       case _ivx8wz2i.OrderDetail():
@@ -446,6 +522,10 @@ class Protocol extends _isc.SerializationManager {
         return 'ServerUser';
       case _iz2s1ed8.CuackServerException():
         return 'CuackServerException';
+      case _idjnwonv.StoreUpdate():
+        return 'StoreUpdate';
+      case _iof9twu6.StoreUpdateKind():
+        return 'StoreUpdateKind';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -510,11 +590,20 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
     }
+    if (dataClassName == 'CuratedShelf') {
+      return deserialize<_i1v90y9p.CuratedShelf>(data['data']);
+    }
+    if (dataClassName == 'CuratedShelfItem') {
+      return deserialize<_i5r2xs7h.CuratedShelfItem>(data['data']);
+    }
     if (dataClassName == 'HomeFeed') {
       return deserialize<_inznidu0.HomeFeed>(data['data']);
     }
     if (dataClassName == 'NewsArticle') {
       return deserialize<_i5izjrcw.NewsArticle>(data['data']);
+    }
+    if (dataClassName == 'TopSeller') {
+      return deserialize<_i1tnai6n.TopSeller>(data['data']);
     }
     if (dataClassName == 'Order') {
       return deserialize<_ia2sbmwd.Order>(data['data']);
@@ -551,6 +640,12 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'CuackServerException') {
       return deserialize<_iz2s1ed8.CuackServerException>(data['data']);
+    }
+    if (dataClassName == 'StoreUpdate') {
+      return deserialize<_idjnwonv.StoreUpdate>(data['data']);
+    }
+    if (dataClassName == 'StoreUpdateKind') {
+      return deserialize<_iof9twu6.StoreUpdateKind>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);

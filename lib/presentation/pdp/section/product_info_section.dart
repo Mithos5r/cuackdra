@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/format.dart';
 import '../../../domain/pdp_domain.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../commons/widgets/cuackdra/favorite_button.dart';
@@ -62,7 +63,7 @@ class ProductInfoSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '\$${product.price.toStringAsFixed(2)}',
+                      formatPrice(product.price),
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
@@ -71,7 +72,7 @@ class ProductInfoSection extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(
-                          '\$${product.originalPrice!.toStringAsFixed(2)}',
+                          formatPrice(product.originalPrice!),
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 decoration: TextDecoration.lineThrough,
@@ -111,19 +112,21 @@ class ProductInfoSection extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: domain.features.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final f = domain.features[index];
-                return _FeaturePill(feature: f);
-              },
+          if (domain.features.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: domain.features.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final f = domain.features[index];
+                  return _FeaturePill(feature: f);
+                },
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 20),
           DetailTabs(domain: domain),
           const SizedBox(height: 16),
@@ -179,8 +182,9 @@ class _ReviewTeaser extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final review = domain.reviews.firstOrNull;
+    if (review == null) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final review = domain.reviews.first;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

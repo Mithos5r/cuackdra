@@ -10,10 +10,12 @@ final isAuthenticatedProvider = StateProvider<bool>((ref) {
   return ref.read(appRepositoryProvider).isAuthenticated;
 });
 
-/// Inicia sesión en modo demo (solo mock).
+/// Inicia sesión en modo demo (solo mock). El estado de sesión lo actualiza el
+/// listener `_authSyncProvider` de `main.dart` vía `authStateChanges`; no debe
+/// escribirse aquí tras el `await`, porque el widget que lo invocó puede haber
+/// sido destruido (crash "ref after dispose").
 Future<void> signInAsGuest(WidgetRef ref) async {
   await ref.read(appRepositoryProvider).signInAsGuest();
-  ref.read(isAuthenticatedProvider.notifier).state = true;
 }
 
 /// Inicia sesión con Google (mock o servidor real).
@@ -21,13 +23,15 @@ Future<void> signInWithGoogle(WidgetRef ref) async {
   await ref.read(appRepositoryProvider).signInWithGoogle();
 }
 
-/// Cierra la sesión activa (mock o servidor).
+/// Cierra la sesión activa (mock o servidor). El estado de sesión se actualiza
+/// vía el listener `_authSyncProvider` de `main.dart` (ver [signInAsGuest]).
 Future<void> signOut(WidgetRef ref) async {
   await ref.read(appRepositoryProvider).signOut();
-  ref.read(isAuthenticatedProvider.notifier).state = false;
 }
 
-final profileContentProvider = FutureProvider<ProfileContentDomain>((ref) async {
+final profileContentProvider = FutureProvider<ProfileContentDomain>((
+  ref,
+) async {
   ref.watch(isAuthenticatedProvider);
   return ref.watch(appRepositoryProvider).getProfile();
 });

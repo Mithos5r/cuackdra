@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev: server (NAS)",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "lsof -ti:8082 2>/dev/null | xargs kill -9 2>/dev/null; sleep 1; dart run bin/main.dart --apply-migrations 2>&1 | tee -a /tmp/cuackdra_server.log"
+      ],
+      "options": { "cwd": "${workspaceFolder}/cuackdra_server" },
+      "isBackground": true,
+      "console": "integratedTerminal",
+      "problemMatcher": {
+        "owner": "custom",
+        "pattern": { "regexp": "__________" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*SERVERPOD initialized.*",
+          "endsPattern": ".*listening on http://localhost:8082.*"
+        }
+      }
+    },
+    {
+      "label": "dev: seed",
+      "type": "shell",
+      "command": "dart",
+      "args": ["run", "tool/smoke_remote.dart"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "dependsOn": ["dev: server (NAS)"],
+      "problemMatcher": []
+    }
+  ]
+}

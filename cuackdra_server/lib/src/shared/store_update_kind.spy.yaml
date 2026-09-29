@@ -1,0 +1,8 @@
+# Tipo de cambio publicado en los canales en vivo.
+enum: StoreUpdateKind
+values:
+  - catalogChanged
+  - orderCreated
+  - orderStatusChanged
+  - favoriteChanged
+  - homeContentChanged

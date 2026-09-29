@@ -11,7 +11,11 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 import 'package:cuackdra_client/src/protocol/cart/cart_view.dart' as _ixg62wox;
+import 'package:cuackdra_client/src/protocol/catalog/category.dart'
+    as _ijm9jt69;
+import 'package:cuackdra_client/src/protocol/catalog/product.dart' as _igswuzk6;
 import 'package:cuackdra_client/src/protocol/catalog/product_detail.dart'
     as _iohgosv1;
 import 'package:cuackdra_client/src/protocol/catalog/product_page.dart'
@@ -19,6 +23,9 @@ import 'package:cuackdra_client/src/protocol/catalog/product_page.dart'
 import 'package:cuackdra_client/src/protocol/greetings/greeting.dart'
     as _ihewta3u;
 import 'package:cuackdra_client/src/protocol/home/home_dto.dart' as _i3r5vsjl;
+import 'package:cuackdra_client/src/protocol/home/news_article.dart'
+    as _ii9n1av3;
+import 'package:cuackdra_client/src/protocol/home/top_seller.dart' as _if90a3qw;
 import 'package:cuackdra_client/src/protocol/orders/order_detail.dart'
     as _idcziw17;
 import 'package:cuackdra_client/src/protocol/orders/order_page.dart'
@@ -27,6 +34,8 @@ import 'package:cuackdra_client/src/protocol/orders/order_status.dart'
     as _in5si9g0;
 import 'package:cuackdra_client/src/protocol/profile/profile_dto.dart'
     as _ir9u65c9;
+import 'package:cuackdra_client/src/protocol/shared/store_update.dart'
+    as _iwlvvbyl;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -43,32 +52,271 @@ class EndpointAdmin extends _isc.EndpointRef {
   @override
   String get name => 'admin';
 
-  /// Loads the Cuackdra catalog, PDP content and news from the mock dataset.
-  /// Only allowed when the server runs in `development` or `test` mode.
+  /// Loads the Cuackdra catalog, PDP content, news and demo user from the
+  /// mock dataset. Only allowed when the server runs in `development` or
+  /// `test` mode.
   _ida.Future<int> seed() => caller.callServerEndpoint<int>(
     'admin',
     'seed',
     {},
   );
+
+  /// Creates or updates the demo user (duck@maspato.es) with invented data:
+  /// profile, favorites, cart items, and sample orders.
+  _ida.Future<void> seedDemoUser() => caller.callServerEndpoint<void>(
+    'admin',
+    'seedDemoUser',
+    {},
+  );
 }
 
-/// [serverpod_auth_core_client.EndpointRefreshJwtTokens] does not expose its
-/// call target, so the top-level client wires a concrete implementation here.
-/// Only reached when a JWT access token needs to be refreshed (401 or near
-/// expiry); the server registers the matching route as `refreshJwtTokens`.
-class EndpointRefreshJwtTokensImpl extends _iacc.EndpointRefreshJwtTokens {
-  EndpointRefreshJwtTokensImpl(_isc.EndpointCaller caller) : super(caller);
+/// Curaduría de la home desde el panel de administración.
+///
+/// Gestiona las tres listas de productos ([CuratedShelfSlugs]) y las cuackticias:
+/// qué patos salen, en qué orden y qué noticias se ven. Cuando una lista queda
+/// sin curationado el feed público sirve su lista por defecto, así que vaciar una
+/// lista no deja la home vacía.
+///
+/// Todas las métodos requieren sesión iniciada y perfil en la allowlist de
+/// admins (ver [requireAdmin]).
+/// {@category Endpoint}
+class EndpointCuration extends _isc.EndpointRef {
+  EndpointCuration(_isc.EndpointCaller caller) : super(caller);
 
   @override
-  String get name => 'refreshJwtTokens';
+  String get name => 'curation';
 
-  @override
-  _ida.Future<_iacc.AuthSuccess> refreshAccessToken({String? refreshToken}) =>
-      caller.callServerEndpoint<_iacc.AuthSuccess>(
-        'refreshJwtTokens',
-        'refreshAccessToken',
-        {'refreshToken': refreshToken},
+  /// Ids de producto de la lista [slug] en el orden mostrado en la home.
+  /// Incluye patos despublicados para que el panel no pierda la curationado.
+  _ida.Future<List<int>> listShelf(
+    String slug, {
+    bool? includeUnpublished,
+  }) => caller.callServerEndpoint<List<int>>(
+    'curation',
+    'listShelf',
+    {
+      'slug': slug,
+      'includeUnpublished': includeUnpublished,
+    },
+  );
+
+  /// Reemplaza por completo la lista [slug] con [productIds], en ese orden: la
+  /// posición de cada pato es su índice en la lista. Los ids repetidos se
+  /// ignoran y los que no existen en el catálogo lanzan `unknownProduct`.
+  _ida.Future<void> setShelf(
+    String slug,
+    List<int> productIds,
+  ) => caller.callServerEndpoint<void>(
+    'curation',
+    'setShelf',
+    {
+      'slug': slug,
+      'productIds': productIds,
+    },
+  );
+
+  /// Productos con más unidades vendidas (suma de `order_item.quantity` de los
+  /// pedidos no cancelados), de más a menos vendidos. Es la precarga que usa el
+  /// panel para la lista de más vendidos; con datos de prueba se puede repetir
+  /// cuando se creen pedidos nuevos.
+  _ida.Future<List<_if90a3qw.TopSeller>> topSellers({int? limit}) =>
+      caller.callServerEndpoint<List<_if90a3qw.TopSeller>>(
+        'curation',
+        'topSellers',
+        {'limit': limit},
       );
+
+  /// Todas las noticias; por defecto incluye las ocultas para que el panel las
+  /// pueda volver a mostrar.
+  _ida.Future<List<_ii9n1av3.NewsArticle>> listNews({bool? includeHidden}) =>
+      caller.callServerEndpoint<List<_ii9n1av3.NewsArticle>>(
+        'curation',
+        'listNews',
+        {'includeHidden': includeHidden},
+      );
+
+  /// Crea una noticia. [article] se guarda con `id = null` para que el
+  /// servidor asigne el siguiente id.
+  _ida.Future<_ii9n1av3.NewsArticle> createNews(
+    _ii9n1av3.NewsArticle article,
+  ) => caller.callServerEndpoint<_ii9n1av3.NewsArticle>(
+    'curation',
+    'createNews',
+    {'article': article},
+  );
+
+  /// Actualiza una noticia existente por su [NewsArticle.id].
+  _ida.Future<_ii9n1av3.NewsArticle> updateNews(
+    _ii9n1av3.NewsArticle article,
+  ) => caller.callServerEndpoint<_ii9n1av3.NewsArticle>(
+    'curation',
+    'updateNews',
+    {'article': article},
+  );
+
+  /// Borra una noticia por su id.
+  _ida.Future<void> deleteNews(int id) => caller.callServerEndpoint<void>(
+    'curation',
+    'deleteNews',
+    {'id': id},
+  );
+
+  /// Fija el orden de las noticias visibles: la posición de cada noticia es su
+  /// índice en [ids]. Las noticias visibles que no estén en [ids] se dejan al
+  /// final (por fecha) sin perder su flag de visibilidad.
+  _ida.Future<void> setNewsOrder(List<int> ids) =>
+      caller.callServerEndpoint<void>(
+        'curation',
+        'setNewsOrder',
+        {'ids': ids},
+      );
+
+  /// Muestra u oculta una noticia sin tocar su posición.
+  _ida.Future<void> setNewsVisibility(
+    int id, {
+    required bool visible,
+  }) => caller.callServerEndpoint<void>(
+    'curation',
+    'setNewsVisibility',
+    {
+      'id': id,
+      'visible': visible,
+    },
+  );
+}
+
+/// Staff endpoints for the admin web console. Every method requires a
+/// signed-in user whose profile email is on the allowlist configured via the
+/// `adminEmails` password (or the `CUACK_ADMIN_EMAILS` env var, comma
+/// separated). Auth only: member management lives in the auth module, and the
+/// staff table is deliberately untouched (`server_user.spy.yaml`).
+/// {@category Endpoint}
+class EndpointStaff extends _isc.EndpointRef {
+  EndpointStaff(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'staff';
+
+  /// Returns a page of all products (published or not), optionally filtered
+  /// by category slug and sorted by [sort] (`rating`, `priceAsc`, `priceDesc`;
+  /// default `newest`).
+  _ida.Future<_ibn4m66i.ProductPage> listProducts({
+    required int page,
+    required int pageSize,
+    required bool includeUnpublished,
+    String? categoryId,
+    String? sort,
+  }) => caller.callServerEndpoint<_ibn4m66i.ProductPage>(
+    'staff',
+    'listProducts',
+    {
+      'page': page,
+      'pageSize': pageSize,
+      'includeUnpublished': includeUnpublished,
+      'categoryId': categoryId,
+      'sort': sort,
+    },
+  );
+
+  /// Returns every product category (needed by the admin product form).
+  _ida.Future<List<_ijm9jt69.Category>> listCategories() =>
+      caller.callServerEndpoint<List<_ijm9jt69.Category>>(
+        'staff',
+        'listCategories',
+        {},
+      );
+
+  /// Creates a new product row and returns it with its assigned [Product.id].
+  _ida.Future<_igswuzk6.Product> createProduct(_igswuzk6.Product product) =>
+      caller.callServerEndpoint<_igswuzk6.Product>(
+        'staff',
+        'createProduct',
+        {'product': product},
+      );
+
+  /// Updates an existing product row (identified by [Product.id]) and returns
+  /// the updated row.
+  _ida.Future<_igswuzk6.Product> updateProduct(_igswuzk6.Product product) =>
+      caller.callServerEndpoint<_igswuzk6.Product>(
+        'staff',
+        'updateProduct',
+        {'product': product},
+      );
+
+  /// Soft-deletes a product (`published=false`) so historical order items keep
+  /// their foreign key references intact.
+  _ida.Future<void> deleteProduct(int id) => caller.callServerEndpoint<void>(
+    'staff',
+    'deleteProduct',
+    {'id': id},
+  );
+
+  /// Uploads a product image to the public cloud storage under
+  /// `images/<uuid>.<extension>` using the [extension] (without dot, e.g.
+  /// `png`) and returns the URL the clients can load it from.
+  ///
+  /// The bytes travel as [ByteData] (base64 on the wire) instead of a
+  /// `List<int>`, which Serverpod would encode as a JSON array of numbers and
+  /// inflate by roughly 3.4x before it even counts against
+  /// `maxRequestSize`.
+  ///
+  /// The returned URL points at the web server (`PublicImagesRoute`), because
+  /// that is the port the public storage is served from, not the API server the
+  /// clients talk to. The host, scheme and port come from the `webServer`
+  /// config, so it stays correct behind a proxy or in a deployed environment.
+  /// With a real cloud bucket instead of the database-backed default, the
+  /// provider URL is returned, since only the provider can serve it.
+  _ida.Future<String> uploadProductImage(
+    _idt.ByteData bytes,
+    String extension, {
+    String? productId,
+  }) => caller.callServerEndpoint<String>(
+    'staff',
+    'uploadProductImage',
+    {
+      'bytes': bytes,
+      'extension': extension,
+      'productId': productId,
+    },
+  );
+
+  /// Sets a new [status] for the order identified by [orderId].
+  _ida.Future<void> setOrderStatus(
+    int orderId,
+    _in5si9g0.OrderStatus status,
+  ) => caller.callServerEndpoint<void>(
+    'staff',
+    'setOrderStatus',
+    {
+      'orderId': orderId,
+      'status': status,
+    },
+  );
+
+  /// Returns the full detail (with items) of any order in the store, or `null`
+  /// if it does not exist.
+  _ida.Future<_idcziw17.OrderDetail?> getOrderDetailAdmin(int id) =>
+      caller.callServerEndpoint<_idcziw17.OrderDetail?>(
+        'staff',
+        'getOrderDetailAdmin',
+        {'id': id},
+      );
+
+  /// Paginated, newest-first list of every order in the store, optionally
+  /// filtered by [status].
+  _ida.Future<_iasixw43.OrderPage> listOrdersAdmin({
+    _in5si9g0.OrderStatus? status,
+    required int page,
+    required int pageSize,
+  }) => caller.callServerEndpoint<_iasixw43.OrderPage>(
+    'staff',
+    'listOrdersAdmin',
+    {
+      'status': status,
+      'page': page,
+      'pageSize': pageSize,
+    },
+  );
 }
 
 /// Wraps the Email IDP methods to provide a stable, Cuackdra-specific API for
@@ -124,10 +372,10 @@ class EndpointCuackAuth extends _isc.EndpointRef {
     },
   );
 
-  _ida.Future<void> login({
+  _ida.Future<_iacc.AuthSuccess> login({
     required String email,
     required String password,
-  }) => caller.callServerEndpoint<void>(
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
     'cuackAuth',
     'login',
     {
@@ -166,6 +414,35 @@ class EndpointCuackAuth extends _isc.EndpointRef {
     'resetPassword',
     {
       'token': token,
+      'newPassword': newPassword,
+    },
+  );
+
+  /// Cambia la contraseña del usuario autenticado.
+  ///
+  /// Valida la contraseña [currentPassword] contra el hash Argon2id (con
+  /// rate-limit de intentos fallidos) y aplica la política de contraseñas a
+  /// [newPassword]. Tras el cambio se revocan las **otras** sesiones del
+  /// usuario, dejando viva únicamente la sesión que realizó el cambio (su
+  /// refresh token no se toca).
+  ///
+  /// Puede lanzar, ya convertidas a excepciones de cliente:
+  /// - [EmailAccountLoginException] con
+  ///   [EmailAccountLoginExceptionReason.invalidCredentials] si la contraseña
+  ///   actual es incorrecta o la cuenta no tiene password de email.
+  /// - [EmailAccountLoginExceptionReason.tooManyAttempts] tras demasiados
+  ///   intentos fallidos.
+  /// - [EmailAccountRequestException] con
+  ///   [EmailAccountRequestExceptionReason.policyViolation] si la nueva no
+  ///   cumple la política.
+  _ida.Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => caller.callServerEndpoint<void>(
+    'cuackAuth',
+    'changePassword',
+    {
+      'currentPassword': currentPassword,
       'newPassword': newPassword,
     },
   );
@@ -405,7 +682,55 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
   );
 }
 
-/// User-scoped shopping cart management.
+/// Concrete, application-level JWT token refresh endpoint for Cuackdra.
+///
+/// The base [RefreshJwtTokensEndpoint] is abstract and must be subclassed by
+/// the app so the auth session manager can rotate expired access tokens. The
+/// endpoint is registered as `refreshJwtTokens` in the generated dispatch
+/// (see `lib/src/generated/endpoints.dart`).
+/// {@category Endpoint}
+class EndpointCuackRefreshJwtTokens extends _iacc.EndpointRefreshJwtTokens {
+  EndpointCuackRefreshJwtTokens(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'cuackRefreshJwtTokens';
+
+  /// Creates a new token pair for the given [refreshToken].
+  ///
+  /// If [refreshToken] is omitted, cookie-mode web clients fall back to the
+  /// configured HttpOnly refresh cookie. When neither source is present this
+  /// throws [RefreshTokenNotFoundException], the same public "no usable refresh
+  /// credential" exception used for unknown refresh tokens.
+  ///
+  /// Can throw the following exceptions:
+  /// -[RefreshTokenMalformedException]: refresh token is malformed and could
+  ///   not be parsed. Not expected to happen for tokens issued by the server.
+  /// -[RefreshTokenNotFoundException]: refresh token is unknown to the server.
+  ///   Either the token was deleted or generated by a different server.
+  /// -[RefreshTokenExpiredException]: refresh token has expired. Will happen
+  ///   only if it has not been used within configured `refreshTokenLifetime`.
+  /// -[RefreshTokenInvalidSecretException]: refresh token is incorrect, meaning
+  ///   it does not refer to the current secret refresh token. This indicates
+  ///   either a malfunctioning client or a malicious attempt by someone who has
+  ///   obtained the refresh token. In this case the underlying refresh token
+  ///   will be deleted, and access to it will expire fully when the last access
+  ///   token is elapsed.
+  ///
+  /// This endpoint is unauthenticated, meaning the client won't include any
+  /// authentication information with the call.
+  @override
+  _ida.Future<_iacc.AuthSuccess> refreshAccessToken({String? refreshToken}) =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'cuackRefreshJwtTokens',
+        'refreshAccessToken',
+        {'refreshToken': refreshToken},
+        authenticated: false,
+      );
+}
+
+/// User-scoped shopping cart management. Sin sesión el carrito se asocia a un
+/// [anonymousId] generado por el cliente; al iniciar sesión [mergeGuestCart]
+/// fusiona ese carrito con el del usuario.
 /// {@category Endpoint}
 class EndpointCart extends _isc.EndpointRef {
   EndpointCart(_isc.EndpointCaller caller) : super(caller);
@@ -413,12 +738,12 @@ class EndpointCart extends _isc.EndpointRef {
   @override
   String get name => 'cart';
 
-  /// Returns the current cart with line items and totals.
-  _ida.Future<_ixg62wox.CartView> getCart() =>
+  /// Silently ignores the [anonymousId] when the session is signed in.
+  _ida.Future<_ixg62wox.CartView> getCart({String? anonymousId}) =>
       caller.callServerEndpoint<_ixg62wox.CartView>(
         'cart',
         'getCart',
-        {},
+        {'anonymousId': anonymousId},
       );
 
   /// Adds [quantity] of [productId] to the cart, or increments the quantity if
@@ -426,12 +751,14 @@ class EndpointCart extends _isc.EndpointRef {
   _ida.Future<_ixg62wox.CartView> addItem({
     required int productId,
     required int quantity,
+    String? anonymousId,
   }) => caller.callServerEndpoint<_ixg62wox.CartView>(
     'cart',
     'addItem',
     {
       'productId': productId,
       'quantity': quantity,
+      'anonymousId': anonymousId,
     },
   );
 
@@ -440,30 +767,48 @@ class EndpointCart extends _isc.EndpointRef {
   _ida.Future<_ixg62wox.CartView> updateQuantity({
     required int cartItemId,
     required int quantity,
+    String? anonymousId,
   }) => caller.callServerEndpoint<_ixg62wox.CartView>(
     'cart',
     'updateQuantity',
     {
       'cartItemId': cartItemId,
       'quantity': quantity,
+      'anonymousId': anonymousId,
     },
   );
 
   /// Removes a line item from the cart. Returns the updated cart.
-  _ida.Future<_ixg62wox.CartView> removeItem(int cartItemId) =>
-      caller.callServerEndpoint<_ixg62wox.CartView>(
-        'cart',
-        'removeItem',
-        {'cartItemId': cartItemId},
-      );
+  _ida.Future<_ixg62wox.CartView> removeItem(
+    int cartItemId, {
+    String? anonymousId,
+  }) => caller.callServerEndpoint<_ixg62wox.CartView>(
+    'cart',
+    'removeItem',
+    {
+      'cartItemId': cartItemId,
+      'anonymousId': anonymousId,
+    },
+  );
 
   /// Empties the cart. Returns the updated (empty) cart.
-  _ida.Future<_ixg62wox.CartView> clear() =>
+  _ida.Future<_ixg62wox.CartView> clear({String? anonymousId}) =>
       caller.callServerEndpoint<_ixg62wox.CartView>(
         'cart',
         'clear',
-        {},
+        {'anonymousId': anonymousId},
       );
+
+  /// Migrates the guest cart identified by [anonymousId] into the cart of the
+  /// signed-in user, summing quantities and deleting the guest cart. Returns
+  /// the updated user cart.
+  _ida.Future<_ixg62wox.CartView> mergeGuestCart({
+    required String anonymousId,
+  }) => caller.callServerEndpoint<_ixg62wox.CartView>(
+    'cart',
+    'mergeGuestCart',
+    {'anonymousId': anonymousId},
+  );
 }
 
 /// Paginated access to the product catalog.
@@ -545,7 +890,11 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
-/// Home feed: latest releases, top rated and latest cuackticias.
+/// Home feed: novedades, más vendidos, favoritos y cuackticias.
+///
+/// Las listas son curables desde el panel de administración. Cuando una lista
+/// no está curada se sirve su lista por defecto para que la home nunca quede
+/// vacía; ver [HomeFeedBuilder] para el detalle de esos valores por defecto.
 /// {@category Endpoint}
 class EndpointHome extends _isc.EndpointRef {
   EndpointHome(_isc.EndpointCaller caller) : super(caller);
@@ -553,8 +902,7 @@ class EndpointHome extends _isc.EndpointRef {
   @override
   String get name => 'home';
 
-  /// Returns the 4 newest products, the 4 top rated and the 3 latest news
-  /// articles.
+  /// Devuelve las listas de la home respetando la curaduría del admin.
   _ida.Future<_i3r5vsjl.HomeFeed> feed() =>
       caller.callServerEndpoint<_i3r5vsjl.HomeFeed>(
         'home',
@@ -575,12 +923,39 @@ class EndpointOrder extends _isc.EndpointRef {
   /// Cuack points, empties the cart, increments `ordersMade` and credits
   /// `cuacksClub`. Throws [CuackServerException] with code `emptyCart` when the
   /// cart has no items.
-  _ida.Future<_idcziw17.OrderDetail> create() =>
-      caller.callServerEndpoint<_idcziw17.OrderDetail>(
-        'order',
-        'create',
-        {},
-      );
+  ///
+  /// The shipping address, billing details and payment method come from the
+  /// checkout flow and are stored on the order row for display in the order
+  /// detail / confirmation screens.
+  _ida.Future<_idcziw17.OrderDetail> create({
+    required String receiverName,
+    required String shippingAddress,
+    required String shippingPostalCode,
+    required String shippingCity,
+    required String shippingPhone,
+    required String paymentMethod,
+    required bool billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
+  }) => caller.callServerEndpoint<_idcziw17.OrderDetail>(
+    'order',
+    'create',
+    {
+      'receiverName': receiverName,
+      'shippingAddress': shippingAddress,
+      'shippingPostalCode': shippingPostalCode,
+      'shippingCity': shippingCity,
+      'shippingPhone': shippingPhone,
+      'paymentMethod': paymentMethod,
+      'billingSameAsShipping': billingSameAsShipping,
+      'billingName': billingName,
+      'billingTaxId': billingTaxId,
+      'billingPostalCode': billingPostalCode,
+      'billingAddress': billingAddress,
+    },
+  );
 
   /// Returns the order detail, or `null` if it does not exist or belongs to
   /// another user.
@@ -652,6 +1027,54 @@ class EndpointSearch extends _isc.EndpointRef {
   );
 }
 
+/// Punto único para que los clientes reciban cambios del almacén en tiempo
+/// real (catálogo, pedidos y favoritos). Serverpod gestiona una única conexión
+/// WebSocket (Message Central) reutilizada por todos los streams del proceso.
+/// {@category Endpoint}
+class EndpointStoreEvents extends _isc.EndpointRef {
+  EndpointStoreEvents(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'storeEvents';
+
+  /// Público: catálogo. Cualquier cliente (incluso sin sesión).
+  _ida.Stream<_iwlvvbyl.StoreUpdate> watchCatalog() =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_iwlvvbyl.StoreUpdate>,
+        _iwlvvbyl.StoreUpdate
+      >(
+        'storeEvents',
+        'watchCatalog',
+        {},
+        {},
+      );
+
+  /// Privado del usuario actual (favoritos, pedidos propios). Requiere sesión,
+  /// no es necesario ser admin.
+  _ida.Stream<_iwlvvbyl.StoreUpdate> watchMyUpdates() =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_iwlvvbyl.StoreUpdate>,
+        _iwlvvbyl.StoreUpdate
+      >(
+        'storeEvents',
+        'watchMyUpdates',
+        {},
+        {},
+      );
+
+  /// Staff (solo admins): pedidos y cambios de catálogo. Requiere admin.
+  _ida.Stream<_iwlvvbyl.StoreUpdate> watchStaff() =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_iwlvvbyl.StoreUpdate>,
+        _iwlvvbyl.StoreUpdate
+      >(
+        'storeEvents',
+        'watchStaff',
+        {},
+        {},
+      );
+}
+
 class Modules {
   Modules(Client client) {
     serverpod_auth_idp = _iaic.Caller(client);
@@ -691,9 +1114,12 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        ) {
     admin = EndpointAdmin(this);
+    curation = EndpointCuration(this);
+    staff = EndpointStaff(this);
     cuackAuth = EndpointCuackAuth(this);
     emailIdp = EndpointEmailIdp(this);
     googleIdp = EndpointGoogleIdp(this);
+    cuackRefreshJwtTokens = EndpointCuackRefreshJwtTokens(this);
     cart = EndpointCart(this);
     catalog = EndpointCatalog(this);
     favorites = EndpointFavorites(this);
@@ -702,17 +1128,23 @@ class Client extends _isc.ServerpodClientShared {
     order = EndpointOrder(this);
     profile = EndpointProfile(this);
     search = EndpointSearch(this);
-    refreshJwtTokens = EndpointRefreshJwtTokensImpl(this);
+    storeEvents = EndpointStoreEvents(this);
     modules = Modules(this);
   }
 
   late final EndpointAdmin admin;
+
+  late final EndpointCuration curation;
+
+  late final EndpointStaff staff;
 
   late final EndpointCuackAuth cuackAuth;
 
   late final EndpointEmailIdp emailIdp;
 
   late final EndpointGoogleIdp googleIdp;
+
+  late final EndpointCuackRefreshJwtTokens cuackRefreshJwtTokens;
 
   late final EndpointCart cart;
 
@@ -730,16 +1162,19 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointSearch search;
 
-  late final EndpointRefreshJwtTokensImpl refreshJwtTokens;
+  late final EndpointStoreEvents storeEvents;
 
   late final Modules modules;
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'admin': admin,
+    'curation': curation,
+    'staff': staff,
     'cuackAuth': cuackAuth,
     'emailIdp': emailIdp,
     'googleIdp': googleIdp,
+    'cuackRefreshJwtTokens': cuackRefreshJwtTokens,
     'cart': cart,
     'catalog': catalog,
     'favorites': favorites,
@@ -748,7 +1183,7 @@ class Client extends _isc.ServerpodClientShared {
     'order': order,
     'profile': profile,
     'search': search,
-    'refreshJwtTokens': refreshJwtTokens,
+    'storeEvents': storeEvents,
   };
 
   @override

@@ -40,25 +40,24 @@ void initializeCuackAuthServices(Serverpod pod) {
         sendRegistrationVerificationCode: _sendRegistrationVerificationCode,
         sendPasswordResetVerificationCode: _sendPasswordResetVerificationCode,
         // Fixed, known codes while running integration tests.
-        registrationVerificationCodeGenerator:
-            pod.runMode == 'test'
-                ? () => '123456'
-                : defaultVerificationCodeGenerator,
-        passwordResetVerificationCodeGenerator:
-            pod.runMode == 'test'
-                ? () => '123456'
-                : defaultVerificationCodeGenerator,
+        registrationVerificationCodeGenerator: pod.runMode == 'test'
+            ? () => '12345678'
+            : defaultVerificationCodeGenerator,
+        passwordResetVerificationCodeGenerator: pod.runMode == 'test'
+            ? () => '12345678'
+            : defaultVerificationCodeGenerator,
       ),
       GoogleIdpConfigFromPasswords(),
     ],
     userProfileConfig: UserProfileConfig(
-      onAfterUserProfileCreated: (session, userProfile, {required transaction}) async {
-        await AuthServices.instance.userProfiles.setDefaultUserImage(
-          session,
-          userProfile.authUserId,
-          transaction: transaction,
-        );
-      },
+      onAfterUserProfileCreated:
+          (session, userProfile, {required transaction}) async {
+            await AuthServices.instance.userProfiles.setDefaultUserImage(
+              session,
+              userProfile.authUserId,
+              transaction: transaction,
+            );
+          },
     ),
   );
 }

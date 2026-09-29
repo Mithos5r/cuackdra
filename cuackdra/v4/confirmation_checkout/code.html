@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9ff;
+      }
+      body {
+        overscroll-behavior: none;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#735c00",
+            "primary-container": "#facc15",
+            "on-primary-container": "#6c5700",
+            "primary-fixed": "#ffe083",
+            "primary-fixed-dim": "#eec200",
+            "secondary": "#2b6193",
+            "secondary-container": "#93c5fd",
+            "on-secondary-container": "#145283",
+            "tertiary": "#765469",
+            "tertiary-container": "#f0c5de",
+            "tertiary-fixed": "#ffd8ed",
+            "surface": "#f9f9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "surface-container": "#e7eeff",
+            "surface-container-high": "#dee8ff",
+            "surface-container-highest": "#d8e3fb",
+            "on-surface": "#111c2d",
+            "on-surface-variant": "#4d4632",
+            "outline": "#7f7660",
+            "outline-variant": "#d1c6ab",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "background": "#f9f9ff"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "screen-gutter-mobile": "1rem"
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface flex flex-col min-h-screen">
+  <!-- Appbar Nivel 2 (Subnavegación con retroceso) -->
+  <header class="fixed top-0 w-full z-50 pt-safe bg-surface/90 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 px-screen-gutter-mobile flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button onclick="history.back()" aria-label="Volver al carrito" class="min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface transition-colors active:scale-95 shadow-sm">
+          <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        </button>
+        <div class="flex flex-col">
+          <span class="font-bold text-[17px] text-on-surface leading-tight">Tramitar Pedido</span>
+          <span class="text-[11px] font-semibold text-primary flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+            Paso 2 de 2 • Pago 100% Seguro
+          </span>
+        </div>
+      </div>
+      <!-- Resumen rápido badge -->
+      <div class="flex items-center gap-1 bg-primary-fixed/60 text-on-primary-container px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
+        <span class="material-symbols-outlined text-[15px]">shopping_bag</span>
+        <span>2 patitos</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-36 px-screen-gutter-mobile flex flex-col gap-4">
+    
+    <!-- Banner Gamificación Cuack Club -->
+    <div class="bg-gradient-to-r from-primary-container/20 via-surface-container-low to-secondary-container/25 border border-primary-container/40 p-3.5 rounded-2xl flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xl shadow-inner font-bold">
+          🦆
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-bold text-on-surface uppercase tracking-wide">Club Cuackdra VIP</span>
+          <span class="text-[11px] text-on-surface-variant font-medium">Acumularás <strong class="text-primary font-bold">+55 Cuacks</strong> con este pedido</span>
+        </div>
+      </div>
+      <span class="material-symbols-outlined text-primary text-[20px]">verified</span>
+    </div>
+
+    <!-- SECCIÓN 1: Dirección de Envío -->
+    <section class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-1 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-secondary-container/40 text-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+          </div>
+          <div>
+            <h2 class="text-[15px] font-bold text-on-surface">1. Dirección de Entrega</h2>
+            <p class="text-[11px] text-on-surface-variant">¿A qué estanque enviamos tus patos?</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider bg-secondary-fixed text-on-secondary-fixed px-2 py-0.5 rounded-full">Envío Gratis</span>
+      </div>
+
+      <!-- Formulario de envío (Estilo oficial de Cuackdra UI Kit: h-14, rounded-lg, border-outline-variant) -->
+      <div class="flex flex-col gap-3">
+        <!-- Nombre completo receptor -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Nombre y Apellidos *</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">person</span>
+            <input type="text" value="Lucas Duckman" placeholder="Tu nombre completo" class="w-full h-14 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" />
+          </div>
+        </div>
+
+        <!-- Dirección -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Calle, número y piso *</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">home_pin</span>
+            <input type="text" value="Avenida de los Nenúfares 42, 3º B" placeholder="Ej. Calle Mayor 12, 1ºA" class="w-full h-14 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" />
+          </div>
+        </div>
+
+        <!-- Ciudad y Código Postal -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">Código Postal *</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">markunread_mailbox</span>
+              <input type="text" value="28014" placeholder="28001" class="w-full h-14 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" />
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">Ciudad *</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[18px] pointer-events-none">location_city</span>
+              <input type="text" value="Madrid" placeholder="Madrid" class="w-full h-14 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Teléfono de aviso al repartidor -->
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Teléfono para entrega *</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">call</span>
+            <input type="tel" value="+34 654 321 987" placeholder="+34 600 000 000" class="w-full h-14 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm text-on-surface font-medium focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: Dirección de Facturación -->
+    <section class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-1 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-tertiary-container/40 text-tertiary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+          </div>
+          <div>
+            <h2 class="text-[15px] font-bold text-on-surface">2. Datos de Facturación</h2>
+            <p class="text-[11px] text-on-surface-variant">Factura simplificada o con CIF/NIF</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkbox interactivo: Misma que la de envío -->
+      <label class="flex items-center gap-3 p-3 bg-surface-container-low rounded-xl cursor-pointer select-none transition-colors hover:bg-surface-container">
+        <input type="checkbox" id="sameAddressToggle" checked onchange="toggleBillingForm()" class="w-5 h-5 accent-primary rounded cursor-pointer" />
+        <div class="flex flex-col">
+          <span class="text-xs font-bold text-on-surface">Usar la misma dirección que el envío</span>
+          <span class="text-[11px] text-on-surface-variant">Se emitirá la factura a nombre de Lucas Duckman</span>
+        </div>
+      </label>
+
+      <!-- Subformulario de facturación (Oculto por defecto si el toggle está activo) -->
+      <div id="billingFields" class="hidden flex-col gap-3 pt-1 border-t border-dashed border-outline-variant/30">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Razón Social o Nombre Factura *</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px]">badge</span>
+            <input type="text" placeholder="Ej. Lucas Duckman S.L." class="w-full h-14 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">NIF / CIF / DNI *</label>
+            <input type="text" placeholder="12345678Z" class="w-full h-14 px-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">CP Fiscal *</label>
+            <input type="text" placeholder="28014" class="w-full h-14 px-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Dirección Fiscal Completa *</label>
+          <input type="text" placeholder="Calle, número, piso y ciudad fiscal" class="w-full h-14 px-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: Método de Pago (Tarjeta vs Transferencia IBAN) -->
+    <section class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-1 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">payments</span>
+          </div>
+          <div>
+            <h2 class="text-[15px] font-bold text-on-surface">3. Método de Pago</h2>
+            <p class="text-[11px] text-on-surface-variant">Selecciona cómo deseas abonar tu compra</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector Radio Tabs: Tarjeta vs Transferencia -->
+      <div class="grid grid-cols-2 gap-2.5 p-1 bg-surface-container-low rounded-xl">
+        <button type="button" id="payCardBtn" onclick="selectPaymentMethod('card')" class="h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs bg-surface-container-lowest text-on-surface shadow-sm transition-all border border-primary/20">
+          <span class="material-symbols-outlined text-[18px] text-primary">credit_card</span>
+          <span>Tarjeta / Pasarela</span>
+        </button>
+        <button type="button" id="payTransferBtn" onclick="selectPaymentMethod('transfer')" class="h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all">
+          <span class="material-symbols-outlined text-[18px]">account_balance</span>
+          <span>Transferencia IBAN</span>
+        </button>
+      </div>
+
+      <!-- VISTA A: Formulario de Tarjeta / Pasarela Segura -->
+      <div id="cardPaymentView" class="flex flex-col gap-3 pt-1">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] text-on-surface-variant flex items-center gap-1 font-medium">
+            <span class="material-symbols-outlined text-[14px] text-secondary">security</span>
+            Pasarela encriptada SSL 256-bit (Stripe / Redsys)
+          </span>
+          <div class="flex items-center gap-1 text-xs text-outline">
+            <span class="font-extrabold text-[10px] tracking-tight bg-surface-container px-1.5 py-0.5 rounded">VISA</span>
+            <span class="font-extrabold text-[10px] tracking-tight bg-surface-container px-1.5 py-0.5 rounded">MC</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Número de Tarjeta *</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px]">credit_card</span>
+            <input type="text" id="cardNumberInput" placeholder="4532 •••• •••• 8921" value="4532 9012 8831 4402" class="w-full h-14 pl-11 pr-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium tracking-wide focus:border-primary outline-none" />
+            <span class="absolute right-3.5 text-primary font-bold text-xs bg-primary-container/40 px-2 py-0.5 rounded-full">Protegida</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">Caducidad *</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">calendar_today</span>
+              <input type="text" placeholder="MM/AA" value="08/28" class="w-full h-14 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-bold text-on-surface ml-1">CVV / CVC *</label>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-3 text-outline text-[18px]">lock</span>
+              <input type="password" maxlength="4" placeholder="123" value="384" class="w-full h-14 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium focus:border-primary outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-on-surface ml-1">Titular de la tarjeta *</label>
+          <input type="text" placeholder="Nombre como aparece en la tarjeta" value="LUCAS DUCKMAN" class="w-full h-14 px-4 bg-surface-container-lowest border border-outline-variant rounded-xl text-sm font-medium uppercase focus:border-primary outline-none" />
+        </div>
+      </div>
+
+      <!-- VISTA B: Pago por Transferencia Bancaria (IBAN Exclusivo) -->
+      <div id="transferPaymentView" class="hidden flex-col gap-3 pt-1">
+        <div class="p-3.5 bg-surface-container-low rounded-xl border border-secondary/20 flex flex-col gap-2.5">
+          <div class="flex items-center gap-2 text-secondary">
+            <span class="material-symbols-outlined text-[20px]">info</span>
+            <span class="text-xs font-bold">Instrucciones para la transferencia:</span>
+          </div>
+          <p class="text-[12px] text-on-surface-variant leading-relaxed">
+            Realiza la transferencia desde tu banco habitual. Tus patitos quedarán <strong>reservados durante 48h</strong> hasta recibir la confirmación del pago.
+          </p>
+
+          <!-- Tarjeta de IBAN con botón de copiar -->
+          <div class="bg-surface-container-lowest border border-outline-variant/50 p-3 rounded-lg flex items-center justify-between">
+            <div class="flex flex-col">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-outline">IBAN de Cuackdra Laguna S.L.</span>
+              <span class="font-mono text-xs font-bold text-on-surface" id="ibanCode">ES44 0081 7210 9900 1234 5678</span>
+              <span class="text-[10px] text-secondary font-semibold">Banco: Banco del Estanque (BIC: ESTQESMM)</span>
+            </div>
+            <button type="button" onclick="copyIban()" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface transition-transform active:scale-90" title="Copiar IBAN">
+              <span class="material-symbols-outlined text-[18px]">content_copy</span>
+            </button>
+          </div>
+
+          <!-- Concepto Requerido -->
+          <div class="bg-surface-container-lowest border border-outline-variant/50 p-3 rounded-lg flex items-center justify-between">
+            <div class="flex flex-col">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-outline">Concepto obligatorio</span>
+              <span class="font-mono text-xs font-bold text-primary">PEDIDO-CQ-9923 (Lucas)</span>
+            </div>
+            <span class="text-[10px] bg-primary-container text-on-primary-container px-2 py-0.5 rounded-full font-bold">Imprescindible</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 px-1 text-[11px] text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px] text-primary">attach_email</span>
+          <span>Te enviaremos estos datos bancarios al correo con el pedido generado.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: Resumen de Pedido y Desglose Económico -->
+    <section class="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between pb-1 border-b border-outline-variant/20">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">shopping_cart_checkout</span>
+          </div>
+          <h2 class="text-[15px] font-bold text-on-surface">4. Resumen del Pedido</h2>
+        </div>
+        <a href="#" class="text-xs text-secondary font-bold hover:underline">Editar carrito</a>
+      </div>
+
+      <!-- Mini Lista de Artículos -->
+      <div class="flex flex-col gap-2.5">
+        <!-- Item 1 -->
+        <div class="flex items-center justify-between gap-3 p-2 rounded-xl bg-surface-container-low/70">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-11 h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-center text-xl shrink-0">
+              🦆
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="text-xs font-bold text-on-surface truncate">Pato Desarrollador Rubber Duck</span>
+              <span class="text-[11px] text-on-surface-variant">Cant: 1 • Edición Limitada #042</span>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-on-surface shrink-0">$14.99</span>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="flex items-center justify-between gap-3 p-2 rounded-xl bg-surface-container-low/70">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-11 h-11 rounded-lg bg-surface-container-lowest border border-outline-variant/30 flex items-center justify-center text-xl shrink-0">
+              🏴‍☠️
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="text-xs font-bold text-on-surface truncate">Pato Pirata Barbanegra</span>
+              <span class="text-[11px] text-on-surface-variant">Cant: 1 • Serie Bucanero</span>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-on-surface shrink-0">$12.99</span>
+        </div>
+      </div>
+
+      <!-- Totales y Costes -->
+      <div class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/20 text-xs">
+        <div class="flex justify-between text-on-surface-variant">
+          <span>Subtotal artículos (2)</span>
+          <span class="font-medium">$27.98</span>
+        </div>
+        <div class="flex justify-between text-on-surface-variant">
+          <span>Gastos de envío (Pond Express)</span>
+          <span class="text-secondary font-bold">GRATIS</span>
+        </div>
+        <div class="flex justify-between text-on-surface-variant">
+          <span>IVA incluido (21%)</span>
+          <span class="font-medium">$4.85</span>
+        </div>
+        <div class="flex justify-between items-baseline pt-2 border-t border-outline-variant/20 text-on-surface">
+          <span class="text-sm font-bold">Total a Pagar</span>
+          <div class="flex flex-col items-end">
+            <span class="text-xl font-extrabold text-on-surface" id="totalPriceTag">$27.98</span>
+            <span class="text-[10px] text-primary font-bold">+55 Cuacks Club</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aviso de garantía del nido -->
+    <div class="flex items-center justify-center gap-2 text-center text-xs text-on-surface-variant py-1">
+      <span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+      <span>Garantía de 30 días contra pinchazos y fugas de flotación</span>
+    </div>
+
+  </main>
+
+  <!-- Barra Fija Inferior con CTA Principal (Pill Buttercup Yellow del UI Kit) -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl px-screen-gutter-mobile py-3.5 pb-safe border-t border-outline-variant/30 shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
+    <div class="max-w-md mx-auto flex items-center gap-3">
+      <!-- Resumen vertical -->
+      <div class="flex flex-col min-w-0 pr-1">
+        <span class="text-[10px] uppercase font-bold text-outline">Total con Envío</span>
+        <span class="text-xl font-extrabold text-on-surface leading-tight">$27.98</span>
+      </div>
+
+      <!-- Botón Primario Pill Buttercup Yellow -->
+      <button type="button" id="confirmOrderBtn" onclick="processOrder()" class="flex-1 min-h-[50px] px-5 py-3 rounded-full bg-primary-container hover:bg-primary-fixed-dim text-on-primary-container font-bold text-sm flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(250,204,21,0.35)] active:scale-95 transition-all">
+        <span id="btnIcon" class="material-symbols-outlined text-[20px]">lock</span>
+        <span id="btnText">Pagar con Tarjeta ($27.98)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notificación -->
+  <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface font-semibold text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="material-symbols-outlined text-primary-container text-[18px]">check_circle</span>
+    <span id="toastText">¡Acción completada!</span>
+  </div>
+
+  <script>
+    let currentMethod = 'card';
+
+    function toggleBillingForm() {
+      const toggle = document.getElementById('sameAddressToggle');
+      const billingFields = document.getElementById('billingFields');
+      if (toggle.checked) {
+        billingFields.classList.add('hidden');
+        billingFields.classList.remove('flex');
+      } else {
+        billingFields.classList.remove('hidden');
+        billingFields.classList.add('flex');
+      }
+    }
+
+    function selectPaymentMethod(method) {
+      currentMethod = method;
+      const cardBtn = document.getElementById('payCardBtn');
+      const transferBtn = document.getElementById('payTransferBtn');
+      const cardView = document.getElementById('cardPaymentView');
+      const transferView = document.getElementById('transferPaymentView');
+      const btnText = document.getElementById('btnText');
+      const btnIcon = document.getElementById('btnIcon');
+
+      if (method === 'card') {
+        cardBtn.className = "h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs bg-surface-container-lowest text-on-surface shadow-sm transition-all border border-primary/20";
+        transferBtn.className = "h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all";
+        cardView.classList.remove('hidden');
+        transferView.classList.add('hidden');
+        btnText.textContent = "Pagar con Tarjeta ($27.98)";
+        btnIcon.textContent = "lock";
+      } else {
+        transferBtn.className = "h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs bg-surface-container-lowest text-on-surface shadow-sm transition-all border border-primary/20";
+        cardBtn.className = "h-12 rounded-lg flex items-center justify-center gap-2 font-bold text-xs text-on-surface-variant hover:text-on-surface transition-all";
+        cardView.classList.add('hidden');
+        transferView.classList.remove('hidden');
+        btnText.textContent = "Confirmar y Ver Instrucciones IBAN";
+        btnIcon.textContent = "account_balance";
+      }
+    }
+
+    function copyIban() {
+      const iban = document.getElementById('ibanCode').innerText;
+      navigator.clipboard?.writeText(iban);
+      showToast('¡IBAN copiado al portapapeles!');
+    }
+
+    function processOrder() {
+      const btn = document.getElementById('confirmOrderBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-80');
+      
+      if (currentMethod === 'card') {
+        showToast('Conectando con la pasarela bancaria segura...');
+        setTimeout(() => {
+          showToast('¡Pago de $27.98 completado con éxito! 🦆');
+          btn.disabled = false;
+          btn.classList.remove('opacity-80');
+        }, 1800);
+      } else {
+        showToast('¡Pedido reservado! Esperando transferencia al IBAN.');
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.classList.remove('opacity-80');
+        }, 1800);
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>

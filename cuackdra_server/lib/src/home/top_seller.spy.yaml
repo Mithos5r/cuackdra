@@ -1,0 +1,6 @@
+# Producto y unidades vendidas en una DTO suelta para precargar la lista curada
+# de "más vendidos" en el panel de administración.
+class: TopSeller
+fields:
+  product: Product
+  units: int

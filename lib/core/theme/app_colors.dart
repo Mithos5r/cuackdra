@@ -69,6 +69,10 @@ abstract final class AppColors {
 
   static const Color warmBorder = Color(0xffe2e8f0);
 
+  static const Color emerald = Color(0xff10b981);
+  static const Color emeraldText = Color(0xff059669);
+  static const Color emeraldSoft = Color(0xffecfdf5);
+
   static const Color ratingStar = Color(0xfffacc15);
   static const Color skyLight = Color(0xffe0f2fe);
   static const Color skyBlue = Color(0xffbae6fd);

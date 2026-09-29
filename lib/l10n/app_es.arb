@@ -19,9 +19,7 @@
       }
     }
   },
-  "wishlist": "Favoritos",
   "add": "Añadir",
-  "buyNow": "Comprar ahora",
   "buyNowWithPrice": "Comprar ahora · {price}",
   "@buyNowWithPrice": {
     "placeholders": {
@@ -59,12 +57,20 @@
       }
     }
   },
+  "filterAllPlain": "Todos",
   "filterClasicos": "Clásicos",
   "filterProfesiones": "Profesiones",
   "filterFantasia": "Fantasía",
   "filterCine": "Cine & Series",
   "filterOro": "Edición Oro",
-  "freeShipping": "ENVÍO GRATIS +$20",
+  "freeShipping": "ENVÍO GRATIS +{amount}",
+  "@freeShipping": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "heroModelsCount": "+{count} modelos",
   "@heroModelsCount": {
     "placeholders": {
@@ -133,7 +139,6 @@
     }
   },
   "addedToCart": "Patito añadido al carrito 🦆",
-  "goToCheckout": "Enviando a la pasarela de pago...",
   "descripcionTab": "Descripción",
   "especificacionesTab": "Especificaciones",
   "cuidadosTab": "Cuidados",
@@ -149,8 +154,8 @@
     }
   },
   "communityReview": "Reseña de la comunidad",
-  "reviewsCount": "· {count} reseñas",
-  "@reviewsCount": {
+  "reviewCount": "({count})",
+  "@reviewCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -238,5 +243,564 @@
   "backToProfile": "Volver al perfil",
   "cartEmpty": "Tu carrito está vacío.",
   "email": "Correo electrónico",
-  "continueWithGoogle": "Continuar con Google"
+
+  "orderHistorySubtitle": "Historial del Estanque",
+  "ordersRegistered": "{count} Pedidos Registrados",
+  "@ordersRegistered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersInTransit": "{count} en camino nadando hacia tu puerta 🚚",
+  "@ordersInTransit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cuacksEarnedOrders": "+{count} Cuacks acumulados",
+  "@cuacksEarnedOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusInTransit": "En camino ({count})",
+  "@statusInTransit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusLabelInTransit": "En camino",
+  "statusLabelPreparing": "Preparando",
+  "statusLabelDelivered": "Entregado",
+  "statusLabelCancelled": "Cancelado",
+  "statusPreparing": "Preparando ({count})",
+  "@statusPreparing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusDelivered": "Entregados ({count})",
+  "@statusDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusCancelled": "Cancelados ({count})",
+  "@statusCancelled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderCardLabel": "Pedido {label}",
+  "@orderCardLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingBanner": "En reparto hacia tu estanque",
+  "arrives": "Llega {eta}",
+  "@arrives": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsInPackage": "{count} patitos en el paquete",
+  "@itemsInPackage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewDetail": "Ver Detalle",
+  "orderRebuy": "Pedir de nuevo",
+  "refundProcessed": "Reembolso procesado ({amount})",
+  "@refundProcessed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersPageInfo": "Página {page} de {pages} · {shown} de {total} pedidos",
+  "@ordersPageInfo": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noOrdersTitle": "Aún no tienes pedidos",
+  "noOrdersSubtitle": "Cuando realices tu primer pedido, lo encontrarás aquí.",
+  "orderReady": "Listo",
+  "orderInDelivery": "En reparto",
+  "orderAtNest": "En nido",
+
+  "orderDetailTitle": "Detalle de Pedido",
+  "orderCreated": "Creado: {date}",
+  "@orderCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedArrival": "Llegada estimada",
+  "articlesInPackage": "Artículos en el paquete",
+  "packagesCount": "{count} patitos",
+  "@packagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cantLabel": "Cant: {count} unid.",
+  "@cantLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productFallbackName": "Producto {id}",
+  "@productFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "cuacksAccumulatedTitle": "¡Cuacks Acumulados!",
+  "cuacksAccumulatedSubtitle": "Se añadirán a tu cuenta al recibir el paquete",
+  "shippingExpress": "Envío Express Cuack",
+  "shippingFree": "GRATIS",
+  "paymentSummary": "Resumen de pago",
+  "subtotalArticles": "Subtotal ({count} artículos)",
+  "@subtotalArticles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalPaid": "Total Pagado",
+  "taxesIncluded": "Incluye IVA y tasas ecológicas",
+  "expressShipping": "Envío Express",
+  "supportCuack": "Soporte",
+  "trackLiveNow": "Rastrear en Vivo",
+  "receiptShare": "Compartir o descargar recibo",
+  "helpTitle": "Ayuda",
+  "helpContactSupport": "Contacta con Soporte Cuack para cualquier duda.",
+
+  "shoppingPond": "Estanque de compras",
+  "clearCart": "Vaciar carrito",
+  "confirmClearCart": "¿Vaciar todos los patitos del carrito?",
+  "freeShippingAchieved": "¡Tienes Envío Express Gratis! 🦆",
+  "shippingReached": "Alcanzado",
+  "freeShippingCaption": "Tu pedido supera los {amount}. Recibirás tu caja hermética perfumada sin costo de envío.",
+  "@freeShippingCaption": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedArticles": "Artículos seleccionados",
+  "orderSummary": "Resumen de la orden",
+  "subtotalProducts": "Subtotal ({count} productos)",
+  "@subtotalProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "estimatedTotal": "Total estimado",
+  "estimatedTotalCaption": "Impuestos y tasas ecológicas incluidas",
+  "cuacksToEarnLabel": "Puntos que sumarás a tu cuenta:",
+  "cuacksPlus": "+{count} Cuacks",
+  "@cuacksPlus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trustSsl": "Pago Seguro SSL",
+  "trustEcoBox": "Caja Hermética Eco",
+  "trustWarranty": "30 Días Garantía",
+  "totalToPay": "Total a pagar",
+  "processOrder": "Tramitar Pedido",
+  "createAccount": "Ir a crear cuenta",
+  "cartEmptySubtitle": "Explora la laguna y añade tus patitos favoritos.",
+  "removeItem": "Eliminar",
+
+  "nestPlatonic": "Estanque Platónico",
+  "itemsSaved": "{count} patitos guardados",
+  "@itemsSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalEstimatedLabel": "Total estimado",
+  "addAllToBag": "Añadir todos a la bolsa ({amount})",
+  "@addAllToBag": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stockDisclaimer": "Los patitos no reservan stock de series limitadas.",
+  "noFavoritesTitle": "¡Tu estanque está vacío!",
+  "noFavoritesSubtitle": "Explora el catálogo y dale al corazón para nadar con tus patitos predilectos.",
+  "discoverDucks": "Descubrir Patitos",
+  "amorPatonico": "Amor Patónico 🦆",
+  "inspiredByYou": "INSPIRADOS EN TI",
+  "addPlus": "+ Añadir",
+  "filterSeriesDev": "Serie Dev",
+  "filterLimitedEdition": "Edición Limitada",
+  "filterOnSale": "En Oferta",
+  "filterGlow": "Glow in the Dark",
+
+  "matchBadge": "Coinciden",
+  "password": "Contraseña",
+  "showPassword": "Mostrar contraseña",
+  "strengthTitle": "Fortaleza del Nido",
+  "strengthEmpty": "Sin escribir",
+  "strengthWeak": "Débil",
+  "strengthMedium": "Media",
+  "strengthStrongRecommended": "Fuerte (Recomendada)",
+  "strengthStrongRegister": "¡Fuerte y Segura! 🐣",
+  "reqMinLength": "Mínimo 8 caracteres",
+  "reqUppercase": "Al menos una letra mayúscula",
+  "reqNumberSymbol": "Al menos un número o símbolo",
+  "reqDifferentCurrent": "Diferente a la contraseña actual",
+  "reqSecureNest": "Segura para tu nido",
+
+  "authTitleRegister": "¡Únete al Club Cuackdra! 🐣",
+  "authSubtitleRegister": "Registra tu estanque para coleccionar patos únicos y desbloquear premios.",
+  "authTitleLogin": "¡Bienvenido al Estanque! 🦆",
+  "authSubtitleLogin": "Inicia sesión para sincronizar tus patitos, canjear recompensas y consultar tus pedidos.",
+  "authTabLogin": "Iniciar Sesión",
+  "authTabRegister": "Crear Cuenta",
+  "authGoogleRegister": "Registrarse con Google",
+  "authGoogleLogin": "Continuar con Google",
+  "authOrEmail": "o con tu correo",
+  "authCollectorName": "Tu Nombre Coleccionista",
+  "authRepeatPassword": "Repetir Contraseña",
+  "loginSubmit": "Entrar a mi Estanque",
+  "registerSubmit": "Crear mi Cuenta",
+  "errCheckFields": "Revisa los campos señalados antes de continuar 🐣",
+  "loginInvalid": "Correo o contraseña incorrectos.",
+  "authSecureFooter": "Conexión 100% segura • Tus datos están protegidos en el nido de Cuackdra",
+  "continueAsGuest": "Continuar como Invitado",
+  "welcomeBackToast": "¡Bienvenido de nuevo, coleccionista! 🦆",
+  "accountCreatedToast": "¡Cuenta creada con éxito!",
+  "authTagline": "Cuack, Cuack, Cuack!",
+
+  "verifyTitle": "Verificar Código",
+  "verifyCodeSent": "Código de 8 dígitos enviado",
+  "verifyCheckEmail": "Revisa tu correo",
+  "verifyEditEmail": "¿Correo incorrecto? Modificar",
+  "verifyIncomplete": "Completa los 8 dígitos para validar",
+  "verifyReady": "¡Código listo para verificar!",
+  "verifyExpiresIn": "El código expira en {countdown}",
+  "@verifyExpiresIn": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyNotReceived": "¿No recibiste el correo?",
+  "verifyResend": "Reenviar código",
+  "verifySpamHint": "Revisa también tu carpeta de spam o promociones",
+  "verifySubmit": "Verificar y Entrar al Club",
+  "verifyCancel": "Cancelar y volver al registro",
+  "verifySuccess": "¡Bienvenido al Club Cuackdra!",
+  "verifyCodeInvalid": "El código no es válido. Revisa e inténtalo de nuevo.",
+
+  "pdSubtitle": "Ajustes de Cuenta",
+  "securityAndPayments": "Seguridad y Contraseña",
+  "pdVerificado": "Verificado",
+  "pdSectionCollector": "Información de Coleccionista",
+  "pdCollectorName": "Nombre de Coleccionista",
+  "pdEmail": "Correo Electrónico",
+  "pdRangeLabel": "Rango Cuackdra",
+  "pdSecuritySubtitle": "Última actualización hace 2 meses",
+  "pdLevelProgress": "{current} / {target} Cuacks ({percent}%)",
+  "@pdLevelProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pdLevelRemaining": "¡Faltan {remaining} Cuacks para desbloquear el rango {rank}!",
+  "@pdLevelRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "pdSectionPreferences": "Preferencias del Estanque",
+  "pdNotifications": "Notificaciones",
+  "pdNotificationsSubtitle": "Avisos push de drops exclusivos, lanzamientos y actividad",
+  "pdEmails": "Correos",
+  "pdEmailsSubtitle": "Boletines semanales, novedades del Club Cuackdra y pedidos",
+  "pdSaveChanges": "Guardar Cambios",
+  "pdLogoutPond": "Cerrar Sesión del Estanque",
+  "pdDeleteAccount": "Eliminar cuenta de coleccionista",
+
+  "cpHeroTitle": "Actualizar Contraseña",
+  "cpAppBarSubtitle": "Mantén tu estanque seguro",
+  "cpHeroSubtitle": "Mantén tu estanque y tus patitos coleccionables a salvo creando una llave única y difícil de adivinar.",
+  "cpCurrentPassword": "Contraseña actual",
+  "cpNewPassword": "Nueva contraseña",
+  "cpRepeatPassword": "Repetir nueva contraseña",
+  "cpMatchFeedbackKo": "Las contraseñas aún no coinciden.",
+  "cpSessionsTitle": "Gestión de sesiones activas",
+  "cpSessionsText": "Al actualizar tu contraseña, se cerrarán automáticamente todas las sesiones abiertas en otros dispositivos y navegadores para proteger tu colección, manteniendo activa únicamente esta sesión actual.",
+  "cpSubmit": "Guardar Nueva Contraseña",
+  "cpCancel": "Cancelar y volver al perfil",
+  "cpCurrentRequired": "Por favor, ingresa tu contraseña actual.",
+  "cpSuccessTitle": "¡Contraseña actualizada con éxito!",
+  "cpSuccessSubtitle": "Se han cerrado todas las demás sesiones activas. Tu colección de patitos está a salvo.",
+  "cpErrorCurrentInvalid": "La contraseña actual es incorrecta.",
+  "cpErrorPolicy": "La nueva contraseña no cumple la política requerida.",
+  "cpErrorGeneric": "No se pudo actualizar la contraseña. Inténtalo de nuevo.",
+
+  "coAppBarTitle": "Tramitar Pedido",
+  "coAppBarSubtitle": "Paso 2 de 2 • Pago 100% Seguro",
+  "coItemsBadge": "{count} patitos",
+  "@coItemsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coClubTitle": "Club Cuackdra VIP",
+  "coClubEarn": "Acumularás +{points} Cuacks con este pedido",
+  "@coClubEarn": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "coShippingTitle": "1. Dirección de Entrega",
+  "coShippingSubtitle": "¿A qué estanque enviamos tus patos?",
+  "coFreeShippingTag": "Envío Gratis",
+  "coFullNameLabel": "Nombre y Apellidos",
+  "coFullNameHint": "Tu nombre completo",
+  "coFullNameRequired": "Escribe el nombre del receptor.",
+  "coStreetLabel": "Calle, número y piso",
+  "coStreetHint": "Ej. Calle Mayor 12, 1ºA",
+  "coStreetRequired": "Indica la dirección de entrega.",
+  "coPostalCodeLabel": "Código Postal",
+  "coPostalCodeHint": "28001",
+  "coPostalCodeInvalid": "Código postal no válido.",
+  "coCityLabel": "Ciudad",
+  "coCityHint": "Madrid",
+  "coCityRequired": "Indica la ciudad.",
+  "coPhoneLabel": "Teléfono para entrega",
+  "coPhoneHint": "+34 600 000 000",
+  "coPhoneInvalid": "Teléfono no válido.",
+  "coBillingTitle": "2. Datos de Facturación",
+  "coBillingSubtitle": "Factura simplificada o con CIF/NIF",
+  "coSameAddressToggle": "Usar la misma dirección que el envío",
+  "coSameAddressHint": "Se emitirá la factura a nombre de {name}",
+  "@coSameAddressHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coBillingNameLabel": "Razón Social o Nombre Factura",
+  "coBillingNameHint": "Ej. Lucas Duckman S.L.",
+  "coBillingTaxIdLabel": "NIF / CIF / DNI",
+  "coBillingTaxIdHint": "12345678Z",
+  "coBillingPostalLabel": "CP Fiscal",
+  "coBillingPostalHint": "28014",
+  "coBillingAddressLabel": "Dirección Fiscal Completa",
+  "coBillingAddressHint": "Calle, número, piso y ciudad fiscal",
+  "coPaymentTitle": "3. Método de Pago",
+  "coPaymentSubtitle": "Selecciona cómo deseas abonar tu compra",
+  "coPayCard": "Tarjeta / Pasarela",
+  "coPayTransfer": "Transferencia IBAN",
+  "coCardSecure": "Pasarela encriptada SSL 256-bit (Stripe / Redsys)",
+  "coCardProtectionBadge": "Protegida",
+  "coCardNumberLabel": "Número de Tarjeta",
+  "coCardNumberHint": "4532 •••• •••• 8921",
+  "coCardNumberInvalid": "El número de tarjeta no es válido.",
+  "coExpiryLabel": "Caducidad",
+  "coExpiryHint": "MM/AA",
+  "coExpiryInvalid": "Caducidad no válida.",
+  "coCvvLabel": "CVV / CVC",
+  "coCvvHint": "123",
+  "coCvvInvalid": "CVV no válido.",
+  "coCardHolderLabel": "Titular de la tarjeta",
+  "coCardHolderHint": "Nombre como aparece en la tarjeta",
+  "coCardHolderRequired": "Introduce el titular de la tarjeta.",
+  "coTransferTitle": "Instrucciones para la transferencia:",
+  "coTransferBody": "Realiza la transferencia desde tu banco habitual. Tus patitos quedarán reservados durante 48h hasta recibir la confirmación del pago.",
+  "coIbanLabel": "IBAN de Cuackdra Laguna S.L.",
+  "coIbanCode": "ES44 0081 7210 9900 1234 5678",
+  "coIbanBank": "Banco: Banco del Estanque (BIC: ESTQESMM)",
+  "coIbanCopy": "Copiar IBAN",
+  "coIbanCopied": "¡IBAN copiado al portapapeles!",
+  "coConceptLabel": "Concepto obligatorio",
+  "coConceptBadge": "Imprescindible",
+  "coConceptValue": "PEDIDO-CQ-XXXX ({name})",
+  "@coConceptValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coConceptPending": "Pendiente de confirmar",
+  "coConceptCopy": "Copiar concepto",
+  "coConceptCopied": "¡Concepto copiado al portapapeles!",
+  "cartFabTooltip": "Ver carrito",
+  "coTransferEmailNote": "Te enviaremos estos datos bancarios al correo con el pedido generado.",
+  "coSummaryTitle": "4. Resumen del Pedido",
+  "coEditCart": "Editar carrito",
+  "coItemLineMeta": "Cant: {qty} • {series}",
+  "@coItemLineMeta": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "series": {
+        "type": "String"
+      }
+    }
+  },
+  "coSubtotal": "Subtotal artículos ({count})",
+  "@coSubtotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coShippingCost": "Gastos de envío (Pond Express)",
+  "coShippingFree": "GRATIS",
+  "coVatIncluded": "IVA incluido (21%)",
+  "coTotalLabel": "Total a Pagar",
+  "coCuacksClubBadge": "+{points} Cuacks Club",
+  "@coCuacksClubBadge": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "coGuarantee": "Garantía de 30 días contra pinchazos y fugas de flotación",
+  "coTotalWithShipping": "Total con Envío",
+  "coPayNowCard": "Pagar con Tarjeta ({total})",
+  "@coPayNowCard": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "coConfirmTransfer": "Confirmar y Ver Instrucciones IBAN",
+  "coProcessing": "Conectando con la pasarela bancaria segura…",
+  "coSuccessTitle": "¡Gracias por tu compra!",
+  "coSuccessSubtitle": "Tu pedido {label} está en la laguna de preparación. ¡Te avisaremos del primer envío!",
+  "@coSuccessSubtitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "coSuccessSubtitlePending": "Tu pedido {label} queda reservado en la laguna hasta que valides la transferencia. ¡Te avisaremos en cuanto se confirme!",
+  "@coSuccessSubtitlePending": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "coConfirmationTitle": "Pedido confirmado",
+  "coConfirmationSubtitle": "Resumen de tu compra",
+  "coSuccessDelivery": "Envío a {city}",
+  "@coSuccessDelivery": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "coSuccessCuacks": "+{points} Cuacks para tu bandeja",
+  "@coSuccessCuacks": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "coPaymentCardSuccess": "Pago completado con éxito 🦆",
+  "coPaymentTransferTitle": "Pedido reservado · Esperando transferencia",
+  "coPaymentTransferBody": "Para completar tu pedido {label}, realiza una transferencia de {total} al IBAN de Cuackdra Laguna S.L. con este concepto:",
+  "@coPaymentTransferBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "coViewOrders": "Ver mis pedidos",
+  "coBackHome": "Volver al inicio",
+  "coSubmitEmptyCart": "Tu carrito está vacío."
 }

@@ -1,34 +1,14 @@
-import 'package:serverpod/serverpod.dart';
+import 'package:serverpod/serverpod.dart' hide Order;
 
 import '../generated/protocol.dart';
+import 'home_feed_builder.dart';
 
-/// Home feed: latest releases, top rated and latest cuackticias.
+/// Home feed: novedades, más vendidos, favoritos y cuackticias.
+///
+/// Las listas son curables desde el panel de administración. Cuando una lista
+/// no está curada se sirve su lista por defecto para que la home nunca quede
+/// vacía; ver [HomeFeedBuilder] para el detalle de esos valores por defecto.
 class HomeEndpoint extends Endpoint {
-  /// Returns the 4 newest products, the 4 top rated and the 3 latest news
-  /// articles.
-  Future<HomeFeed> feed(Session session) async {
-    final novedades = await Product.db.find(
-      session,
-      where: (t) => t.published.equals(true),
-      orderByList: (t) => [t.id.desc()],
-      limit: 4,
-    );
-    final masVendidos = await Product.db.find(
-      session,
-      where: (t) => t.published.equals(true),
-      orderByList: (t) => [t.ratingScore.desc()],
-      limit: 4,
-    );
-    final cuackticias = await NewsArticle.db.find(
-      session,
-      orderByList: (t) => [t.date.desc()],
-      limit: 3,
-    );
-
-    return HomeFeed(
-      novedades: novedades,
-      masVendidos: masVendidos,
-      cuackticias: cuackticias,
-    );
-  }
+  /// Devuelve las listas de la home respetando la curaduría del admin.
+  Future<HomeFeed> feed(Session session) => HomeFeedBuilder.build(session);
 }

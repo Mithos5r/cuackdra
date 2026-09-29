@@ -31,7 +31,7 @@ class SearchEndpoint extends Endpoint {
               t.series.ilike(pattern));
     }
 
-    if (categoryId != null && categoryId.isNotEmpty) {
+    if (categoryId != null && categoryId.isNotEmpty && categoryId != 'todos') {
       final category = await Category.db.findFirstRow(
         session,
         where: (t) => t.slug.equals(categoryId),

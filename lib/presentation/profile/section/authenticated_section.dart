@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../cart/riverpod/cart_provider.dart';
+import '../../commons/providers/favorites_provider.dart';
 import '../../commons/widgets/cuackdra/patobot_bubble.dart';
+import '../../commons/widgets/error_state.dart';
+import '../../commons/widgets/snackbars.dart';
 import '../riverpod/profile_provider.dart';
 import 'widgets/loyalty_card.dart';
 import 'widgets/nav_tile.dart';
@@ -20,7 +26,7 @@ class AuthenticatedSection extends ConsumerWidget {
 
     return domain.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => Center(
+      error: (_, error) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -28,10 +34,7 @@ class AuthenticatedSection extends ConsumerWidget {
             children: [
               const Icon(Icons.cloud_off, color: AppColors.textMuted, size: 48),
               const SizedBox(height: 12),
-              Text(
-                l10n.errorLoadingContent,
-                textAlign: TextAlign.center,
-              ),
+              Text(errorMessageFor(l10n, error), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () => ref.invalidate(profileContentProvider),
@@ -66,7 +69,7 @@ class AuthenticatedSection extends ConsumerWidget {
               trailing: user.email,
               iconBackground: AppColors.primaryContainer,
               iconColor: AppColors.onPrimaryContainer,
-              onTap: () {},
+              onTap: () => context.push(AppRoutes.profileData),
             ),
             const SizedBox(height: 10),
             NavTile(
@@ -75,16 +78,19 @@ class AuthenticatedSection extends ConsumerWidget {
               trailing: l10n.ordersSummary(orders.length, inTransit),
               iconBackground: AppColors.mintContainer,
               iconColor: AppColors.mintText,
-              onTap: () {},
+              onTap: () => context.push(AppRoutes.orders),
             ),
             const SizedBox(height: 10),
             NavTile(
               icon: Icons.shopping_cart_outlined,
               title: l10n.myCart,
-              trailing: l10n.cartItems(content.cartItems),
+              trailing: l10n.cartItems(
+                ref.watch(cartViewProvider).valueOrNull?.itemCount ??
+                    content.cartItems,
+              ),
               iconBackground: AppColors.secondaryContainer,
               iconColor: AppColors.onSecondaryContainer,
-              onTap: () {},
+              onTap: () => context.push(AppRoutes.cart),
             ),
             const SizedBox(height: 10),
             NavTile(
@@ -93,16 +99,19 @@ class AuthenticatedSection extends ConsumerWidget {
               trailing: '${user.cuacksClub} ${l10n.cuackPoints}',
               iconBackground: AppColors.cuackYellow,
               iconColor: AppColors.cuackYellowText,
-              onTap: () {},
+              onTap: () => showComingSoon(context),
             ),
             const SizedBox(height: 10),
             NavTile(
               icon: Icons.favorite_border,
               title: l10n.favoriteDucks,
-              trailing: l10n.favoriteCount(content.wishlistCount),
+              trailing: l10n.favoriteCount(
+                ref.watch(favoriteProductIdsProvider).valueOrNull?.length ??
+                    content.wishlistCount,
+              ),
               iconBackground: AppColors.babyPink,
               iconColor: AppColors.tertiary,
-              onTap: () {},
+              onTap: () => context.push(AppRoutes.favorites),
             ),
             const SizedBox(height: 10),
             NavTile(
@@ -110,7 +119,7 @@ class AuthenticatedSection extends ConsumerWidget {
               title: l10n.settings,
               iconBackground: AppColors.surfaceContainerHighest,
               iconColor: AppColors.textPrimary,
-              onTap: () {},
+              onTap: () => showComingSoon(context),
             ),
             const SizedBox(height: 16),
             _SectionTitle(l10n.activeOrder),

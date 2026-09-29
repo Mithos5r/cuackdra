@@ -18,7 +18,8 @@ class CatalogEndpoint extends Endpoint {
       throw CuackServerException(code: 'invalidPagination');
     }
 
-    WhereExpressionBuilder<ProductTable> where = (t) => t.published.equals(true);
+    WhereExpressionBuilder<ProductTable> where = (t) =>
+        t.published.equals(true);
     if (categoryId != null && categoryId.isNotEmpty) {
       final category = await Category.db.findFirstRow(
         session,
@@ -28,7 +29,8 @@ class CatalogEndpoint extends Endpoint {
         where = (t) => t.published.equals(false);
       } else {
         final categoryIdValue = category.id!;
-        where = (t) => t.published.equals(true) & t.categoryId.equals(categoryIdValue);
+        where = (t) =>
+            t.published.equals(true) & t.categoryId.equals(categoryIdValue);
       }
     }
 

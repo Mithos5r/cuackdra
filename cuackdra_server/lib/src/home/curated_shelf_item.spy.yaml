@@ -1,0 +1,12 @@
+class: CuratedShelfItem
+table: curated_shelf_item
+fields:
+  shelf: CuratedShelf?, relation(onDelete=Cascade)
+  product: Product?, relation(onDelete=Cascade)
+  position: int
+indexes:
+  curated_shelf_item_position_idx:
+    fields: shelfId, position
+  curated_shelf_item_unique_idx:
+    fields: shelfId, productId
+    unique: true

@@ -23,7 +23,8 @@ class ProfileEndpoint extends Endpoint {
     final inTransit = await Order.db.count(
       session,
       where: (t) =>
-          t.serverUserId.equals(user.id) & t.status.equals(OrderStatus.in_transit),
+          t.serverUserId.equals(user.id) &
+          t.status.equals(OrderStatus.in_transit),
     );
     final cart = await Cart.db.findFirstRow(
       session,
@@ -31,10 +32,10 @@ class ProfileEndpoint extends Endpoint {
     );
     final cartItems = cart == null
         ? 0
-        : await CartItem.db.count(
+        : (await CartItem.db.find(
             session,
             where: (t) => t.cartId.equals(cart.id),
-          );
+          )).fold<int>(0, (total, item) => total + item.quantity);
 
     final favoriteCount = await Favorite.db.count(
       session,

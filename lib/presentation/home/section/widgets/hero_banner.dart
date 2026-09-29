@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/format.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class HeroBanner extends StatelessWidget {
@@ -34,7 +36,11 @@ class HeroBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              _PromoChip(label: l10n.freeShipping),
+              _PromoChip(
+                label: l10n.freeShipping(
+                  formatCents(AppConstants.freeShippingThresholdCents),
+                ),
+              ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(

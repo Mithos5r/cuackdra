@@ -58,7 +58,8 @@ Future<void> main() async {
 
     // 2) Registro completo (el código se imprime en el log del servidor dev).
     //    Email único por ejecución para no chocar con cuentas ya creadas.
-    final email = 'smoke-${DateTime.now().millisecondsSinceEpoch}@cuackdra.club';
+    final email =
+        'smoke-${DateTime.now().millisecondsSinceEpoch}@cuackdra.club';
     final registerToken = await client.cuackAuth.register(
       email: email,
       password: _password,
@@ -98,9 +99,18 @@ Future<void> main() async {
     results['cart.itemCount'] = cart.itemCount;
     results['cart.totalCents'] = cart.totalCents;
 
-    final order = await client.order.create();
+    final order = await client.order.create(
+      receiverName: 'Lucas Duckman',
+      shippingAddress: 'Avenida de los Nenúfares 42, 3º B',
+      shippingPostalCode: '28014',
+      shippingCity: 'Madrid',
+      shippingPhone: '+34 654 321 987',
+      paymentMethod: 'card',
+      billingSameAsShipping: true,
+    );
     results['order.id'] = order.order.id;
     results['order.cuacksEarned'] = order.cuacksEarned;
+    results['order.receiverName'] = order.receiverName;
 
     final profile = await client.profile.get();
     results['profile.ordersMade'] = profile.user.ordersMade;

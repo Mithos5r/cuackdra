@@ -90,19 +90,24 @@ void main() {
   });
 
   group('favoriteProductIdsProvider', () {
-    test('añade y elimina favoritos', () {
+    test('sin sesión devuelve conjunto vacío', () async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      expect(container.read(favoriteProductIdsProvider), isEmpty);
+      final ids = await container.read(favoriteProductIdsProvider.future);
+      expect(ids, isEmpty);
+    });
 
-      container.read(favoriteProductIdsProvider.notifier).state = {'1'};
-      expect(container.read(favoriteProductIdsProvider), {'1'});
+    test('toggle añade y elimina ids', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-      final updated = {...container.read(favoriteProductIdsProvider)}
-        ..remove('1');
-      container.read(favoriteProductIdsProvider.notifier).state = updated;
-      expect(container.read(favoriteProductIdsProvider), isEmpty);
+      await container.read(favoriteProductIdsProvider.future);
+      await container.read(favoriteProductIdsProvider.notifier).toggle('1');
+      expect(container.read(favoriteProductIdsProvider).valueOrNull, {'1'});
+
+      await container.read(favoriteProductIdsProvider.notifier).toggle('1');
+      expect(container.read(favoriteProductIdsProvider).valueOrNull, isEmpty);
     });
   });
 }

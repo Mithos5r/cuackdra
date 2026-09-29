@@ -11,6 +11,12 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:cuackdra_server/src/generated/catalog/category.dart'
+    as _ij4xr0v3;
+import 'package:cuackdra_server/src/generated/home/news_article.dart'
+    as _ihc7d5mr;
+import 'package:cuackdra_server/src/generated/home/top_seller.dart'
+    as _isrw8jic;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -31,8 +37,11 @@ import 'catalog/product_spec.dart' as _iv3mb4gd;
 import 'catalog/review.dart' as _i4juua4c;
 import 'favorites/favorite.dart' as _iqtwqzrd;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'home/curated_shelf.dart' as _i1v90y9p;
+import 'home/curated_shelf_item.dart' as _i5r2xs7h;
 import 'home/home_dto.dart' as _inznidu0;
 import 'home/news_article.dart' as _i5izjrcw;
+import 'home/top_seller.dart' as _i1tnai6n;
 import 'orders/order.dart' as _ia2sbmwd;
 import 'orders/order_detail.dart' as _ivx8wz2i;
 import 'orders/order_item.dart' as _is46w9g4;
@@ -45,6 +54,8 @@ import 'profile/profile_dto.dart' as _icoea5aa;
 import 'profile/profile_user.dart' as _ik47rfwj;
 import 'profile/server_user.dart' as _is257gdf;
 import 'shared/errors.dart' as _iz2s1ed8;
+import 'shared/store_update.dart' as _idjnwonv;
+import 'shared/store_update_kind.dart' as _iof9twu6;
 export 'cart/cart.dart';
 export 'cart/cart_item.dart';
 export 'cart/cart_item_view.dart';
@@ -59,8 +70,11 @@ export 'catalog/product_spec.dart';
 export 'catalog/review.dart';
 export 'favorites/favorite.dart';
 export 'greetings/greeting.dart';
+export 'home/curated_shelf.dart';
+export 'home/curated_shelf_item.dart';
 export 'home/home_dto.dart';
 export 'home/news_article.dart';
+export 'home/top_seller.dart';
 export 'orders/order.dart';
 export 'orders/order_detail.dart';
 export 'orders/order_item.dart';
@@ -73,6 +87,8 @@ export 'profile/profile_dto.dart';
 export 'profile/profile_user.dart';
 export 'profile/server_user.dart';
 export 'shared/errors.dart';
+export 'shared/store_update.dart';
+export 'shared/store_update_kind.dart';
 
 class Protocol extends _is.DatabaseSerializationManager {
   Protocol._();
@@ -139,8 +155,14 @@ class Protocol extends _is.DatabaseSerializationManager {
         _isp.ColumnDefinition(
           name: 'serverUserId',
           columnType: _isp.ColumnType.bigint,
-          isNullable: false,
-          dartType: 'int',
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'anonymousId',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
       ],
       foreignKeys: [
@@ -163,6 +185,19 @@ class Protocol extends _is.DatabaseSerializationManager {
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'serverUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'cart_anonymous_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'anonymousId',
             ),
           ],
           type: 'btree',
@@ -282,6 +317,136 @@ class Protocol extends _is.DatabaseSerializationManager {
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'slug',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'curated_shelf',
+      dartName: 'CuratedShelf',
+      schema: 'public',
+      module: 'cuackdra',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'slug',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'curated_shelf_slug_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'slug',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'curated_shelf_item',
+      dartName: 'CuratedShelfItem',
+      schema: 'public',
+      module: 'cuackdra',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shelfId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'productId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'position',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'curated_shelf_item_fk_0',
+          columns: ['shelfId'],
+          referenceTable: 'curated_shelf',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'curated_shelf_item_fk_1',
+          columns: ['productId'],
+          referenceTable: 'product',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'curated_shelf_item_position_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'shelfId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'position',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'curated_shelf_item_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'shelfId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'productId',
             ),
           ],
           type: 'btree',
@@ -439,9 +604,36 @@ class Protocol extends _is.DatabaseSerializationManager {
           isNullable: false,
           dartType: 'DateTime',
         ),
+        _isp.ColumnDefinition(
+          name: 'published',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'position',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
       ],
       foreignKeys: [],
-      indexes: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'news_article_position_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'position',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
       managed: true,
     ),
     _isp.TableDefinition(
@@ -486,6 +678,72 @@ class Protocol extends _is.DatabaseSerializationManager {
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
           dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'receiverName',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shippingAddress',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shippingPostalCode',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shippingCity',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shippingPhone',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'paymentMethod',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'billingSameAsShipping',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+        ),
+        _isp.ColumnDefinition(
+          name: 'billingName',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'billingTaxId',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'billingPostalCode',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'billingAddress',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
       ],
       foreignKeys: [
@@ -1048,11 +1306,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _i1v90y9p.CuratedShelf) {
+      return _i1v90y9p.CuratedShelf.fromJson(data) as T;
+    }
+    if (t == _i5r2xs7h.CuratedShelfItem) {
+      return _i5r2xs7h.CuratedShelfItem.fromJson(data) as T;
+    }
     if (t == _inznidu0.HomeFeed) {
       return _inznidu0.HomeFeed.fromJson(data) as T;
     }
     if (t == _i5izjrcw.NewsArticle) {
       return _i5izjrcw.NewsArticle.fromJson(data) as T;
+    }
+    if (t == _i1tnai6n.TopSeller) {
+      return _i1tnai6n.TopSeller.fromJson(data) as T;
     }
     if (t == _ia2sbmwd.Order) {
       return _ia2sbmwd.Order.fromJson(data) as T;
@@ -1089,6 +1356,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (t == _iz2s1ed8.CuackServerException) {
       return _iz2s1ed8.CuackServerException.fromJson(data) as T;
+    }
+    if (t == _idjnwonv.StoreUpdate) {
+      return _idjnwonv.StoreUpdate.fromJson(data) as T;
+    }
+    if (t == _iof9twu6.StoreUpdateKind) {
+      return _iof9twu6.StoreUpdateKind.fromJson(data) as T;
     }
     if (t == _is.getType<_insii4vc.Cart?>()) {
       return (data != null ? _insii4vc.Cart.fromJson(data) : null) as T;
@@ -1134,11 +1407,21 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i1v90y9p.CuratedShelf?>()) {
+      return (data != null ? _i1v90y9p.CuratedShelf.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i5r2xs7h.CuratedShelfItem?>()) {
+      return (data != null ? _i5r2xs7h.CuratedShelfItem.fromJson(data) : null)
+          as T;
+    }
     if (t == _is.getType<_inznidu0.HomeFeed?>()) {
       return (data != null ? _inznidu0.HomeFeed.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i5izjrcw.NewsArticle?>()) {
       return (data != null ? _i5izjrcw.NewsArticle.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i1tnai6n.TopSeller?>()) {
+      return (data != null ? _i1tnai6n.TopSeller.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ia2sbmwd.Order?>()) {
       return (data != null ? _ia2sbmwd.Order.fromJson(data) : null) as T;
@@ -1179,6 +1462,13 @@ class Protocol extends _is.DatabaseSerializationManager {
       return (data != null
               ? _iz2s1ed8.CuackServerException.fromJson(data)
               : null)
+          as T;
+    }
+    if (t == _is.getType<_idjnwonv.StoreUpdate?>()) {
+      return (data != null ? _idjnwonv.StoreUpdate.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iof9twu6.StoreUpdateKind?>()) {
+      return (data != null ? _iof9twu6.StoreUpdateKind.fromJson(data) : null)
           as T;
     }
     if (t == List<_ibvkp5p4.CartItemView>) {
@@ -1235,6 +1525,24 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
+    if (t == List<_isrw8jic.TopSeller>) {
+      return (data as List)
+              .map((e) => deserialize<_isrw8jic.TopSeller>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ihc7d5mr.NewsArticle>) {
+      return (data as List)
+              .map((e) => deserialize<_ihc7d5mr.NewsArticle>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ij4xr0v3.Category>) {
+      return (data as List)
+              .map((e) => deserialize<_ij4xr0v3.Category>(e))
+              .toList()
+          as T;
+    }
     try {
       return _iais.Protocol().deserialize<T>(data, t);
     } on _is.DeserializationTypeNotFoundException catch (_) {}
@@ -1263,8 +1571,11 @@ class Protocol extends _is.DatabaseSerializationManager {
       _i4juua4c.Review => 'Review',
       _iqtwqzrd.Favorite => 'Favorite',
       _izw8z7ou.Greeting => 'Greeting',
+      _i1v90y9p.CuratedShelf => 'CuratedShelf',
+      _i5r2xs7h.CuratedShelfItem => 'CuratedShelfItem',
       _inznidu0.HomeFeed => 'HomeFeed',
       _i5izjrcw.NewsArticle => 'NewsArticle',
+      _i1tnai6n.TopSeller => 'TopSeller',
       _ia2sbmwd.Order => 'Order',
       _ivx8wz2i.OrderDetail => 'OrderDetail',
       _is46w9g4.OrderItem => 'OrderItem',
@@ -1277,6 +1588,8 @@ class Protocol extends _is.DatabaseSerializationManager {
       _ik47rfwj.ProfileUser => 'ProfileUser',
       _is257gdf.ServerUser => 'ServerUser',
       _iz2s1ed8.CuackServerException => 'CuackServerException',
+      _idjnwonv.StoreUpdate => 'StoreUpdate',
+      _iof9twu6.StoreUpdateKind => 'StoreUpdateKind',
       _ => null,
     };
   }
@@ -1319,10 +1632,16 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'Favorite';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i1v90y9p.CuratedShelf():
+        return 'CuratedShelf';
+      case _i5r2xs7h.CuratedShelfItem():
+        return 'CuratedShelfItem';
       case _inznidu0.HomeFeed():
         return 'HomeFeed';
       case _i5izjrcw.NewsArticle():
         return 'NewsArticle';
+      case _i1tnai6n.TopSeller():
+        return 'TopSeller';
       case _ia2sbmwd.Order():
         return 'Order';
       case _ivx8wz2i.OrderDetail():
@@ -1347,6 +1666,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return 'ServerUser';
       case _iz2s1ed8.CuackServerException():
         return 'CuackServerException';
+      case _idjnwonv.StoreUpdate():
+        return 'StoreUpdate';
+      case _iof9twu6.StoreUpdateKind():
+        return 'StoreUpdateKind';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1415,11 +1738,20 @@ class Protocol extends _is.DatabaseSerializationManager {
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
     }
+    if (dataClassName == 'CuratedShelf') {
+      return deserialize<_i1v90y9p.CuratedShelf>(data['data']);
+    }
+    if (dataClassName == 'CuratedShelfItem') {
+      return deserialize<_i5r2xs7h.CuratedShelfItem>(data['data']);
+    }
     if (dataClassName == 'HomeFeed') {
       return deserialize<_inznidu0.HomeFeed>(data['data']);
     }
     if (dataClassName == 'NewsArticle') {
       return deserialize<_i5izjrcw.NewsArticle>(data['data']);
+    }
+    if (dataClassName == 'TopSeller') {
+      return deserialize<_i1tnai6n.TopSeller>(data['data']);
     }
     if (dataClassName == 'Order') {
       return deserialize<_ia2sbmwd.Order>(data['data']);
@@ -1456,6 +1788,12 @@ class Protocol extends _is.DatabaseSerializationManager {
     }
     if (dataClassName == 'CuackServerException') {
       return deserialize<_iz2s1ed8.CuackServerException>(data['data']);
+    }
+    if (dataClassName == 'StoreUpdate') {
+      return deserialize<_idjnwonv.StoreUpdate>(data['data']);
+    }
+    if (dataClassName == 'StoreUpdateKind') {
+      return deserialize<_iof9twu6.StoreUpdateKind>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       data['className'] = dataClassName.substring(19);
@@ -1516,6 +1854,10 @@ class Protocol extends _is.DatabaseSerializationManager {
         return _i4juua4c.Review.t;
       case _iqtwqzrd.Favorite:
         return _iqtwqzrd.Favorite.t;
+      case _i1v90y9p.CuratedShelf:
+        return _i1v90y9p.CuratedShelf.t;
+      case _i5r2xs7h.CuratedShelfItem:
+        return _i5r2xs7h.CuratedShelfItem.t;
       case _i5izjrcw.NewsArticle:
         return _i5izjrcw.NewsArticle.t;
       case _ia2sbmwd.Order:

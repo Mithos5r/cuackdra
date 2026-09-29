@@ -18,25 +18,28 @@ abstract class Cart
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   Cart._({
     this.id,
-    required this.serverUserId,
+    this.serverUserId,
     this.serverUser,
+    this.anonymousId,
   });
 
   factory Cart({
     int? id,
-    required int serverUserId,
+    int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   }) = _CartImpl;
 
   factory Cart.fromJson(Map<String, dynamic> jsonSerialization) {
     return Cart(
       id: jsonSerialization['id'] as int?,
-      serverUserId: jsonSerialization['serverUserId'] as int,
+      serverUserId: jsonSerialization['serverUserId'] as int?,
       serverUser: jsonSerialization['serverUser'] == null
           ? null
           : _ia3a3png.Protocol().deserialize<_i2j7teto.ServerUser>(
               jsonSerialization['serverUser'],
             ),
+      anonymousId: jsonSerialization['anonymousId'] as String?,
     );
   }
 
@@ -45,9 +48,11 @@ abstract class Cart
   /// the id will be null.
   int? id;
 
-  int serverUserId;
+  int? serverUserId;
 
   _i2j7teto.ServerUser? serverUser;
+
+  String? anonymousId;
 
   /// Returns a shallow copy of this [Cart]
   /// with some or all fields replaced by the given arguments.
@@ -56,14 +61,16 @@ abstract class Cart
     int? id,
     int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'Cart',
       if (id != null) 'id': id,
-      'serverUserId': serverUserId,
+      if (serverUserId != null) 'serverUserId': serverUserId,
       if (serverUser != null) 'serverUser': serverUser?.toJson(),
+      if (anonymousId != null) 'anonymousId': anonymousId,
     };
   }
 
@@ -72,8 +79,9 @@ abstract class Cart
     return {
       '__className__': 'Cart',
       if (id != null) 'id': id,
-      'serverUserId': serverUserId,
+      if (serverUserId != null) 'serverUserId': serverUserId,
       if (serverUser != null) 'serverUser': serverUser?.toJsonForProtocol(),
+      if (anonymousId != null) 'anonymousId': anonymousId,
     };
   }
 
@@ -88,12 +96,14 @@ class _Undefined {}
 class _CartImpl extends Cart {
   _CartImpl({
     int? id,
-    required int serverUserId,
+    int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   }) : super._(
          id: id,
          serverUserId: serverUserId,
          serverUser: serverUser,
+         anonymousId: anonymousId,
        );
 
   /// Returns a shallow copy of this [Cart]
@@ -102,15 +112,17 @@ class _CartImpl extends Cart {
   @override
   Cart copyWith({
     Object? id = _Undefined,
-    int? serverUserId,
+    Object? serverUserId = _Undefined,
     Object? serverUser = _Undefined,
+    Object? anonymousId = _Undefined,
   }) {
     return Cart(
       id: id is int? ? id : this.id,
-      serverUserId: serverUserId ?? this.serverUserId,
+      serverUserId: serverUserId is int? ? serverUserId : this.serverUserId,
       serverUser: serverUser is _i2j7teto.ServerUser?
           ? serverUser
           : this.serverUser?.copyWith(),
+      anonymousId: anonymousId is String? ? anonymousId : this.anonymousId,
     );
   }
 }

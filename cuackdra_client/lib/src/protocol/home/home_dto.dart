@@ -20,12 +20,14 @@ abstract class HomeFeed
   HomeFeed._({
     required this.novedades,
     required this.masVendidos,
+    required this.favoritos,
     required this.cuackticias,
   });
 
   factory HomeFeed({
     required List<_ils3gdca.Product> novedades,
     required List<_ils3gdca.Product> masVendidos,
+    required List<_ils3gdca.Product> favoritos,
     required List<_is0ymqpw.NewsArticle> cuackticias,
   }) = _HomeFeedImpl;
 
@@ -36,6 +38,9 @@ abstract class HomeFeed
       ),
       masVendidos: _ia3a3png.Protocol().deserialize<List<_ils3gdca.Product>>(
         jsonSerialization['masVendidos'],
+      ),
+      favoritos: _ia3a3png.Protocol().deserialize<List<_ils3gdca.Product>>(
+        jsonSerialization['favoritos'],
       ),
       cuackticias: _ia3a3png.Protocol()
           .deserialize<List<_is0ymqpw.NewsArticle>>(
@@ -48,6 +53,8 @@ abstract class HomeFeed
 
   List<_ils3gdca.Product> masVendidos;
 
+  List<_ils3gdca.Product> favoritos;
+
   List<_is0ymqpw.NewsArticle> cuackticias;
 
   /// Returns a shallow copy of this [HomeFeed]
@@ -56,6 +63,7 @@ abstract class HomeFeed
   HomeFeed copyWith({
     List<_ils3gdca.Product>? novedades,
     List<_ils3gdca.Product>? masVendidos,
+    List<_ils3gdca.Product>? favoritos,
     List<_is0ymqpw.NewsArticle>? cuackticias,
   });
   @override
@@ -64,6 +72,7 @@ abstract class HomeFeed
       '__className__': 'HomeFeed',
       'novedades': novedades.toJson(valueToJson: (v) => v.toJson()),
       'masVendidos': masVendidos.toJson(valueToJson: (v) => v.toJson()),
+      'favoritos': favoritos.toJson(valueToJson: (v) => v.toJson()),
       'cuackticias': cuackticias.toJson(valueToJson: (v) => v.toJson()),
     };
   }
@@ -76,6 +85,7 @@ abstract class HomeFeed
       'masVendidos': masVendidos.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
+      'favoritos': favoritos.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'cuackticias': cuackticias.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
@@ -92,10 +102,12 @@ class _HomeFeedImpl extends HomeFeed {
   _HomeFeedImpl({
     required List<_ils3gdca.Product> novedades,
     required List<_ils3gdca.Product> masVendidos,
+    required List<_ils3gdca.Product> favoritos,
     required List<_is0ymqpw.NewsArticle> cuackticias,
   }) : super._(
          novedades: novedades,
          masVendidos: masVendidos,
+         favoritos: favoritos,
          cuackticias: cuackticias,
        );
 
@@ -106,6 +118,7 @@ class _HomeFeedImpl extends HomeFeed {
   HomeFeed copyWith({
     List<_ils3gdca.Product>? novedades,
     List<_ils3gdca.Product>? masVendidos,
+    List<_ils3gdca.Product>? favoritos,
     List<_is0ymqpw.NewsArticle>? cuackticias,
   }) {
     return HomeFeed(
@@ -113,6 +126,8 @@ class _HomeFeedImpl extends HomeFeed {
           novedades ?? this.novedades.map((e0) => e0.copyWith()).toList(),
       masVendidos:
           masVendidos ?? this.masVendidos.map((e0) => e0.copyWith()).toList(),
+      favoritos:
+          favoritos ?? this.favoritos.map((e0) => e0.copyWith()).toList(),
       cuackticias:
           cuackticias ?? this.cuackticias.map((e0) => e0.copyWith()).toList(),
     );

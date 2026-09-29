@@ -21,7 +21,9 @@ abstract class NewsArticle
     required this.category,
     required this.imageUrl,
     required this.date,
-  });
+    bool? published,
+    this.position,
+  }) : published = published ?? true;
 
   factory NewsArticle({
     int? id,
@@ -30,6 +32,8 @@ abstract class NewsArticle
     required String category,
     required String imageUrl,
     required DateTime date,
+    bool? published,
+    int? position,
   }) = _NewsArticleImpl;
 
   factory NewsArticle.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -40,6 +44,10 @@ abstract class NewsArticle
       category: jsonSerialization['category'] as String,
       imageUrl: jsonSerialization['imageUrl'] as String,
       date: _isc.DateTimeJsonExtension.fromJson(jsonSerialization['date']),
+      published: jsonSerialization['published'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['published']),
+      position: jsonSerialization['position'] as int?,
     );
   }
 
@@ -58,6 +66,10 @@ abstract class NewsArticle
 
   DateTime date;
 
+  bool published;
+
+  int? position;
+
   /// Returns a shallow copy of this [NewsArticle]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -68,6 +80,8 @@ abstract class NewsArticle
     String? category,
     String? imageUrl,
     DateTime? date,
+    bool? published,
+    int? position,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -79,6 +93,8 @@ abstract class NewsArticle
       'category': category,
       'imageUrl': imageUrl,
       'date': date.toJson(),
+      'published': published,
+      if (position != null) 'position': position,
     };
   }
 
@@ -92,6 +108,8 @@ abstract class NewsArticle
       'category': category,
       'imageUrl': imageUrl,
       'date': date.toJson(),
+      'published': published,
+      if (position != null) 'position': position,
     };
   }
 
@@ -111,6 +129,8 @@ class _NewsArticleImpl extends NewsArticle {
     required String category,
     required String imageUrl,
     required DateTime date,
+    bool? published,
+    int? position,
   }) : super._(
          id: id,
          title: title,
@@ -118,6 +138,8 @@ class _NewsArticleImpl extends NewsArticle {
          category: category,
          imageUrl: imageUrl,
          date: date,
+         published: published,
+         position: position,
        );
 
   /// Returns a shallow copy of this [NewsArticle]
@@ -131,6 +153,8 @@ class _NewsArticleImpl extends NewsArticle {
     String? category,
     String? imageUrl,
     DateTime? date,
+    bool? published,
+    Object? position = _Undefined,
   }) {
     return NewsArticle(
       id: id is int? ? id : this.id,
@@ -139,6 +163,8 @@ class _NewsArticleImpl extends NewsArticle {
       category: category ?? this.category,
       imageUrl: imageUrl ?? this.imageUrl,
       date: date ?? this.date,
+      published: published ?? this.published,
+      position: position is int? ? position : this.position,
     );
   }
 }

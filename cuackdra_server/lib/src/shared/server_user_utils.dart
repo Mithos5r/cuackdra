@@ -10,7 +10,9 @@ Future<ServerUser> getServerUser(Session session) async {
   if (!session.isUserSignedIn) {
     throw CuackServerException(code: 'authRequired');
   }
-  final authUserId = UuidValue.fromString(session.authenticated!.userIdentifier);
+  final authUserId = UuidValue.fromString(
+    session.authenticated!.userIdentifier,
+  );
 
   var user = await ServerUser.db.findFirstRow(
     session,

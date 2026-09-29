@@ -2,7 +2,6 @@ import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
 import 'package:cuackdra_server/src/generated/protocol.dart';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
-import 'package:serverpod_auth_core_server/src/generated/jwt/models/refresh_token_not_found_exception.dart';
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
@@ -30,7 +29,7 @@ void main() {
             .verifyRegistrationCode(
               sessionBuilder,
               registerToken: registerToken,
-              code: '123456',
+              code: '12345678',
             );
         await endpoints.cuackAuth.completeRegistration(
           sessionBuilder,
@@ -56,10 +55,11 @@ void main() {
           expect(login.refreshToken, isNotNull);
           expect(login.authStrategy, 'jwt');
 
-          final refreshed = await endpoints.refreshJwtTokens.refreshAccessToken(
-            sessionBuilder,
-            refreshToken: login.refreshToken,
-          );
+          final refreshed = await endpoints.cuackRefreshJwtTokens
+              .refreshAccessToken(
+                sessionBuilder,
+                refreshToken: login.refreshToken,
+              );
           expect(refreshed.authStrategy, 'jwt');
           expect(refreshed.token, isNotEmpty);
           expect(refreshed.token, isNot(login.token));
@@ -75,30 +75,30 @@ void main() {
           );
 
           // First refresh rotates the token...
-          await endpoints.refreshJwtTokens.refreshAccessToken(
+          await endpoints.cuackRefreshJwtTokens.refreshAccessToken(
             sessionBuilder,
             refreshToken: first.refreshToken,
           );
           // ...so reusing the old refresh token must fail.
           await expectLater(
-            endpoints.refreshJwtTokens.refreshAccessToken(
+            endpoints.cuackRefreshJwtTokens.refreshAccessToken(
               sessionBuilder,
               refreshToken: first.refreshToken,
             ),
-            throwsA(isA<RefreshTokenNotFoundException>()),
+            throwsA(isA<RefreshTokenInvalidSecretException>()),
           );
         });
 
         test('an unknown or missing refresh token is rejected', () async {
           await expectLater(
-            endpoints.refreshJwtTokens.refreshAccessToken(
+            endpoints.cuackRefreshJwtTokens.refreshAccessToken(
               sessionBuilder,
               refreshToken: 'not-a-real-token',
             ),
-            throwsA(isA<RefreshTokenNotFoundException>()),
+            throwsA(isA<RefreshTokenMalformedException>()),
           );
           await expectLater(
-            endpoints.refreshJwtTokens.refreshAccessToken(sessionBuilder),
+            endpoints.cuackRefreshJwtTokens.refreshAccessToken(sessionBuilder),
             throwsA(isA<RefreshTokenNotFoundException>()),
           );
         });
@@ -118,7 +118,7 @@ void main() {
           final finishToken = await endpoints.cuackAuth.verifyResetCode(
             sessionBuilder,
             resetTokenId: resetTokenId,
-            code: '123456',
+            code: '12345678',
           );
           expect(finishToken, isNotEmpty);
 
@@ -168,7 +168,12 @@ void main() {
 
         test('updateQuantity rejects >99', () async {
           // Seed a line, then try to raise it beyond the cap.
-          await endpoints.cart.addItem(sessionBuilder, productId: 1, quantity: 1);
+          await endpoints.cart.addItem(
+            sessionBuilder,
+            productId: 1,
+            quantity: 1,
+            anonymousId: 'hardening-heap',
+          );
           await expectLater(
             endpoints.cart.updateQuantity(
               sessionBuilder,
@@ -186,13 +191,36 @@ void main() {
           );
         });
 
-        test('createOrder on empty cart yields cartEmpty (server contract)',
-            () async {
-          await expectLater(
-            endpoints.order.create(sessionBuilder),
-            throwsA(predicate((e) => codeOf(e) == 'emptyCart')),
-          );
-        });
+        test(
+          'createOrder on empty cart yields cartEmpty (server contract)',
+          () async {
+            final email = await registerUser();
+            final login = await endpoints.emailIdp.login(
+              sessionBuilder,
+              email: email,
+              password: testPassword,
+            );
+            final session = sessionBuilder.copyWith(
+              authentication: AuthenticationOverride.authenticationInfo(
+                login.authUserId.toString(),
+                const {},
+              ),
+            );
+            await expectLater(
+              endpoints.order.create(
+                session,
+                receiverName: 'Test',
+                shippingAddress: 'Calle 1',
+                shippingPostalCode: '28001',
+                shippingCity: 'Madrid',
+                shippingPhone: '+34 600 000 000',
+                paymentMethod: 'card',
+                billingSameAsShipping: true,
+              ),
+              throwsA(predicate((e) => codeOf(e) == 'emptyCart')),
+            );
+          },
+        );
       });
     },
   );

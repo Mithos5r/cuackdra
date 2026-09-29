@@ -646,7 +646,8 @@ class SearchEndpoint extends Endpoint {
 
 | Método client | Firma | Auth | Descripción |
 |---|---|---|---|
-| `home.feed` | `Future<HomeFeed>` | no | `novedades` (últimos 4), `masVendidos` (top por rating/ventas), `cuackticias` (últimas 3). |
+| `home.feed` | `Future<HomeFeed>` | no | `novedades`, `masVendidos`, `favoritos` (listas curadas; ver §17) y `cuackticias`. |
+| `home.feed` | `Future<HomeFeed>` | no | Sin curaduría, cada lista cae a su valor por defecto: novedades = 4 más recientes (`id desc`), más vendidos = 4 mejor valorados (`ratingScore desc`), favoritos = lista vacía y cuackticias = 3 más recientes. |
 
 ```dart
 class HomeEndpoint extends Endpoint {
@@ -804,6 +805,9 @@ client.auth.signOut / client.auth.initialize()           (sesión)
 client.catalog.listProducts / getProduct
 client.search.search
 client.home.feed
+client.curation.listShelf / setShelf / topSellers /
+                 listNews / createNews / updateNews / deleteNews /
+                 setNewsOrder / setNewsVisibility           (admin)
 client.favorites.getIds / toggle
 client.cart.getCart / addItem / updateQuantity / removeItem / clear
 client.order.create / getOrder / list
@@ -864,7 +868,7 @@ void run(List<String> args) async {
         sendPasswordResetVerificationCode: _sendPasswordResetCode,
         // En dev se puede forzar un código fijo para demos:
         // registrationVerificationCodeGenerator:
-        //     pod.runMode == 'development' ? () => '123456' : defaultVerificationCodeGenerator,
+        //     pod.runMode == 'development' ? () => '12345678' : defaultVerificationCodeGenerator,
       ),
       GoogleIdpConfigFromPasswords(),
     ],
@@ -1074,6 +1078,51 @@ Future<void> seedProducts(Session session) async {
 }
 ```
 
+### 8.1 Qué sobrevive a un re-seed
+
+El seed es destructivo para el **contenido** del catálogo (descripciones, precios,
+ratings, contenido PDP), pero lo que se edita en el panel de administración se
+conserva. Antes de borrar, `seedCatalog` captura un snapshot
+(`_CatalogOverrides.capture`) y lo restaura al insertar:
+
+| Dato del admin | Cómo se conserva | Identidad |
+| --- | --- | --- |
+| Foto y galería del pato | Se restauran tras insertar el catálogo | `product.name` |
+| Pato despublicado | Se restaura el flag `published` | `product.name` |
+| Noticias (texto, foto, orden, borradores) | **No se borran**; el seed solo inserta las que faltan | `news_article.date` |
+| Curación de las tres listas | Se reconstruye con el mismo orden | `curated_shelf.slug` + `product.name` |
+
+Detalles y límites conocidos:
+
+- La identidad de las noticias es su **fecha**, no su título, para que una
+  noticia renombrada por el admin no provoque que el seed inserte una copia
+  duplicada. Si el admin cambia la fecha de una noticia del seed, esta vuelve a
+  aparecer.
+- Si el admin **borra** una noticia que venía del seed, el siguiente re-seed la
+  vuelve a crear (el seed garantiza el dataset de demo completo).
+- El contenido del catálogo sí se resetea siempre: precios, descripciones,
+  ratings y contenido PDP vuelven a los valores del seed.
+
+### 8.2 Auto-seed en arranque
+
+`_autoSeed` solo se ejecuta en `development` y **ya no es destructivo en cada
+arranque**:
+
+- Siembra el catálogo solo si no hay productos.
+- Siembra los datos de la cuenta demo solo si no hay pedidos.
+- Con `--reseed` rehace todo (respetando el snapshot del §8.1).
+
+```bash
+#Arranque normal: no toca nada si ya hay datos
+dart run bin/main.dart --apply-migrations
+
+# Re-seed explícito, con migración aplicada
+dart run bin/main.dart --apply-migrations --reseed
+```
+
+El arranque loguea qué ha hecho (`Auto-seed: ya hay datos; no se resiembra…`),
+para que quede constancia de que el catálogo no se ha recreado.
+
 ---
 
 ## 9. Plan de fases
@@ -1125,7 +1174,8 @@ Cada fase termina en verde: `serverpod generate`, migración creada/aplicada, `f
 - [x] **Git init + CI**: repo git inicializado, `.github/workflows/ci.yml` con jobs app (flutter analyze+test) y server (dart analyze+tests con postgres service).
 - [x] **Dockerfile**: multi-etapa `cuackdra_server/Dockerfile` (dart:3.12.2 build → alpine runtime).
 - [x] **Documentación despliegue**: sección 14 en SERVERSIDE.md (env vars, puertos, authCookie, CORS, SERVER_URL, email prod, Docker, CI).
-- [ ] **Docker daemon**: tests de integración requieren Docker + postgres `:7190` (pendiente de ejecutar en entorno con Docker).
+- [x] **Tests de integración ejecutados**: suite completa en verde contra la BD de test del NAS (`192.168.1.100:7190`, sin Docker).
+- [x] **Auto-seed en arranque dev/test**: el servidor siembra catálogo + cuenta demo automáticamente en `development`/`test`, sin tarea manual. Desde el §8.2 solo siembra si faltan datos, y `--reseed` fuerza el reset conservando el trabajo del admin (§8.1).
 - [ ] Google IDP login UI en la app (fuera de alcance v1, requiere `googleClientSecret` real + configuración OAuth por plataforma).
 - [ ] Email sender real en producción (log-only actual; pendiente integrar SMTP/SendGrid/Resend).
 
@@ -1182,15 +1232,16 @@ serverpod --version
 cd cuackdra_server
 serverpod generate                     # regenera client + código server
 
-# Base de datos (Docker)
-docker compose up -d                   # Postgres 7090, Redis 8091
+# Base de datos (Postgres en NAS)
+# El entorno dev usa Postgres del NAS (192.168.1.100:7190) en config/development.yaml.
+# (docker-compose.yaml existe solo como alternativa local: Postgres 7090, Redis 8091).
 
 # Migraciones (TUI de serverpod start: M = crear, A = aplicar)
 serverpod start                        # server + watch + regeneración automática
 # alternativa: serverpod start --apply-migrations
 # CLI puro: serverpod create-migration; luego arrancar con --apply-migrations
 
-# Tests de integración del servidor
+# Tests de integración del servidor (contra la BD de test del NAS, puerto 7190)
 cd cuackdra_server
 dart test test/integration
 
@@ -1250,7 +1301,7 @@ El servidor carga los secrets desde `config/passwords.yaml` en desarrollo. En **
 |---|---|---|
 | `8080` | API (REST + WebSocket) | Sí |
 | `8081` | Insights (dashboard interno) | No |
-| `8082` | Web (sitio estático) | Sí |
+| `8082` | Web (sitio estático + imágenes de producto en `/images/**`) | Sí |
 
 Configurables en `config/<environment>.yaml` → `apiPort`, `insightsPort`, `webPort`.
 
@@ -1361,3 +1412,154 @@ El workflow `.github/workflows/ci.yml` ejecuta en cada push/PR a `main`:
 - **server**: `dart analyze` + unit tests + integration tests con servicio PostgreSQL 16 en puerto 7190
 
 Secrets de test (no sensibles) están hardcodeados en el workflow para la suite de integración.
+---
+
+## 15. Streaming en tiempo real (events en vivo / Message Streaming)
+
+La tienda difunde cambios en vivo por **Serverpod Message Central** (`session.messages`). Cada mutación publica un `StoreUpdate` en uno o más canales; los clientes se suscriben a un stream y **invalidan los providers Riverpod** que dependen del dato afectado. El catálogo y los pedidos NO dependen de polling manual: se refrescan solos al recibir su evento.
+
+### 15.1 Canales (`lib/src/shared/store_channels.dart`)
+
+| Canal | Nombre | Scope | Fuente de verdad |
+|---|---|---|---|
+| Catálogo | `cuack_catalog` | público | `StoreChannels.catalog` |
+| Staff | `cuack_staff` | admin | `StoreChannels.staff` |
+| User | `cuack_user_<serverUserId>` | el usuario dueño | `StoreChannels.user(serverUserId)` |
+
+Los nombres de canal son la **única fuente de verdad** para `postMessage` y para `watch*`: se importan desde `shared/store_channels.dart`, nunca se reescriben inline.
+
+### 15.2 Modelo de evento (`lib/src/shared/store_update.spy.yaml` + `store_update_kind.spy.yaml`)
+
+`StoreUpdate` (generado por `serverpod generate` → `generated/protocol.dart`):
+
+- `kind: StoreUpdateKind` (requerido)
+- `productId: String?` — id del producto implicado (catálogo/favoritos)
+- `orderId: int?` — id del pedido implicado
+- `favoriteProductId: String?` + `favoriteAdded: bool?` — contexto del toggle de favoritos
+
+`StoreUpdateKind`: `catalogChanged`, `orderCreated`, `orderStatusChanged`, `favoriteChanged`, `homeContentChanged` (curaduría de la home, ver §17).
+
+### 15.3 Endpoint de streams (`lib/src/streams/store_events_endpoint.dart`)
+
+- `watchCatalog()` — público; difunde `StoreUpdateKind.catalogChanged`.
+- `watchMyUpdates()` — **requiere sesión** (usa `getServerUser`); difunde `favoriteChanged`, `orderCreated`, `orderStatusChanged` del usuario logueado. Fallo: `SessionExpiredException` si no hay sesión.
+- `watchStaff()` — **requiere admin** (`requireAdmin`); difunde los eventos de staff (`catalogChanged`/`orderStatusChanged` de toda la tienda).
+
+### 15.4 Dónde se publica cada evento
+
+| Mutación | Endpoint | Evento publicado | Canales |
+|---|---|---|---|
+| `favorites/toggleFavorite` | `favorites_endpoint.dart` | `favoriteChanged` (con `favoriteAdded`) | user del propietario |
+| `orders/createOrder` | `order_endpoint.dart` | `orderCreated` | staff + user del comprador |
+| `orders/setOrderStatus` | `order_endpoint.dart` | `orderStatusChanged` | user del dueño + staff |
+| `staff/createProduct` | `staff_endpoint.dart` | `catalogChanged` | catalog + staff |
+| `staff/updateProduct` | `staff_endpoint.dart` | `catalogChanged` (con `productId`) | catalog + staff |
+| `staff/deleteProduct` | `staff_endpoint.dart` | `catalogChanged` (con `productId`) | catalog + staff |
+| `staff/setOrderStatus` | `staff_endpoint.dart` | `orderStatusChanged` | staff + user del dueño |
+| `curation/setShelf` · `setNewsOrder` · `setNewsVisibility` · `createNews` · `updateNews` · `deleteNews` | `curation_endpoint.dart` | `homeContentChanged` | catalog + staff |
+
+Todas usan `session.messages.postMessage(StoreChannels.<canal>, StoreUpdate(...))` (firma real de Serverpod 4: `postMessage(channelName, SerializableModel)`).
+
+### 15.5 Wiring del cliente (storefront → admin)
+
+Implementado (ver `flutter analyze` 0 issues y `test/store_events_test.dart`):
+
+1. **Storefront (`lib/`)**: el repositorio remoto combina `watchCatalog()` (público, siempre) y `watchMyUpdates()` (solo con sesión, enganchado a `_onAuthSessionChanged`) y los difunde como `Stream<StoreEvent>` de dominio (`lib/domain/store_event.dart`). `storeEventsSyncProvider` (`presentation/commons/providers/`) escucha y, vía la función pura `storeUpdateTargets`, invalida los providers afectados:
+   - `catalogChanged` → `homeContentProvider` (+ `pdpProductProvider(productId)` si viene id)
+   - `favoriteChanged` → `favoriteProductIdsProvider` + `favoriteProductsProvider`
+   - `orderCreated` / `orderStatusChanged` → `ordersAllProvider` + `orderDetailProvider(orderId)` + `profileContentProvider`
+   - `homeContentChanged` → `homeContentProvider` + `favoriteProductIdsProvider` / `favoriteProductsProvider` (la lista curada se usa en la sección "Amor Patónico", que vive en favoritos)
+   - En modo mock el stream es `Stream.empty()` (no emite).
+2. **Admin (`admin/`)**: `ShellScreen` suscribe `client.storeEvents.watchStaff()` y notifica a Patos/Pedidos/listas curadas/Cuacktias (+ detalle de pedido abierto) mediante un `ValueNotifier<int>` de revisión para recargar en vivo.
+3. Verificación: `dart run tool/check_presentation_structure.dart` OK; `flutter analyze` de la app y del admin a 0 issues; `test/store_events_test.dart` (mapeo `StoreUpdate`→`StoreEvent` + `storeUpdateTargets`) en verde; suite completa `flutter test` 51/51.
+
+## 16. Imágenes de producto (subida, serving y URLs)
+
+### 16.1 Flujo
+
+1. El admin envía la imagen a `staff.uploadProductImage(bytes, extension, {productId})` (`lib/src/admin/staff_endpoint.dart`).
+2. El endpoint valida la extensión contra el allowlist (`jpg`, `jpeg`, `png`, `webp`, `gif`), guarda el archivo en el almacenamiento público `public` como `images/<uuid>.<ext>` y devuelve la **URL absoluta** donde se puede cargar (`<webServer>/images/<uuid>.<ext>`).
+3. Esa URL se guarda en `Product.imageUrl` (o en la galería) y los clientes la usan tal cual.
+
+### 16.2 Por qué `ByteData` y no `List<int>`
+
+`List<int>` viaja como array JSON y se infla ~3,4x antes de contar contra `maxRequestSize`; con el límite anterior de 512 KB el tope real de una imagen era de ~150 KB. Los bytes viajan ahora como `ByteData` (base64, ~1,33x) y `maxRequestSize` está en `10485760` (10 MB) en `config/development.yaml` y `config/staging.yaml`. El cliente limita la selección a 8 MB (`kMaxImageUploadBytes` en `admin/lib/src/util/assets.dart`).
+
+### 16.3 Serving: la ruta `/images/**`
+
+Las rutas las sirve el **web server** (puerto `8082` por defecto), no el de la API (`8080`). Por eso:
+
+- `lib/src/web/routes/public_images_route.dart` se monta en `server.dart` con `pod.webServer.addRoute(PublicImagesRoute(), '/images')` y sirve `GET/HEAD /images/<file>` desde el almacenamiento `public`, con el MIME según la extensión, `Cache-Control: immutable` (cada subida usa un UUID nuevo) y guarda anti path-traversal.
+- Como el cliente solo conoce el host de la API, el endpoint **no** devuelve una ruta relativa sino la URL absoluta del web server, construida con `publicScheme` / `publicHost` / `publicPort` de la sección `webServer` de `config/<env>.yaml` (en producción, esos valores son los públicos detrás del proxy).
+- Los clientes (`lib/core/utils/server_asset.dart` en el storefront y `admin/lib/src/util/assets.dart` en el admin) resuelven contra su propio host **solo** si el valor es relativo, y dejan intactas las URLs absolutas. Así el catálogo de seed (`picsum.photos`) y las subidas de admin conviven sin transformaciones.
+- Con un bucket real (S3/GCP) en vez del `DatabaseCloudStorage` por defecto, se devuelve la URL del proveedor, que es la única que puede servir el archivo.
+
+### 16.4 Dimensiones recomendadas (aviso, no bloqueo)
+
+El servidor **no** reescala ni recorta: guarda el archivo tal cual. Lo que hace el panel es avisar, porque el recorte ocurre en el cliente y una proporción equivocada se nota:
+
+| Uso | Medidas recomendadas | Cómo la muestra la app |
+|---|---|---|
+| Foto principal del pato | **1200×1200 (1:1)** | Tarjetas de 140 px de alto y PDP a 320 px con `BoxFit.contain` |
+| Imagen de cuacktia | **1200×600 (2:1)** | La home la recorta a 240×120 con `BoxFit.cover` |
+
+`admin/lib/src/util/assets.dart` expone `kRecommendedProductImageSize`, `kRecommendedNewsImageSize` y las funciones puras `checkImageDimensions(width, height, recommended)` y `measureImageBytes(bytes, recommended)`. Esta última decodifica el archivo local con `dart:ui` (`instantiateImageCodec`) solo para leer sus píxeles; si el archivo no se puede decodificar devuelve `null` y el guardado continúa. `ImageUploadField` muestra un chip verde con las medidas cuando la proporción encaja (±5 %) y uno naranja con la recomendación cuando no. Solo se miden los archivos recién subidos: una imagen ya guardada en el servidor no se vuelve a descargar para medirla.
+
+### 16.5 Verificación
+
+`admin/tool/admin_smoke.dart` genera un PNG real y válido de 900×900 con ruido (~2,4 MB, muy por encima del antiguo tope de 150 KB), lo sube, resuelve la URL y hace `GET` comprobando `200`, `content-type` y que el número de bytes servidos coincide con el de la subida. Además cubre login, categorías, listado de productos, pedidos, detalle, cambio de estado y paginación.
+
+## 17. Curaduría de la home (listas de patos y cuacktias)
+
+El panel controla qué patos salen en **Novedades**, **Más vendidos** y **Favoritos (Amor Patónico)**, y qué cuackticias se ven y en qué orden. Sin curaduría, la tienda conserva su comportamiento anterior, así que borrar una lista no deja la home vacía.
+
+### 17.1 Modelos
+
+| Modelo | Fichero | Campos |
+|---|---|---|
+| `CuratedShelf` | `home/curated_shelf.spy.yaml` | `id`, `slug` (único), `createdAt` |
+| `CuratedShelfItem` | `home/curated_shelf_item.spy.yaml` | `shelfId` (FK cascade), `productId` (FK cascade), `position`, índices por `(shelfId, position)` y `productId` |
+| `NewsArticle` | `home/news_article.spy.yaml` | añade `published: bool = true` y `position: int?` |
+| `TopSeller` | `home/top_seller.spy.yaml` | DTO: `product` + `units` (no es tabla) |
+| `HomeFeed` | `home/home_dto.spy.yaml` | añade `favoritos: List<Product>` |
+
+Los slugs válidos viven en `home/curated_shelf_slugs.dart` (`novedades`, `mas_vendidos`, `favoritos`) y los comparten el seed, el endpoint y los tests. La migración que crea las tablas y añade las columnas nuevas está en `migrations/20260926094503426`.
+
+### 17.2 `CurationEndpoint` (`lib/src/admin/curation_endpoint.dart`)
+
+Todos los métodos pasan por `requireAdmin` y publican `StoreUpdateKind.homeContentChanged` en los canales `catalog` y `staff` al mutar.
+
+| Método client | Firma | Descripción |
+|---|---|---|
+| `curation.listShelf` | `Future<List<int>> listShelf(String slug, {bool? includeUnpublished})` | Ids en el orden mostrado. Con `includeUnpublished` (por defecto `true`) incluye los patos despublicados para que el panel no pierda el trabajo. |
+| `curation.setShelf` | `Future<void> setShelf(String slug, List<int> productIds)` | Sustituye la lista completa; la posición de cada pato es su índice. Ignora ids repetidos y lanza `unknownProduct` si algún id no existe. |
+| `curation.topSellers` | `Future<List<TopSeller>> topSellers({int? limit})` | Patos más vendidos: `SUM(order_item.quantity)` de los pedidos **no cancelados**, de más a menos (desempate por id). `limit` por defecto 8, máximo 100 (`invalidLimit`). |
+| `curation.listNews` | `Future<List<NewsArticle>> listNews({bool? includeHidden})` | Noticias por `position` y, a igualdad, por fecha. Con `includeHidden` (por defecto `true`) incluye los borradores. |
+| `curation.createNews` / `updateNews` | `Future<NewsArticle> …` | Alta (con `id = null`) y edición por id (`newsNotFound` si no existe). |
+| `curation.deleteNews` | `Future<void> deleteNews(int id)` | Borrado duro de la noticia. |
+| `curation.setNewsOrder` | `Future<void> setNewsOrder(List<int> ids)` | Fija el orden de las visibles; las que no estén en `ids` quedan al final sin perder su visibilidad. |
+| `curation.setNewsVisibility` | `Future<void> setNewsVisibility(int id, {required bool visible})` | Muestra u oculta una noticia sin tocar su posición. |
+
+### 17.3 Feed público y fallbacks (`home/home_feed_builder.dart`)
+
+`HomeEndpoint.feed` delega en `HomeFeedBuilder`, que para cada lista lee la curaduría y, si está vacía, usa el valor por defecto:
+
+| Lista | Slug | Con curaduría | Sin curaduría |
+|---|---|---|---|
+| Novedades | `novedades` | orden del panel | 4 patos más recientes (`id desc`) |
+| Más vendidos | `mas_vendidos` | orden del panel | 4 mejor valorados (`ratingScore desc`) |
+| Favoritos | `favoritos` | orden del panel | lista vacía; la app usa `masVendidos` para "Amor Patónico" |
+| Cuackticias | — | visibles por `position` y fecha | 3 más recientes |
+
+Los patos despublicados que siguen en una lista se conservan en el panel pero **no** llegan al feed público.
+
+### 17.4 Panel de administración
+
+- `admin/lib/src/screens/shelf_editor_screen.dart`: editor genérico de las tres listas (buscador sobre el catálogo, alta/baja, orden con `ReorderableListView` y botón "Guardar" que solo se habilita si algo cambió). En "Más vendidos" añade "Precargar con ventas", que llama a `curation.topSellers(limit: 12)`.
+- `admin/lib/src/screens/news_editor_screen.dart`: alta/edición/borrado/visibilidad y orden de las cuackticias; las borradores se listan al final y no participan en el arrastre.
+- `admin/lib/src/widgets/news_form.dart`: formulario de cuacktia, con el aviso de 1200×600.
+- `ShellScreen` añade cuatro destinos al `NavigationRail`: Novedades, Más vendidos, Favoritos y Cuacktias.
+
+### 17.5 Verificación
+
+`cuackdra_server/test/integration/curation_test.dart` cubre la autorización (anónimo y no-admin), el fallback de las listas vacías, el orden guardado, el reemplazo, ids repetidos, ids desconocidos, la independencia de las tres listas, los borradores dentro de la curaduría, los agregados de `topSellers` (incluido el descarte de cancelados) y el CRUD/visibilidad/orden de noticias. Storefront: `test/store_events_test.dart` (traducción de `homeContentChanged` e invalidaciones) y `test/repository_test.dart` (la lista `favoritos` del mock).

@@ -10,6 +10,11 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:typed_data' as _idt;
+import 'package:cuackdra_server/src/generated/catalog/product.dart'
+    as _igdnb3fw;
+import 'package:cuackdra_server/src/generated/home/news_article.dart'
+    as _ihc7d5mr;
 import 'package:cuackdra_server/src/generated/orders/order_status.dart'
     as _i3js6xsy;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -18,9 +23,12 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import '../admin/admin_endpoint.dart' as _ido5l6pj;
+import '../admin/curation_endpoint.dart' as _iov9zodo;
+import '../admin/staff_endpoint.dart' as _i3j3qj51;
 import '../auth/cuack_auth_endpoint.dart' as _i0zsmlb2;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/google_idp_endpoint.dart' as _i71axiz0;
+import '../auth/refresh_jwt_token_endpoint.dart' as _iwnqml6c;
 import '../cart/cart_endpoint.dart' as _i46xkdiw;
 import '../catalog/catalog_endpoint.dart' as _i34yojlc;
 import '../favorites/favorites_endpoint.dart' as _iur6orel;
@@ -28,8 +36,8 @@ import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../home/home_endpoint.dart' as _ia783v5s;
 import '../orders/order_endpoint.dart' as _iuf1spo6;
 import '../profile/profile_endpoint.dart' as _i6ky944g;
-import '../auth/refresh_jwt_token_endpoint.dart' as _irjt;
 import '../search/search_endpoint.dart' as _i2f0v2ey;
+import '../streams/store_events_endpoint.dart' as _ii4kj89q;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -39,6 +47,18 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'admin',
+          null,
+        ),
+      'curation': _iov9zodo.CurationEndpoint()
+        ..initialize(
+          server,
+          'curation',
+          null,
+        ),
+      'staff': _i3j3qj51.StaffEndpoint()
+        ..initialize(
+          server,
+          'staff',
           null,
         ),
       'cuackAuth': _i0zsmlb2.CuackAuthEndpoint()
@@ -57,6 +77,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'googleIdp',
+          null,
+        ),
+      'cuackRefreshJwtTokens': _iwnqml6c.CuackRefreshJwtTokensEndpoint()
+        ..initialize(
+          server,
+          'cuackRefreshJwtTokens',
           null,
         ),
       'cart': _i46xkdiw.CartEndpoint()
@@ -107,10 +133,10 @@ class Endpoints extends _is.EndpointDispatch {
           'search',
           null,
         ),
-      'refreshJwtTokens': _irjt.CuackRefreshJwtTokensEndpoint()
+      'storeEvents': _ii4kj89q.StoreEventsEndpoint()
         ..initialize(
           server,
-          'refreshJwtTokens',
+          'storeEvents',
           null,
         ),
     };
@@ -127,6 +153,433 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async =>
                   (endpoints['admin'] as _ido5l6pj.AdminEndpoint).seed(session),
+        ),
+        'seedDemoUser': _is.MethodConnector(
+          name: 'seedDemoUser',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['admin'] as _ido5l6pj.AdminEndpoint)
+                  .seedDemoUser(session),
+        ),
+      },
+    );
+    connectors['curation'] = _is.EndpointConnector(
+      name: 'curation',
+      endpoint: endpoints['curation']!,
+      methodConnectors: {
+        'listShelf': _is.MethodConnector(
+          name: 'listShelf',
+          params: {
+            'slug': _is.ParameterDescription(
+              name: 'slug',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'includeUnpublished': _is.ParameterDescription(
+              name: 'includeUnpublished',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .listShelf(
+                    session,
+                    params['slug'],
+                    includeUnpublished: params['includeUnpublished'],
+                  ),
+        ),
+        'setShelf': _is.MethodConnector(
+          name: 'setShelf',
+          params: {
+            'slug': _is.ParameterDescription(
+              name: 'slug',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'productIds': _is.ParameterDescription(
+              name: 'productIds',
+              type: _is.getType<List<int>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .setShelf(
+                    session,
+                    params['slug'],
+                    params['productIds'],
+                  ),
+        ),
+        'topSellers': _is.MethodConnector(
+          name: 'topSellers',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .topSellers(
+                    session,
+                    limit: params['limit'],
+                  ),
+        ),
+        'listNews': _is.MethodConnector(
+          name: 'listNews',
+          params: {
+            'includeHidden': _is.ParameterDescription(
+              name: 'includeHidden',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .listNews(
+                    session,
+                    includeHidden: params['includeHidden'],
+                  ),
+        ),
+        'createNews': _is.MethodConnector(
+          name: 'createNews',
+          params: {
+            'article': _is.ParameterDescription(
+              name: 'article',
+              type: _is.getType<_ihc7d5mr.NewsArticle>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .createNews(
+                    session,
+                    params['article'],
+                  ),
+        ),
+        'updateNews': _is.MethodConnector(
+          name: 'updateNews',
+          params: {
+            'article': _is.ParameterDescription(
+              name: 'article',
+              type: _is.getType<_ihc7d5mr.NewsArticle>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .updateNews(
+                    session,
+                    params['article'],
+                  ),
+        ),
+        'deleteNews': _is.MethodConnector(
+          name: 'deleteNews',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .deleteNews(
+                    session,
+                    params['id'],
+                  ),
+        ),
+        'setNewsOrder': _is.MethodConnector(
+          name: 'setNewsOrder',
+          params: {
+            'ids': _is.ParameterDescription(
+              name: 'ids',
+              type: _is.getType<List<int>>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .setNewsOrder(
+                    session,
+                    params['ids'],
+                  ),
+        ),
+        'setNewsVisibility': _is.MethodConnector(
+          name: 'setNewsVisibility',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'visible': _is.ParameterDescription(
+              name: 'visible',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['curation'] as _iov9zodo.CurationEndpoint)
+                  .setNewsVisibility(
+                    session,
+                    params['id'],
+                    visible: params['visible'],
+                  ),
+        ),
+      },
+    );
+    connectors['staff'] = _is.EndpointConnector(
+      name: 'staff',
+      endpoint: endpoints['staff']!,
+      methodConnectors: {
+        'listProducts': _is.MethodConnector(
+          name: 'listProducts',
+          params: {
+            'page': _is.ParameterDescription(
+              name: 'page',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'pageSize': _is.ParameterDescription(
+              name: 'pageSize',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'includeUnpublished': _is.ParameterDescription(
+              name: 'includeUnpublished',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'categoryId': _is.ParameterDescription(
+              name: 'categoryId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'sort': _is.ParameterDescription(
+              name: 'sort',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['staff'] as _i3j3qj51.StaffEndpoint).listProducts(
+                    session,
+                    page: params['page'],
+                    pageSize: params['pageSize'],
+                    includeUnpublished: params['includeUnpublished'],
+                    categoryId: params['categoryId'],
+                    sort: params['sort'],
+                  ),
+        ),
+        'listCategories': _is.MethodConnector(
+          name: 'listCategories',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .listCategories(session),
+        ),
+        'createProduct': _is.MethodConnector(
+          name: 'createProduct',
+          params: {
+            'product': _is.ParameterDescription(
+              name: 'product',
+              type: _is.getType<_igdnb3fw.Product>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['staff'] as _i3j3qj51.StaffEndpoint).createProduct(
+                    session,
+                    params['product'],
+                  ),
+        ),
+        'updateProduct': _is.MethodConnector(
+          name: 'updateProduct',
+          params: {
+            'product': _is.ParameterDescription(
+              name: 'product',
+              type: _is.getType<_igdnb3fw.Product>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['staff'] as _i3j3qj51.StaffEndpoint).updateProduct(
+                    session,
+                    params['product'],
+                  ),
+        ),
+        'deleteProduct': _is.MethodConnector(
+          name: 'deleteProduct',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['staff'] as _i3j3qj51.StaffEndpoint).deleteProduct(
+                    session,
+                    params['id'],
+                  ),
+        ),
+        'uploadProductImage': _is.MethodConnector(
+          name: 'uploadProductImage',
+          params: {
+            'bytes': _is.ParameterDescription(
+              name: 'bytes',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+            'extension': _is.ParameterDescription(
+              name: 'extension',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .uploadProductImage(
+                    session,
+                    params['bytes'],
+                    params['extension'],
+                    productId: params['productId'],
+                  ),
+        ),
+        'setOrderStatus': _is.MethodConnector(
+          name: 'setOrderStatus',
+          params: {
+            'orderId': _is.ParameterDescription(
+              name: 'orderId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_i3js6xsy.OrderStatus>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .setOrderStatus(
+                    session,
+                    params['orderId'],
+                    params['status'],
+                  ),
+        ),
+        'getOrderDetailAdmin': _is.MethodConnector(
+          name: 'getOrderDetailAdmin',
+          params: {
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .getOrderDetailAdmin(
+                    session,
+                    params['id'],
+                  ),
+        ),
+        'listOrdersAdmin': _is.MethodConnector(
+          name: 'listOrdersAdmin',
+          params: {
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_i3js6xsy.OrderStatus?>(),
+              nullable: true,
+            ),
+            'page': _is.ParameterDescription(
+              name: 'page',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'pageSize': _is.ParameterDescription(
+              name: 'pageSize',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .listOrdersAdmin(
+                    session,
+                    status: params['status'],
+                    page: params['page'],
+                    pageSize: params['pageSize'],
+                  ),
         ),
       },
     );
@@ -306,6 +759,31 @@ class Endpoints extends _is.EndpointDispatch {
                   .resetPassword(
                     session,
                     token: params['token'],
+                    newPassword: params['newPassword'],
+                  ),
+        ),
+        'changePassword': _is.MethodConnector(
+          name: 'changePassword',
+          params: {
+            'currentPassword': _is.ParameterDescription(
+              name: 'currentPassword',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'newPassword': _is.ParameterDescription(
+              name: 'newPassword',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['cuackAuth'] as _i0zsmlb2.CuackAuthEndpoint)
+                  .changePassword(
+                    session,
+                    currentPassword: params['currentPassword'],
                     newPassword: params['newPassword'],
                   ),
         ),
@@ -563,19 +1041,53 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['cuackRefreshJwtTokens'] = _is.EndpointConnector(
+      name: 'cuackRefreshJwtTokens',
+      endpoint: endpoints['cuackRefreshJwtTokens']!,
+      methodConnectors: {
+        'refreshAccessToken': _is.MethodConnector(
+          name: 'refreshAccessToken',
+          params: {
+            'refreshToken': _is.ParameterDescription(
+              name: 'refreshToken',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['cuackRefreshJwtTokens']
+                          as _iwnqml6c.CuackRefreshJwtTokensEndpoint)
+                      .refreshAccessToken(
+                        session,
+                        refreshToken: params['refreshToken'],
+                      ),
+        ),
+      },
+    );
     connectors['cart'] = _is.EndpointConnector(
       name: 'cart',
       endpoint: endpoints['cart']!,
       methodConnectors: {
         'getCart': _is.MethodConnector(
           name: 'getCart',
-          params: {},
+          params: {
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['cart'] as _i46xkdiw.CartEndpoint).getCart(
                 session,
+                anonymousId: params['anonymousId'],
               ),
         ),
         'addItem': _is.MethodConnector(
@@ -591,6 +1103,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<int>(),
               nullable: false,
             ),
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -600,6 +1117,7 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 productId: params['productId'],
                 quantity: params['quantity'],
+                anonymousId: params['anonymousId'],
               ),
         ),
         'updateQuantity': _is.MethodConnector(
@@ -615,6 +1133,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<int>(),
               nullable: false,
             ),
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -625,6 +1148,7 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     cartItemId: params['cartItemId'],
                     quantity: params['quantity'],
+                    anonymousId: params['anonymousId'],
                   ),
         ),
         'removeItem': _is.MethodConnector(
@@ -635,6 +1159,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<int>(),
               nullable: false,
             ),
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -644,17 +1173,45 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['cart'] as _i46xkdiw.CartEndpoint).removeItem(
                     session,
                     params['cartItemId'],
+                    anonymousId: params['anonymousId'],
                   ),
         ),
         'clear': _is.MethodConnector(
           name: 'clear',
-          params: {},
+          params: {
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['cart'] as _i46xkdiw.CartEndpoint).clear(
+                session,
+                anonymousId: params['anonymousId'],
+              ),
+        ),
+        'mergeGuestCart': _is.MethodConnector(
+          name: 'mergeGuestCart',
+          params: {
+            'anonymousId': _is.ParameterDescription(
+              name: 'anonymousId',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async =>
-                  (endpoints['cart'] as _i46xkdiw.CartEndpoint).clear(session),
+                  (endpoints['cart'] as _i46xkdiw.CartEndpoint).mergeGuestCart(
+                    session,
+                    anonymousId: params['anonymousId'],
+                  ),
         ),
       },
     );
@@ -802,13 +1359,80 @@ class Endpoints extends _is.EndpointDispatch {
       methodConnectors: {
         'create': _is.MethodConnector(
           name: 'create',
-          params: {},
+          params: {
+            'receiverName': _is.ParameterDescription(
+              name: 'receiverName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'shippingAddress': _is.ParameterDescription(
+              name: 'shippingAddress',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'shippingPostalCode': _is.ParameterDescription(
+              name: 'shippingPostalCode',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'shippingCity': _is.ParameterDescription(
+              name: 'shippingCity',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'shippingPhone': _is.ParameterDescription(
+              name: 'shippingPhone',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'paymentMethod': _is.ParameterDescription(
+              name: 'paymentMethod',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'billingSameAsShipping': _is.ParameterDescription(
+              name: 'billingSameAsShipping',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'billingName': _is.ParameterDescription(
+              name: 'billingName',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'billingTaxId': _is.ParameterDescription(
+              name: 'billingTaxId',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'billingPostalCode': _is.ParameterDescription(
+              name: 'billingPostalCode',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'billingAddress': _is.ParameterDescription(
+              name: 'billingAddress',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['order'] as _iuf1spo6.OrderEndpoint).create(
                 session,
+                receiverName: params['receiverName'],
+                shippingAddress: params['shippingAddress'],
+                shippingPostalCode: params['shippingPostalCode'],
+                shippingCity: params['shippingCity'],
+                shippingPhone: params['shippingPhone'],
+                paymentMethod: params['paymentMethod'],
+                billingSameAsShipping: params['billingSameAsShipping'],
+                billingName: params['billingName'],
+                billingTaxId: params['billingTaxId'],
+                billingPostalCode: params['billingPostalCode'],
+                billingAddress: params['billingAddress'],
               ),
         ),
         'get': _is.MethodConnector(
@@ -920,29 +1544,48 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-    connectors['refreshJwtTokens'] = _is.EndpointConnector(
-      name: 'refreshJwtTokens',
-      endpoint: endpoints['refreshJwtTokens']!,
+    connectors['storeEvents'] = _is.EndpointConnector(
+      name: 'storeEvents',
+      endpoint: endpoints['storeEvents']!,
       methodConnectors: {
-        'refreshAccessToken': _is.MethodConnector(
-          name: 'refreshAccessToken',
-          params: {
-            'refreshToken': _is.ParameterDescription(
-              name: 'refreshToken',
-              type: _is.getType<String?>(),
-              nullable: true,
-            ),
-          },
+        'watchCatalog': _is.MethodStreamConnector(
+          name: 'watchCatalog',
+          params: {},
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
           call:
               (
                 _is.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['refreshJwtTokens']
-                      as _irjt.CuackRefreshJwtTokensEndpoint)
-                  .refreshAccessToken(
-                    session,
-                    refreshToken: params['refreshToken'],
-                  ),
+                Map<String, Stream> streamParams,
+              ) => (endpoints['storeEvents'] as _ii4kj89q.StoreEventsEndpoint)
+                  .watchCatalog(session),
+        ),
+        'watchMyUpdates': _is.MethodStreamConnector(
+          name: 'watchMyUpdates',
+          params: {},
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['storeEvents'] as _ii4kj89q.StoreEventsEndpoint)
+                  .watchMyUpdates(session),
+        ),
+        'watchStaff': _is.MethodStreamConnector(
+          name: 'watchStaff',
+          params: {},
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['storeEvents'] as _ii4kj89q.StoreEventsEndpoint)
+                  .watchStaff(session),
         ),
       },
     );

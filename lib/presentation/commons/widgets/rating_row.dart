@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 class RatingRow extends StatelessWidget {
   final double rating;
@@ -27,7 +28,10 @@ class RatingRow extends StatelessWidget {
         ),
         if (reviewCount != null) ...[
           const SizedBox(width: 2),
-          Text('($reviewCount)', style: Theme.of(context).textTheme.labelSmall),
+          Text(
+            AppLocalizations.of(context).reviewCount(reviewCount!),
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
         ],
       ],
     );

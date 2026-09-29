@@ -6,4 +6,8 @@ fields:
   createdAt: DateTime
   eta: DateTime?
   itemCount: int
+  cuacksEarned: int
   label: String
+  receiverName: String?
+  shippingCity: String?
+  paymentMethod: String?

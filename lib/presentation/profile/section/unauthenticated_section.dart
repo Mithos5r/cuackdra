@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../cart/riverpod/cart_provider.dart';
 import '../../commons/widgets/cuackdra/patobot_bubble.dart';
 import '../riverpod/profile_provider.dart';
 import 'widgets/nav_tile.dart';
@@ -27,10 +28,7 @@ class UnauthenticatedSection extends ConsumerWidget {
             children: [
               const Icon(Icons.cloud_off, color: AppColors.textMuted, size: 48),
               const SizedBox(height: 12),
-              Text(
-                l10n.errorLoadingContent,
-                textAlign: TextAlign.center,
-              ),
+              Text(l10n.errorLoadingContent, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () => ref.invalidate(profileContentProvider),
@@ -98,7 +96,7 @@ class UnauthenticatedSection extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           ElevatedButton(
-            onPressed: () => signInAsGuest(ref),
+            onPressed: () => context.push(AppRoutes.auth),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
@@ -108,9 +106,9 @@ class UnauthenticatedSection extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => signInWithGoogle(ref),
-              icon: const Icon(Icons.g_mobiledata, size: 24),
-              label: Text(l10n.continueWithGoogle),
+              onPressed: () => signInAsGuest(ref),
+              icon: const Icon(Icons.emoji_nature_outlined, size: 22),
+              label: Text(l10n.continueAsGuest),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
@@ -127,10 +125,13 @@ class UnauthenticatedSection extends ConsumerWidget {
           NavTile(
             icon: Icons.shopping_cart_outlined,
             title: l10n.myCart,
-            trailing: l10n.cartItems(content.cartItems),
+            trailing: l10n.cartItems(
+              ref.watch(cartViewProvider).valueOrNull?.itemCount ??
+                  content.cartItems,
+            ),
             iconBackground: AppColors.secondaryContainer,
             iconColor: AppColors.onSecondaryContainer,
-            onTap: () {},
+            onTap: () => context.push(AppRoutes.cart),
           ),
           const SizedBox(height: 12),
           const PatobotBubble(compact: true),

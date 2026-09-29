@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../domain/profile_domain.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../commons/widgets/snackbars.dart';
 
 class OrderTracker extends StatelessWidget {
   final OrderDomain order;
@@ -58,7 +59,7 @@ class OrderTracker extends StatelessWidget {
             ),
           ),
           OutlinedButton(
-            onPressed: () {},
+            onPressed: () => showComingSoon(context),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               side: const BorderSide(color: AppColors.warmBorder),

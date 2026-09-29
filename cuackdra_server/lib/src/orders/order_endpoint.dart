@@ -2,6 +2,7 @@ import 'package:serverpod/serverpod.dart' hide Order;
 
 import '../generated/protocol.dart';
 import '../shared/server_user_utils.dart';
+import '../shared/store_channels.dart';
 
 /// User-scoped order management.
 class OrderEndpoint extends Endpoint {
@@ -9,7 +10,24 @@ class OrderEndpoint extends Endpoint {
   /// Cuack points, empties the cart, increments `ordersMade` and credits
   /// `cuacksClub`. Throws [CuackServerException] with code `emptyCart` when the
   /// cart has no items.
-  Future<OrderDetail> create(Session session) async {
+  ///
+  /// The shipping address, billing details and payment method come from the
+  /// checkout flow and are stored on the order row for display in the order
+  /// detail / confirmation screens.
+  Future<OrderDetail> create(
+    Session session, {
+    required String receiverName,
+    required String shippingAddress,
+    required String shippingPostalCode,
+    required String shippingCity,
+    required String shippingPhone,
+    required String paymentMethod,
+    bool billingSameAsShipping = true,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
+  }) async {
     final user = await getServerUser(session);
     final cart = await ensureCartFor(session, user);
 
@@ -42,6 +60,17 @@ class OrderEndpoint extends Endpoint {
           totalCents: totalCents,
           eta: DateTime.now().add(const Duration(minutes: 45)),
           createdAt: DateTime.now(),
+          receiverName: receiverName,
+          shippingAddress: shippingAddress,
+          shippingPostalCode: shippingPostalCode,
+          shippingCity: shippingCity,
+          shippingPhone: shippingPhone,
+          paymentMethod: paymentMethod,
+          billingSameAsShipping: billingSameAsShipping,
+          billingName: billingName,
+          billingTaxId: billingTaxId,
+          billingPostalCode: billingPostalCode,
+          billingAddress: billingAddress,
         ),
         transaction: transaction,
       );
@@ -83,10 +112,41 @@ class OrderEndpoint extends Endpoint {
       );
     });
 
+    await session.messages.postMessage(
+      StoreChannels.staff,
+      StoreUpdate(
+        kind: StoreUpdateKind.orderCreated,
+        orderId: result.order.id,
+      ),
+    );
+    await session.messages.postMessage(
+      StoreChannels.user(result.order.serverUserId),
+      StoreUpdate(
+        kind: StoreUpdateKind.orderCreated,
+        orderId: result.order.id,
+      ),
+    );
+
     return OrderDetail(
-      order: await _view(session, result.order, itemCount: result.itemCount),
+      order: await _view(
+        session,
+        result.order,
+        itemCount: result.itemCount,
+        cuacksEarned: result.cuacksEarned,
+      ),
       items: result.items,
       cuacksEarned: result.cuacksEarned,
+      receiverName: result.order.receiverName,
+      shippingAddress: result.order.shippingAddress,
+      shippingPostalCode: result.order.shippingPostalCode,
+      shippingCity: result.order.shippingCity,
+      shippingPhone: result.order.shippingPhone,
+      paymentMethod: result.order.paymentMethod,
+      billingSameAsShipping: result.order.billingSameAsShipping,
+      billingName: result.order.billingName,
+      billingTaxId: result.order.billingTaxId,
+      billingPostalCode: result.order.billingPostalCode,
+      billingAddress: result.order.billingAddress,
     );
   }
 
@@ -109,12 +169,27 @@ class OrderEndpoint extends Endpoint {
       0,
       (sum, item) => sum + item.cuackPointsEarned,
     );
-    final itemCount =
-        items.fold<int>(0, (sum, item) => sum + item.quantity);
+    final itemCount = items.fold<int>(0, (sum, item) => sum + item.quantity);
     return OrderDetail(
-      order: await _view(session, order, itemCount: itemCount),
+      order: await _view(
+        session,
+        order,
+        itemCount: itemCount,
+        cuacksEarned: cuacksEarned,
+      ),
       items: items,
       cuacksEarned: cuacksEarned,
+      receiverName: order.receiverName,
+      shippingAddress: order.shippingAddress,
+      shippingPostalCode: order.shippingPostalCode,
+      shippingCity: order.shippingCity,
+      shippingPhone: order.shippingPhone,
+      paymentMethod: order.paymentMethod,
+      billingSameAsShipping: order.billingSameAsShipping,
+      billingName: order.billingName,
+      billingTaxId: order.billingTaxId,
+      billingPostalCode: order.billingPostalCode,
+      billingAddress: order.billingAddress,
     );
   }
 
@@ -146,9 +221,19 @@ class OrderEndpoint extends Endpoint {
         session,
         where: (o) => o.orderId.equals(order.id),
       );
-      final itemCount =
-          orderItems.fold<int>(0, (sum, o) => sum + o.quantity);
-      items.add(await _view(session, order, itemCount: itemCount));
+      final itemCount = orderItems.fold<int>(0, (sum, o) => sum + o.quantity);
+      final cuacksEarned = orderItems.fold<int>(
+        0,
+        (sum, o) => sum + o.cuackPointsEarned,
+      );
+      items.add(
+        await _view(
+          session,
+          order,
+          itemCount: itemCount,
+          cuacksEarned: cuacksEarned,
+        ),
+      );
     }
 
     final totalCount = await Order.db.count(session, where: where);
@@ -178,6 +263,7 @@ class OrderEndpoint extends Endpoint {
     Session session,
     Order order, {
     required int itemCount,
+    required int cuacksEarned,
   }) async {
     return OrderView(
       id: order.id!,
@@ -186,7 +272,11 @@ class OrderEndpoint extends Endpoint {
       createdAt: order.createdAt,
       eta: order.eta,
       itemCount: itemCount,
+      cuacksEarned: cuacksEarned,
       label: 'ORD-${order.id}',
+      receiverName: order.receiverName,
+      shippingCity: order.shippingCity,
+      paymentMethod: order.paymentMethod,
     );
   }
 }

@@ -10,6 +10,11 @@ class SearchFilter {
 class SearchContentDomain {
   final List<SearchFilter> filters;
   final List<Product> results;
+  final int totalCount;
 
-  const SearchContentDomain({required this.filters, required this.results});
+  const SearchContentDomain({
+    required this.filters,
+    required this.results,
+    this.totalCount = 0,
+  });
 }

@@ -100,6 +100,52 @@ El viewer 3D vive en `lib/presentation/pdp/section/viewer_3d_section.dart` y car
 - Los controles del viewer: rotación automática, girar manualmente manteniendo pulsado, y reset de vista.
 - Para usar otro modelo, sustituye el `.glb` en `assets/models/` y actualiza la ruta en `viewer_3d_section.dart`.
 
+## Demo: flujo de compra simulado (checkout)
+
+El checkout (2 pasos) crea un pedido real end-to-end y muestra una pantalla de
+confirmación dependiendo del método de pago.
+
+**En modo mock** (`MOCK=true`, el valor por defecto) todo corre en memoria:
+
+1. `flutter run --enable-flutter-gpu` y abre el simulador/emulador.
+2. Entra en **Perfil → Iniciar sesión como demo** (guest «al vuelo»).
+3. Añade productos al carrito desde novedades o detalle de producto (icono lazo/bag).
+4. **Carrito → Tramitar Pedido**: completa dirección de entrega (ej. recibidor y CP 5 dígitos), facturación (opcional, desmarca el toggle), método de pago y pagas.
+   - **Tarjeta / Pasarela**: cualquier número de 16 dígitos, caducidad `MM/AA`, CVV y titular (pago simulado).
+   - **Transferencia IBAN**: el pedido queda «reservado» y la confirmación muestra el IBAN + concepto obligatorio con el nombre del receptor.
+5. Confirmación: **Ver mis pedidos** para consultar el pedido (etiqueta `CQ-<id>`).
+
+> Las imágenes de los productos se cargan por red; conecta el dispositivo al
+> internet o usa el proxy de tu `launch.json`.
+
+**En modo servidor** (`MOCK=false`), `order.create` persiste dirección de
+entrega, facturación y método de pago en los campos nuevos de `Order` (etiqueta
+`ORD-<id>`):
+
+```bash
+cd cuackdra_server
+serverpod run --apply-migrations   # aplica la migración 20260916123634237
+```
+
+> La migración **dropea y recrea la tabla `order`** (CASCADE con `order_item`) para
+> añadir los campos de checkout. Es destructiva sobre datos demo; se aceptó a
+> propósito (arranca ya sobre una BD vacía, por lo que es inocua).
+
+**Repoblación de datos dev** (tras resetear la BD): con el servidor en marcha,
+```
+dart run tool/smoke_remote.dart   # ← task "dev: seed": llama a admin.seed()
+```
+Siembra catálogo (17-18 productos publicados + features/specs/tips/reseñas),
+3 cuackticias y el cuenta demo **`duck@maspato.es` / `CuackDemo!2026`**
+(la misma `DemoAccount` que la app usa en modo real para "Invitado"). Es
+idempotente: re-ejecutable sin duplicar filas.
+
+Credenciales de demo por modo:
+- **Mock** (`MOCK=true`): `socio@cuackdra.test` / `cuackdra123`, OTP `12345678`.
+- **Servidor real** (`MOCK=false`): cuenta sembrada `duck@maspato.es` /
+  `CuackDemo!2026`; el código OTP de registro se imprime en el log del
+  servidor (`/tmp/cuackdra_server.log`).
+
 ## Documentación útil
 
 - [flutter_scene en pub.dev](https://pub.dev/packages/flutter_scene)

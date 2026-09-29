@@ -1,0 +1,12 @@
+# Información emitida por Message Central a un canal concreto. Reutiliza una
+# única clase para los tres canales del sistema de eventos en vivo (catálogo,
+# por-usuario y staff); el campo [kind] indica a qué afecta y los campos
+# opcionales llevan el contexto (ids) para que los clientes invaliden/actualicen
+# solo lo que cambió.
+class: StoreUpdate
+fields:
+  kind: StoreUpdateKind
+  productId: String?
+  orderId: int?
+  favoriteProductId: String?
+  favoriteAdded: bool?

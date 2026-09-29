@@ -25,6 +25,17 @@ abstract class Order
     required this.totalCents,
     this.eta,
     required this.createdAt,
+    this.receiverName,
+    this.shippingAddress,
+    this.shippingPostalCode,
+    this.shippingCity,
+    this.shippingPhone,
+    this.paymentMethod,
+    required this.billingSameAsShipping,
+    this.billingName,
+    this.billingTaxId,
+    this.billingPostalCode,
+    this.billingAddress,
   });
 
   factory Order({
@@ -35,6 +46,17 @@ abstract class Order
     required int totalCents,
     DateTime? eta,
     required DateTime createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    required bool billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   }) = _OrderImpl;
 
   factory Order.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -56,6 +78,19 @@ abstract class Order
       createdAt: _isc.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      receiverName: jsonSerialization['receiverName'] as String?,
+      shippingAddress: jsonSerialization['shippingAddress'] as String?,
+      shippingPostalCode: jsonSerialization['shippingPostalCode'] as String?,
+      shippingCity: jsonSerialization['shippingCity'] as String?,
+      shippingPhone: jsonSerialization['shippingPhone'] as String?,
+      paymentMethod: jsonSerialization['paymentMethod'] as String?,
+      billingSameAsShipping: _isc.BoolJsonExtension.fromJson(
+        jsonSerialization['billingSameAsShipping'],
+      ),
+      billingName: jsonSerialization['billingName'] as String?,
+      billingTaxId: jsonSerialization['billingTaxId'] as String?,
+      billingPostalCode: jsonSerialization['billingPostalCode'] as String?,
+      billingAddress: jsonSerialization['billingAddress'] as String?,
     );
   }
 
@@ -76,6 +111,28 @@ abstract class Order
 
   DateTime createdAt;
 
+  String? receiverName;
+
+  String? shippingAddress;
+
+  String? shippingPostalCode;
+
+  String? shippingCity;
+
+  String? shippingPhone;
+
+  String? paymentMethod;
+
+  bool billingSameAsShipping;
+
+  String? billingName;
+
+  String? billingTaxId;
+
+  String? billingPostalCode;
+
+  String? billingAddress;
+
   /// Returns a shallow copy of this [Order]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -87,6 +144,17 @@ abstract class Order
     int? totalCents,
     DateTime? eta,
     DateTime? createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    bool? billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -99,6 +167,17 @@ abstract class Order
       'totalCents': totalCents,
       if (eta != null) 'eta': eta?.toJson(),
       'createdAt': createdAt.toJson(),
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingAddress != null) 'shippingAddress': shippingAddress,
+      if (shippingPostalCode != null) 'shippingPostalCode': shippingPostalCode,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (shippingPhone != null) 'shippingPhone': shippingPhone,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
+      'billingSameAsShipping': billingSameAsShipping,
+      if (billingName != null) 'billingName': billingName,
+      if (billingTaxId != null) 'billingTaxId': billingTaxId,
+      if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
+      if (billingAddress != null) 'billingAddress': billingAddress,
     };
   }
 
@@ -113,6 +192,17 @@ abstract class Order
       'totalCents': totalCents,
       if (eta != null) 'eta': eta?.toJson(),
       'createdAt': createdAt.toJson(),
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingAddress != null) 'shippingAddress': shippingAddress,
+      if (shippingPostalCode != null) 'shippingPostalCode': shippingPostalCode,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (shippingPhone != null) 'shippingPhone': shippingPhone,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
+      'billingSameAsShipping': billingSameAsShipping,
+      if (billingName != null) 'billingName': billingName,
+      if (billingTaxId != null) 'billingTaxId': billingTaxId,
+      if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
+      if (billingAddress != null) 'billingAddress': billingAddress,
     };
   }
 
@@ -133,6 +223,17 @@ class _OrderImpl extends Order {
     required int totalCents,
     DateTime? eta,
     required DateTime createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    required bool billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   }) : super._(
          id: id,
          serverUserId: serverUserId,
@@ -141,6 +242,17 @@ class _OrderImpl extends Order {
          totalCents: totalCents,
          eta: eta,
          createdAt: createdAt,
+         receiverName: receiverName,
+         shippingAddress: shippingAddress,
+         shippingPostalCode: shippingPostalCode,
+         shippingCity: shippingCity,
+         shippingPhone: shippingPhone,
+         paymentMethod: paymentMethod,
+         billingSameAsShipping: billingSameAsShipping,
+         billingName: billingName,
+         billingTaxId: billingTaxId,
+         billingPostalCode: billingPostalCode,
+         billingAddress: billingAddress,
        );
 
   /// Returns a shallow copy of this [Order]
@@ -155,6 +267,17 @@ class _OrderImpl extends Order {
     int? totalCents,
     Object? eta = _Undefined,
     DateTime? createdAt,
+    Object? receiverName = _Undefined,
+    Object? shippingAddress = _Undefined,
+    Object? shippingPostalCode = _Undefined,
+    Object? shippingCity = _Undefined,
+    Object? shippingPhone = _Undefined,
+    Object? paymentMethod = _Undefined,
+    bool? billingSameAsShipping,
+    Object? billingName = _Undefined,
+    Object? billingTaxId = _Undefined,
+    Object? billingPostalCode = _Undefined,
+    Object? billingAddress = _Undefined,
   }) {
     return Order(
       id: id is int? ? id : this.id,
@@ -166,6 +289,30 @@ class _OrderImpl extends Order {
       totalCents: totalCents ?? this.totalCents,
       eta: eta is DateTime? ? eta : this.eta,
       createdAt: createdAt ?? this.createdAt,
+      receiverName: receiverName is String? ? receiverName : this.receiverName,
+      shippingAddress: shippingAddress is String?
+          ? shippingAddress
+          : this.shippingAddress,
+      shippingPostalCode: shippingPostalCode is String?
+          ? shippingPostalCode
+          : this.shippingPostalCode,
+      shippingCity: shippingCity is String? ? shippingCity : this.shippingCity,
+      shippingPhone: shippingPhone is String?
+          ? shippingPhone
+          : this.shippingPhone,
+      paymentMethod: paymentMethod is String?
+          ? paymentMethod
+          : this.paymentMethod,
+      billingSameAsShipping:
+          billingSameAsShipping ?? this.billingSameAsShipping,
+      billingName: billingName is String? ? billingName : this.billingName,
+      billingTaxId: billingTaxId is String? ? billingTaxId : this.billingTaxId,
+      billingPostalCode: billingPostalCode is String?
+          ? billingPostalCode
+          : this.billingPostalCode,
+      billingAddress: billingAddress is String?
+          ? billingAddress
+          : this.billingAddress,
     );
   }
 }

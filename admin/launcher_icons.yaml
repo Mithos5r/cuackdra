@@ -1,0 +1,22 @@
+# Iconos PWA del panel de administración.
+#
+#   dart run launcher_icons
+#
+# admin/ es un proyecto Flutter solo-web (tiene web/ pero no android/ ni ios/),
+# así que no hay splash nativo que generar: esto cubre los iconos de la PWA.
+# Los PNG de marca se generan una vez desde la raíz del repositorio:
+#   bash tool/brand/generate_brand_assets.sh
+# y se referencian con una ruta relativa que sube a la raíz.
+#
+# La misma nota de la raíz aplica aquí: no escribas los literales <!--LI--> ni
+# <!--LIEND--> dentro de comentarios de admin/web/index.html, o la herramienta
+# los confundirá con su propio bloque y duplicará los iconos en el <head>.
+
+launcher_icons:
+  web:
+    generate: true
+    image_path: ../tool/brand/icon_full_light.png
+    output_path: web
+    background_color: "#BAE6FD"
+    theme_color_light: "#BAE6FD"
+    theme_color_dark: "#0A1128"

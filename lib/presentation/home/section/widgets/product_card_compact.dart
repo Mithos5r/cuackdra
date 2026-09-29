@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/format.dart';
 import '../../../../domain/product.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../commons/widgets/color_tint.dart';
@@ -67,6 +68,17 @@ class ProductCardCompact extends StatelessWidget {
                   right: 6,
                   child: FavoriteButton(productId: product.id),
                 ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 8,
+                  child: Center(
+                    child: CuackdraBadge(
+                      label: l10n.productPoints(product.cuackPoints),
+                      style: BadgeStyle.cuack,
+                    ),
+                  ),
+                ),
               ],
             ),
             Padding(
@@ -92,21 +104,13 @@ class ProductCardCompact extends StatelessWidget {
                   const SizedBox(height: 6),
                   RatingRow(rating: product.rating, size: 14),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '\$${product.price.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      CuackdraBadge(
-                        label: l10n.productPoints(product.cuackPoints),
-                        style: BadgeStyle.cuack,
-                      ),
-                    ],
-                  ),
+                  Text(
+                      formatPrice(product.price),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                 ],
               ),
             ),

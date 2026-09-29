@@ -1,0 +1,76 @@
+# Iconos del launcher de Cuackdra.
+#
+# Genera el codigo nativo con:
+#   dart run launcher_icons
+# Para volverse a generar tras cambiar la marca:
+#   bash tool/brand/generate_brand_assets.sh && dart run launcher_icons
+#
+# Las rutas son relativas a la raiz del proyecto. Los PNG de tool/brand/ no se
+# declaran en assets/ a proposito: las herramientas solo los leen del disco, y
+# meterlos en el bundle anadiria ~1.7 MB innecesarios (assets/ ya pesa 4.8 MB
+# con los modelos 3D).
+#
+# IMPORTANTE despues de cada ejecucion: la herramienta solo escribe
+# values/colors.xml. La variante nocturna del icono adaptativo es manual:
+#   android/app/src/main/res/values-night/colors.xml
+# Sin ella, el icono del launcher se queda en turquesa con el sistema en oscuro.
+#
+# Dos rarezas de la herramienta que conviene conocer (ninguna rompe el build):
+#
+# 1. En web reindenta la linea marcadora de su bloque en web/index.html dos
+#    espacios mas en cada ejecucion. El contenido del bloque es siempre el
+#    correcto, pero el diff muestra una linea de espacios cambiados de mas.
+#    Es ruido conocido, no un fallo de la generacion.
+#
+# 2. Esas mismas lineas marcadoras (<!--LI--> y <!--LIEND-->) son la forma en que
+#    la herramienta localiza su bloque. No escribas esos literales dentro de
+#    ningun comentario de web/index.html ni de admin/web/index.html: la
+#    herramienta los confundiria con los suyos, reescribiria el comentario y
+#    dejaria el <head> partido con los iconos duplicados.
+#
+# 3. En Android escribe android:roundIcon pegado a android:icon, en la misma
+#    linea, y solo lo anade si no lo ve ahi. Si separas los dos atributos en
+#    lineas distintas, la proxima ejecucion inserta un segundo roundIcon, el
+#    XML del manifest queda con un atributo duplicado y el build falla con
+#    "Error parsing AndroidManifest.xml".asi que esa linea se deja tal cual la
+#    escribe la herramienta.
+
+launcher_icons:
+  android:
+    generate: true
+    # Iconos legacy (pre-API 26): imagen completa y opaca.
+    image_path: tool/brand/icon_full_light.png
+    # Icono adaptativo (API 26+). El foreground ya viene con el arte al 61%,
+    # que es la zona segura (66dp de 108dp), de ahi el inset 0: recortarlo otra
+    # vez dejaria el pato mutilado.
+    adaptive_icon_background: "#BAE6FD"
+    adaptive_icon_foreground: tool/brand/icon_foreground.png
+    adaptive_icon_foreground_inset: 0
+    # Icono monocromo de Android 13+ (el sistema lo tine segun el tema).
+    adaptive_icon_monochrome: tool/brand/icon_monochrome.png
+    adaptive_icon_monochrome_inset: 0
+    # Icono round para los launchers que lo piden.
+    adaptive_icon_round: tool/brand/icon_full_light.png
+
+  ios:
+    generate: true
+    # Debe coincidir con ASSETCATALOG_COMPILER_APPICON_NAME del pbxproj.
+    icon_name: AppIcon
+    image_path: tool/brand/icon_full_light.png
+    background_color: "#BAE6FD"
+    # Aplana el alfa sobre background_color. Sin esto, App Store avisa: los
+    # iconos no pueden tener canal alfa.
+    remove_alpha: true
+    # Aparicion "dark" de iOS 18+: el sistema pone su fondo detras, asi que
+    # aqui va el arte sobre transparencia.
+    image_path_dark_transparent: tool/brand/icon_foreground.png
+    # Variante "tinted" de iOS 18+: exige una silueta monocroma.
+    desaturate_tinted_to_grayscale: true
+
+  web:
+    generate: true
+    image_path: tool/brand/icon_full_light.png
+    output_path: web
+    background_color: "#BAE6FD"
+    theme_color_light: "#BAE6FD"
+    theme_color_dark: "#0A1128"

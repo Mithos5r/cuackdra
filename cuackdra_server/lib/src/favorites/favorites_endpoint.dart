@@ -2,6 +2,7 @@ import 'package:serverpod/server.dart';
 
 import '../generated/protocol.dart';
 import '../shared/server_user_utils.dart';
+import '../shared/store_channels.dart';
 
 /// User-scoped favorites management.
 class FavoritesEndpoint extends Endpoint {
@@ -29,10 +30,19 @@ class FavoritesEndpoint extends Endpoint {
         session,
         Favorite(serverUserId: user.id!, productId: productId),
       );
-      return true;
     } else {
       await Favorite.db.deleteRow(session, existing);
-      return false;
     }
+
+    await session.messages.postMessage(
+      StoreChannels.user(user.id!),
+      StoreUpdate(
+        kind: StoreUpdateKind.favoriteChanged,
+        favoriteProductId: productId.toString(),
+        favoriteAdded: existing == null,
+      ),
+    );
+
+    return existing == null;
   }
 }

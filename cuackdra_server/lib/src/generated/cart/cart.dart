@@ -18,25 +18,28 @@ import '../profile/server_user.dart' as _i2j7teto;
 abstract class Cart implements _is.TableRow<int?>, _is.ProtocolSerialization {
   Cart._({
     this.id,
-    required this.serverUserId,
+    this.serverUserId,
     this.serverUser,
+    this.anonymousId,
   });
 
   factory Cart({
     int? id,
-    required int serverUserId,
+    int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   }) = _CartImpl;
 
   factory Cart.fromJson(Map<String, dynamic> jsonSerialization) {
     return Cart(
       id: jsonSerialization['id'] as int?,
-      serverUserId: jsonSerialization['serverUserId'] as int,
+      serverUserId: jsonSerialization['serverUserId'] as int?,
       serverUser: jsonSerialization['serverUser'] == null
           ? null
           : _ij3vv9tz.Protocol().deserialize<_i2j7teto.ServerUser>(
               jsonSerialization['serverUser'],
             ),
+      anonymousId: jsonSerialization['anonymousId'] as String?,
     );
   }
 
@@ -47,9 +50,11 @@ abstract class Cart implements _is.TableRow<int?>, _is.ProtocolSerialization {
   @override
   int? id;
 
-  int serverUserId;
+  int? serverUserId;
 
   _i2j7teto.ServerUser? serverUser;
+
+  String? anonymousId;
 
   @override
   _is.Table<int?> get table => t;
@@ -61,14 +66,16 @@ abstract class Cart implements _is.TableRow<int?>, _is.ProtocolSerialization {
     int? id,
     int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
       '__className__': 'Cart',
       if (id != null) 'id': id,
-      'serverUserId': serverUserId,
+      if (serverUserId != null) 'serverUserId': serverUserId,
       if (serverUser != null) 'serverUser': serverUser?.toJson(),
+      if (anonymousId != null) 'anonymousId': anonymousId,
     };
   }
 
@@ -77,8 +84,9 @@ abstract class Cart implements _is.TableRow<int?>, _is.ProtocolSerialization {
     return {
       '__className__': 'Cart',
       if (id != null) 'id': id,
-      'serverUserId': serverUserId,
+      if (serverUserId != null) 'serverUserId': serverUserId,
       if (serverUser != null) 'serverUser': serverUser?.toJsonForProtocol(),
+      if (anonymousId != null) 'anonymousId': anonymousId,
     };
   }
 
@@ -115,12 +123,14 @@ class _Undefined {}
 class _CartImpl extends Cart {
   _CartImpl({
     int? id,
-    required int serverUserId,
+    int? serverUserId,
     _i2j7teto.ServerUser? serverUser,
+    String? anonymousId,
   }) : super._(
          id: id,
          serverUserId: serverUserId,
          serverUser: serverUser,
+         anonymousId: anonymousId,
        );
 
   /// Returns a shallow copy of this [Cart]
@@ -129,15 +139,17 @@ class _CartImpl extends Cart {
   @override
   Cart copyWith({
     Object? id = _Undefined,
-    int? serverUserId,
+    Object? serverUserId = _Undefined,
     Object? serverUser = _Undefined,
+    Object? anonymousId = _Undefined,
   }) {
     return Cart(
       id: id is int? ? id : this.id,
-      serverUserId: serverUserId ?? this.serverUserId,
+      serverUserId: serverUserId is int? ? serverUserId : this.serverUserId,
       serverUser: serverUser is _i2j7teto.ServerUser?
           ? serverUser
           : this.serverUser?.copyWith(),
+      anonymousId: anonymousId is String? ? anonymousId : this.anonymousId,
     );
   }
 }
@@ -145,8 +157,13 @@ class _CartImpl extends Cart {
 class CartUpdateTable extends _is.UpdateTable<CartTable> {
   CartUpdateTable(super.table);
 
-  _is.ColumnValue<int, int> serverUserId(int value) => _is.ColumnValue(
+  _is.ColumnValue<int, int> serverUserId(int? value) => _is.ColumnValue(
     table.serverUserId,
+    value,
+  );
+
+  _is.ColumnValue<String, String> anonymousId(String? value) => _is.ColumnValue(
+    table.anonymousId,
     value,
   );
 }
@@ -158,6 +175,10 @@ class CartTable extends _is.Table<int?> {
       'serverUserId',
       this,
     );
+    anonymousId = _is.ColumnString(
+      'anonymousId',
+      this,
+    );
   }
 
   late final CartUpdateTable updateTable;
@@ -165,6 +186,8 @@ class CartTable extends _is.Table<int?> {
   late final _is.ColumnInt serverUserId;
 
   _i2j7teto.ServerUserTable? _serverUser;
+
+  late final _is.ColumnString anonymousId;
 
   _i2j7teto.ServerUserTable get serverUser {
     if (_serverUser != null) return _serverUser!;
@@ -183,6 +206,7 @@ class CartTable extends _is.Table<int?> {
   List<_is.Column> get columns => [
     id,
     serverUserId,
+    anonymousId,
   ];
 
   @override
@@ -231,6 +255,8 @@ class CartRepository {
   const CartRepository._();
 
   final attachRow = const CartAttachRowRepository._();
+
+  final detachRow = const CartDetachRowRepository._();
 
   /// Returns a list of [Cart]s matching the given query parameters.
   ///
@@ -649,6 +675,32 @@ class CartAttachRowRepository {
     }
 
     var $cart = cart.copyWith(serverUserId: serverUser.id);
+    await session.db.updateRow<Cart>(
+      $cart,
+      columns: [Cart.t.serverUserId],
+      transaction: transaction,
+    );
+  }
+}
+
+class CartDetachRowRepository {
+  const CartDetachRowRepository._();
+
+  /// Detaches the relation between this [Cart] and the [ServerUser] set in `serverUser`
+  /// by setting the [Cart]'s foreign key `serverUserId` to `null`.
+  ///
+  /// This removes the association between the two models without deleting
+  /// the related record.
+  Future<void> serverUser(
+    _is.DatabaseSession session,
+    Cart cart, {
+    _is.Transaction? transaction,
+  }) async {
+    if (cart.id == null) {
+      throw ArgumentError.notNull('cart.id');
+    }
+
+    var $cart = cart.copyWith(serverUserId: null);
     await session.db.updateRow<Cart>(
       $cart,
       columns: [Cart.t.serverUserId],

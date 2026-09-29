@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
-import '../../data/repositories/app_repository.dart';
-import '../../domain/pdp_domain.dart';
+import '../../core/utils/format.dart';
 import '../../l10n/app_localizations.dart';
-import '../commons/widgets/color_tint.dart';
-import '../commons/widgets/cuackdra_image.dart';
+import '../cart/riverpod/cart_provider.dart';
+import '../commons/widgets/error_state.dart';
 import 'riverpod/pdp_provider.dart';
 import 'section/product_info_section.dart';
 import 'section/viewer_3d_section.dart';
+import 'section/widgets/pdp_hero_sliver.dart';
+import 'section/widgets/sticky_cta_bar.dart';
 
 class PdpContent extends ConsumerWidget {
   final String productId;
@@ -71,21 +73,32 @@ class PdpContent extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref
-          .read(appRepositoryProvider)
-          .addToCart(productId, ref.read(pdpQuantityProvider(productId)));
+      await addToCartProduct(
+        ref,
+        productId,
+        ref.read(pdpQuantityProvider(productId)),
+      );
       messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.errorLoadingContent)),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
     }
   }
 
-  void _onBuyNow(BuildContext context) {
+  Future<void> _onBuyNow(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.goToCheckout)));
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await addToCartProduct(
+        ref,
+        productId,
+        ref.read(pdpQuantityProvider(productId)),
+      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
+      if (!context.mounted) return;
+      context.push(AppRoutes.cart);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
+    }
   }
 
   @override
@@ -101,37 +114,8 @@ class PdpContent extends ConsumerWidget {
       backgroundColor: AppColors.background,
       body: asyncDomain.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.cloud_off,
-                  color: AppColors.textMuted,
-                  size: 48,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.errorLoadingContent,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () =>
-                      ref.invalidate(pdpProductProvider(productId)),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryContainer,
-                    foregroundColor: AppColors.textPrimary,
-                  ),
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.retry),
-                ),
-              ],
-            ),
-          ),
+        error: (_, _) => ErrorState(
+          onRetry: () => ref.invalidate(pdpProductProvider(productId)),
         ),
         data: (value) => value == null
             ? Center(
@@ -151,13 +135,14 @@ class PdpContent extends ConsumerWidget {
                         icon: const Icon(Icons.share_outlined),
                         tooltip: l10n.share,
                         onPressed: () {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(l10n.share)));
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(l10n.share)));
                         },
                       ),
                     ],
                   ),
-                  _HeroSliver(
+                  PdpHeroSliver(
                     domain: value,
                     onOpenViewer: () => _openViewer(context),
                   ),
@@ -167,210 +152,12 @@ class PdpContent extends ConsumerWidget {
               ),
       ),
       bottomNavigationBar: domain != null
-          ? _StickyCtaBar(
-              total: (domain.product.price * quantity).toStringAsFixed(2),
+          ? StickyCtaBar(
+              total: formatPrice(domain.product.price * quantity),
               onAdd: () => _onAddToCart(context, ref),
-              onBuy: () => _onBuyNow(context),
+              onBuy: () => _onBuyNow(context, ref),
             )
-          : (isLoading
-              ? null
-              : const _DisabledCtaBar()),
-    );
-  }
-}
-
-class _HeroSliver extends ConsumerWidget {
-  final PdpContentDomain domain;
-  final VoidCallback onOpenViewer;
-
-  const _HeroSliver({required this.domain, required this.onOpenViewer});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final product = domain.product;
-
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: GestureDetector(
-          onTap: onOpenViewer,
-          child: Container(
-            height: 320,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  ProductTint.parse(product.tintColorHex),
-                  ProductTint.parse(product.tintColorHex)
-                      .withValues(alpha: 0.6),
-                ],
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: CuackdraImage(product.imageUrl, fit: BoxFit.contain),
-                  ),
-                ),
-                Align(
-                  alignment: .bottomCenter,
-                  child: Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.textPrimary,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: AppTheme.elevatedShadow,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.threed_rotation,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.viewer360Label,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: AlignmentGeometry.topLeft,
-                  child: Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.babyPink,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      l10n.editionLimited,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.tertiary,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-                if (product.serialNumber?.toString() case final serialNumber?
-                    when serialNumber.isNotEmpty)
-                  Align(
-                    alignment: AlignmentGeometry.topRight,
-                    child: Container(
-                      margin: const EdgeInsets.all(16),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        l10n.serialBadge(
-                          serialNumber.padLeft(3, '0'),
-                          product.totalEdition ?? 0,
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DisabledCtaBar extends StatelessWidget {
-  const _DisabledCtaBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink();
-  }
-}
-
-class _StickyCtaBar extends StatelessWidget {
-  final String total;
-  final VoidCallback onAdd;
-  final VoidCallback onBuy;
-
-  const _StickyCtaBar({
-    required this.total,
-    required this.onAdd,
-    required this.onBuy,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        boxShadow: AppTheme.elevatedShadow,
-        border: Border(top: BorderSide(color: AppColors.warmBorder)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: onAdd,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.textPrimary,
-                    side: const BorderSide(color: AppColors.warmBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(l10n.add),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: FilledButton(
-                  onPressed: onBuy,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryContainer,
-                    foregroundColor: AppColors.textPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(l10n.buyNowWithPrice('\$$total')),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+          : (isLoading ? null : const SizedBox.shrink()),
     );
   }
 }

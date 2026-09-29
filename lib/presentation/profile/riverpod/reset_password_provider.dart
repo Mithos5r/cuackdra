@@ -47,10 +47,7 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
         loading: false,
       );
     } catch (e) {
-      state = state.copyWith(
-        loading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(loading: false, error: e.toString());
     }
   }
 
@@ -67,16 +64,10 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
         resetTokenId: tokenId,
         code: code,
       );
-      await _repo.resetPassword(
-        token: finishToken,
-        newPassword: newPassword,
-      );
+      await _repo.resetPassword(token: finishToken, newPassword: newPassword);
       state = state.copyWith(step: ResetStep.done, loading: false);
     } catch (e) {
-      state = state.copyWith(
-        loading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(loading: false, error: e.toString());
     }
   }
 
@@ -84,6 +75,7 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
 }
 
 final resetPasswordProvider =
-    StateNotifierProvider.autoDispose<ResetPasswordNotifier, ResetPasswordState>(
-  (ref) => ResetPasswordNotifier(ref.read(appRepositoryProvider)),
-);
+    StateNotifierProvider.autoDispose<
+      ResetPasswordNotifier,
+      ResetPasswordState
+    >((ref) => ResetPasswordNotifier(ref.read(appRepositoryProvider)));

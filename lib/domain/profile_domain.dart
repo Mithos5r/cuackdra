@@ -8,6 +8,7 @@ class UserProfile {
   final int ordersMade;
   final bool isAuthenticated;
   final String? avatarUrl;
+  final DateTime? lastPasswordUpdate;
 
   const UserProfile({
     required this.name,
@@ -19,6 +20,7 @@ class UserProfile {
     required this.ordersMade,
     required this.isAuthenticated,
     this.avatarUrl,
+    this.lastPasswordUpdate,
   });
 }
 

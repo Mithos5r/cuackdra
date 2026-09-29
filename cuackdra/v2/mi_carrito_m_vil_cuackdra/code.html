@@ -1,0 +1,516 @@
+<!DOCTYPE html><html lang="es" style=""><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9ff;
+      }
+      body {
+        overscroll-behavior: none;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#735c00",
+            "primary-container": "#facc15",
+            "on-primary-container": "#6c5700",
+            "primary-fixed": "#ffe083",
+            "primary-fixed-dim": "#eec200",
+            "secondary": "#2b6193",
+            "secondary-container": "#93c5fd",
+            "on-secondary-container": "#145283",
+            "tertiary": "#765469",
+            "tertiary-container": "#f0c5de",
+            "on-tertiary-container": "#714f64",
+            "tertiary-fixed": "#ffd8ed",
+            "surface": "#f9f9ff",
+            "surface-dim": "#cfdaf2",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "surface-container": "#e7eeff",
+            "surface-container-high": "#dee8ff",
+            "surface-container-highest": "#d8e3fb",
+            "on-surface": "#111c2d",
+            "on-surface-variant": "#4d4632",
+            "outline": "#7f7660",
+            "outline-variant": "#d1c6ab",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "screen-gutter-mobile": "1rem",
+            "space-xs": "0.5rem",
+            "space-sm": "0.75rem",
+            "space-md": "1rem",
+            "space-lg": "1.25rem",
+            "space-xl": "1.5rem"
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen">
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 w-full z-40 pt-safe bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] border-b border-surface-container">
+    <div class="h-16 px-screen-gutter-mobile flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()">
+          <span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span>
+        </button>
+        <div class="flex items-center gap-2">
+          
+          <div>
+            <h1 class="text-[18px] font-bold text-on-surface leading-tight">Mi Carrito</h1>
+            <span class="text-[11px] text-on-surface-variant font-medium">Estanque de compras</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-2">
+        <span class="bg-primary-container text-on-primary-container text-[12px] font-extrabold px-3 py-1 rounded-full shadow-sm">
+          2 patitos
+        </span>
+        <button class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-outline hover:text-error transition-colors" title="Vaciar carrito" onclick="clearCartAlert()">
+          <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content Area -->
+  <main class="flex flex-col relative w-full pt-20 pb-44 min-h-screen">
+    <div class="flex flex-col w-full px-screen-gutter-mobile gap-4">
+
+      <!-- Free Shipping Progress Tracker Banner -->
+      <section class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-surface-container-low flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-secondary-container/40 text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+            </div>
+            <span class="text-[13px] font-bold text-on-surface">¡Tienes Envío Express Gratis! 🦆</span>
+          </div>
+          <span class="text-[11px] font-extrabold text-secondary bg-secondary-container/30 px-2 py-0.5 rounded-full">Alcanzado</span>
+        </div>
+        <div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden p-0.5">
+          <div class="h-full bg-primary-container rounded-full w-full shadow-[0_0_8px_rgba(250,204,21,0.5)]"></div>
+        </div>
+        <p class="text-[11px] text-on-surface-variant">Tu pedido supera los $25.00. Recibirás tu caja hermética perfumada sin costo de envío.</p>
+      </section>
+
+      <!-- Cart Items List -->
+      <section class="flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[12px] font-bold tracking-wider uppercase text-on-surface-variant">Artículos seleccionados</span>
+          
+        </div>
+
+        <!-- Item 1: Pato Pirata Barbanegra -->
+        <article class="bg-surface-container-lowest rounded-3xl p-3.5 shadow-sm border border-surface-container-low flex flex-col gap-3 relative" id="cart-item-1">
+          <div class="flex gap-3.5">
+            <!-- Duck Image Thumbnail with Pastel Aura -->
+            <div class="relative w-24 h-24 rounded-2xl bg-tertiary-container/35 p-1.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM1jS0rwBR20nMJBui7GE6WUqx1kjwz3YexdtPY3h9pRyynIlVL1fPklWTijO9jwG7LrDxBbrmmLzMQRTyc1009Xj9mzk-X5BTx1WbqPPQf00BGtr6yqlPtwXgd-XnMNmuLMVqz4BG5bDGh96-IKyjueBQQNTp-3AnQxkK6_ujzOPw_ukHAOvk_IGLvj6qqSRaLUrNr1w2hW-BArzND35pL6j0xPYj02OZZjoTPy_0gE9f8CMioSnj" alt="Pato Pirata Barbanegra" class="w-full h-full object-contain drop-shadow-sm">
+              <span class="absolute top-1 left-1 bg-surface-container-lowest/90 backdrop-blur-xs text-[9px] font-extrabold px-1.5 py-0.5 rounded-full text-on-surface">Serie Corsarios</span>
+            </div>
+
+            <!-- Item Info & Attributes -->
+            <div class="flex flex-col justify-between flex-1 min-w-0">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h3 class="text-[15px] font-bold text-on-surface leading-snug truncate">Pato Pirata Barbanegra</h3>
+                  <button class="text-outline hover:text-error p-1 -mr-1 transition-colors" onclick="removeItem('cart-item-1', 12.99, 20)">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+                <p class="text-[11px] text-on-surface-variant line-clamp-1 mt-0.5">Con espada y parche bordado • Vinilo suave</p>
+                <div class="inline-flex items-center gap-1 bg-primary-container/30 text-on-primary-container px-2 py-0.5 rounded-full mt-1.5">
+                  <span class="material-symbols-outlined text-[12px]">savings</span>
+                  <span class="text-[10px] font-bold">+20 Cuacks</span>
+                </div>
+              </div>
+
+              <!-- Price & Stepper Row -->
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[16px] font-extrabold text-on-surface">$12.99</span>
+                <div class="flex items-center bg-surface-container-low rounded-full p-0.5 shadow-inner">
+                  <button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold text-[14px] shadow-xs active:scale-90 transition-transform" onclick="updateQty('qty-1', -1, 12.99, 20)">-</button>
+                  <span class="w-7 text-center text-[13px] font-bold text-on-surface select-none" id="qty-1">1</span>
+                  <button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold text-[14px] shadow-xs active:scale-90 transition-transform" onclick="updateQty('qty-1', 1, 12.99, 20)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Item 2: Pato Rubber Duck Debugger -->
+        <article class="bg-surface-container-lowest rounded-3xl p-3.5 shadow-sm border border-surface-container-low flex flex-col gap-3 relative" id="cart-item-2">
+          <div class="flex gap-3.5">
+            <!-- Duck Image Thumbnail with Pastel Aura -->
+            <div class="relative w-24 h-24 rounded-2xl bg-secondary-container/35 p-1.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuANAyRnSzfM8P0OICFqXkRdi6E2D_-zs8fIJijBTXY37QlXh-52g-r4MrBg1M6VQV16rHtBSkIpi0i9658N_PluGrUQbmhPXAkQ7LTiOnPCgJd5Vv5tquMqhk8Cly7n5dG8MNFs0bBJnrztlPilCJftDN9SgVDaTd55rnu6ENKy7-LgjJ_nYOJ7Q4kAONyFb1DIEPXMzebV6odLgsHcCBiN6fK-rXnDaBmAQcVyC1HUY3Sht7kKc711" alt="Pato Rubber Duck Debugger" class="w-full h-full object-contain drop-shadow-sm">
+              <span class="absolute top-1 left-1 bg-surface-container-lowest/90 backdrop-blur-xs text-[9px] font-extrabold px-1.5 py-0.5 rounded-full text-on-surface">Serie Dev</span>
+            </div>
+
+            <!-- Item Info & Attributes -->
+            <div class="flex flex-col justify-between flex-1 min-w-0">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h3 class="text-[15px] font-bold text-on-surface leading-snug truncate">Rubber Duck Debugger</h3>
+                  <button class="text-outline hover:text-error p-1 -mr-1 transition-colors" onclick="removeItem('cart-item-2', 14.99, 25)">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                  </button>
+                </div>
+                <p class="text-[11px] text-on-surface-variant line-clamp-1 mt-0.5">Gafas de programador • Aroma a vainilla</p>
+                <div class="inline-flex items-center gap-1 bg-primary-container/30 text-on-primary-container px-2 py-0.5 rounded-full mt-1.5">
+                  <span class="material-symbols-outlined text-[12px]">savings</span>
+                  <span class="text-[10px] font-bold">+25 Cuacks</span>
+                </div>
+              </div>
+
+              <!-- Price & Stepper Row -->
+              <div class="flex items-center justify-between pt-1">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-[16px] font-extrabold text-on-surface">$14.99</span>
+                  <span class="text-[11px] text-outline line-through">$17.00</span>
+                </div>
+                <div class="flex items-center bg-surface-container-low rounded-full p-0.5 shadow-inner">
+                  <button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold text-[14px] shadow-xs active:scale-90 transition-transform" onclick="updateQty('qty-2', -1, 14.99, 25)">-</button>
+                  <span class="w-7 text-center text-[13px] font-bold text-on-surface select-none" id="qty-2">1</span>
+                  <button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center font-bold text-[14px] shadow-xs active:scale-90 transition-transform" onclick="updateQty('qty-2', 1, 14.99, 25)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Promo Code & Cuacks Redemption Accordion -->
+      <section class="bg-surface-container-lowest rounded-2xl p-3.5 shadow-sm border border-surface-container-low flex flex-col gap-3">
+        <!-- Cuack Club Points Redemption Toggle -->
+        <div class="flex items-center justify-between pb-2 border-b border-surface-container-low">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full bg-primary-container/30 text-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">toll</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[13px] font-bold text-on-surface">Usar Cuacks Club</span>
+              <span class="text-[11px] text-on-surface-variant">Tienes <strong class="text-primary font-bold">450 Cuacks</strong> disponibles</span>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="cuacks-toggle" class="sr-only peer" onchange="toggleCuackDiscount()">
+            <div class="w-11 h-6 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+          </label>
+        </div>
+
+        <!-- Coupon Input Box -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-2.5 text-outline text-[18px]">confirmation_number</span>
+            <input type="text" id="coupon-code" placeholder="Código de descuento (ej. CUACK10)" class="w-full bg-surface-container-low text-on-surface text-[12px] font-medium pl-9 pr-3 py-2.5 rounded-full focus:outline-none placeholder:text-outline uppercase">
+          </div>
+          <button class="bg-secondary-container text-on-secondary-container text-[12px] font-bold px-4 py-2.5 rounded-full hover:bg-secondary transition-colors hover:text-white active:scale-95 shadow-xs" onclick="applyCoupon()">
+            Aplicar
+          </button>
+        </div>
+        <div id="coupon-applied-msg" class="hidden text-[11px] font-bold text-secondary flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">check_circle</span>
+          <span class="">Cupón <span id="coupon-name"></span> aplicado: -10% de descuento</span>
+        </div>
+      </section>
+
+      <!-- Upsell / "Completa tu Nido" Recommended Accessories Strip -->
+      <section class="flex flex-col gap-2.5 pt-1">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[12px] font-bold text-on-surface">Completa tu estanque con accesorios</span>
+          <span class="text-[11px] text-secondary font-semibold">Recomendados</span>
+        </div>
+        <div class="flex gap-2.5 overflow-x-auto no-scrollbar py-1">
+          <!-- Accessory 1: Jabón burbujas vainilla -->
+          <div class="min-w-[200px] max-w-[200px] bg-surface-container-lowest rounded-2xl p-2.5 shadow-sm border border-surface-container-low flex items-center gap-2.5 shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-primary-fixed/30 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-primary text-[22px]">soap</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-[12px] font-bold text-on-surface truncate">Burbujas Eco Vainilla</span>
+              <span class="text-[11px] text-on-surface-variant font-semibold">$3.50</span>
+            </div>
+            <button class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[16px] shadow-xs active:scale-90 transition-transform" onclick="addAccessory('Burbujas Eco Vainilla', 3.50, 5)">
+              +
+            </button>
+          </div>
+
+          <!-- Accessory 2: Mini salvavidas inflable -->
+          <div class="min-w-[200px] max-w-[200px] bg-surface-container-lowest rounded-2xl p-2.5 shadow-sm border border-surface-container-low flex items-center gap-2.5 shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-secondary-container/30 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-secondary text-[22px]">adjust</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-[12px] font-bold text-on-surface truncate">Flotador Mini Cisne</span>
+              <span class="text-[11px] text-on-surface-variant font-semibold">$4.20</span>
+            </div>
+            <button class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[16px] shadow-xs active:scale-90 transition-transform" onclick="addAccessory('Flotador Mini Cisne', 4.20, 8)">
+              +
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Financial Order Breakdown -->
+      <section class="bg-surface-container-lowest rounded-3xl p-4 shadow-sm border border-surface-container-low flex flex-col gap-2.5">
+        <h3 class="text-[14px] font-bold text-on-surface">Resumen de la orden</h3>
+        
+        <div class="flex justify-between text-[13px] text-on-surface-variant">
+          <span class="">Subtotal (<span id="summary-item-count" class="">2</span> productos)</span>
+          <span class="font-semibold text-on-surface" id="summary-subtotal">$27.98</span>
+        </div>
+
+        <div class="flex justify-between text-[13px] text-on-surface-variant">
+          <span class="flex items-center gap-1">
+            <span class="">Envío Express Cuack</span>
+            <span class="material-symbols-outlined text-[14px] text-secondary">info</span>
+          </span>
+          <span class="font-bold text-secondary">GRATIS</span>
+        </div>
+
+        <div id="cuack-discount-row" class="hidden justify-between text-[13px] text-primary font-bold">
+          <span class="">Descuento Cuacks Club (100 CP)</span>
+          <span class="">-$2.00</span>
+        </div>
+
+        <div id="coupon-discount-row" class="hidden justify-between text-[13px] text-secondary font-bold">
+          <span class="">Descuento Código Promocional (10%)</span>
+          <span id="coupon-discount-amount" class="">-$2.80</span>
+        </div>
+
+        <div class="border-t border-surface-container-low my-1"></div>
+
+        <div class="flex justify-between items-baseline">
+          <div class="flex flex-col">
+            <span class="text-[15px] font-extrabold text-on-surface">Total estimado</span>
+            <span class="text-[10px] text-on-surface-variant">Impuestos y tasas ecológicas incluidas</span>
+          </div>
+          <span class="text-[22px] font-extrabold text-on-surface" id="summary-total">$27.98</span>
+        </div>
+
+        <!-- Loyalty Points to Earn Summary -->
+        <div class="bg-surface-container-low rounded-2xl p-2.5 flex items-center justify-between mt-1">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-[18px]">stars</span>
+            <span class="text-[11px] font-medium text-on-surface">Puntos que sumarás a tu cuenta:</span>
+          </div>
+          <span class="text-[12px] font-extrabold text-primary" id="summary-cuacks">+45 Cuacks</span>
+        </div>
+      </section>
+
+      <!-- Trust Badges Strip -->
+      <section class="grid grid-cols-3 gap-2 py-1 text-center">
+        <div class="flex flex-col items-center gap-1 p-2 bg-surface-container-low/60 rounded-2xl">
+          <span class="material-symbols-outlined text-secondary text-[20px]">verified_user</span>
+          <span class="text-[10px] font-bold text-on-surface">Pago Seguro SSL</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 p-2 bg-surface-container-low/60 rounded-2xl">
+          <span class="material-symbols-outlined text-secondary text-[20px]">package_2</span>
+          <span class="text-[10px] font-bold text-on-surface">Caja Hermética Eco</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 p-2 bg-surface-container-low/60 rounded-2xl">
+          <span class="material-symbols-outlined text-secondary text-[20px]">undo</span>
+          <span class="text-[10px] font-bold text-on-surface">30 Días Garantía</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Checkout Bar (Protected for single thumb usage) -->
+  <aside class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-xl border-t border-surface-container-low px-screen-gutter-mobile py-3.5 pb-safe shadow-[0_-8px_24px_rgba(0,0,0,0.06)]">
+    <div class="flex items-center justify-between gap-4 max-w-md mx-auto">
+      <div class="flex flex-col min-w-0">
+        <span class="text-[11px] text-on-surface-variant font-medium">Total a pagar</span>
+        <span class="text-[20px] font-extrabold text-on-surface leading-tight" id="sticky-total">$27.98</span>
+      </div>
+      <button class="flex-1 min-h-[48px] bg-primary-container text-on-primary-fixed hover:bg-primary-fixed-dim rounded-full font-bold text-[15px] flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all" onclick="proceedToCheckout()">
+        <span class="">Tramitar Pedido</span>
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification System -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface text-[13px] font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span class="material-symbols-outlined text-primary-container text-[18px]">info</span>
+    <span id="toast-msg" class="">Notificación</span>
+  </div>
+
+  <script>
+    // State management for Cart calculations
+    let cart = {
+      items: [
+        { id: 'cart-item-1', name: 'Pato Pirata Barbanegra', price: 12.99, qty: 1, cuacks: 20 },
+        { id: 'cart-item-2', name: 'Rubber Duck Debugger', price: 14.99, qty: 1, cuacks: 25 }
+      ],
+      cuacksApplied: false,
+      couponApplied: false,
+      couponDiscountRate: 0.10
+    };
+
+    function recalculate() {
+      let subtotal = 0;
+      let totalQty = 0;
+      let totalCuacks = 0;
+
+      cart.items.forEach(item => {
+        subtotal += item.price * item.qty;
+        totalQty += item.qty;
+        totalCuacks += item.cuacks * item.qty;
+      });
+
+      let discounts = 0;
+      if (cart.cuacksApplied) {
+        discounts += 2.00;
+        document.getElementById('cuack-discount-row').classList.remove('hidden');
+        document.getElementById('cuack-discount-row').classList.add('flex');
+      } else {
+        document.getElementById('cuack-discount-row').classList.remove('flex');
+        document.getElementById('cuack-discount-row').classList.add('hidden');
+      }
+
+      if (cart.couponApplied) {
+        const couponVal = subtotal * cart.couponDiscountRate;
+        discounts += couponVal;
+        document.getElementById('coupon-discount-row').classList.remove('hidden');
+        document.getElementById('coupon-discount-row').classList.add('flex');
+        document.getElementById('coupon-discount-amount').textContent = `-$${couponVal.toFixed(2)}`;
+      } else {
+        document.getElementById('coupon-discount-row').classList.remove('flex');
+        document.getElementById('coupon-discount-row').classList.add('hidden');
+      }
+
+      let total = Math.max(0, subtotal - discounts);
+
+      // DOM Updates
+      document.getElementById('summary-item-count').textContent = totalQty;
+      document.getElementById('summary-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('summary-total').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('sticky-total').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('summary-cuacks').textContent = `+${totalCuacks} Cuacks`;
+    }
+
+    function updateQty(elementId, delta, price, cuackPoints) {
+      const el = document.getElementById(elementId);
+      let currentVal = parseInt(el.textContent);
+      let newVal = currentVal + delta;
+      if (newVal >= 1) {
+        el.textContent = newVal;
+        if (elementId === 'qty-1') cart.items[0].qty = newVal;
+        if (elementId === 'qty-2') cart.items[1].qty = newVal;
+        recalculate();
+      }
+    }
+
+    function removeItem(articleId, price, cuackPoints) {
+      const el = document.getElementById(articleId);
+      if (el) {
+        el.style.transition = 'all 0.3s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.9)';
+        setTimeout(() => {
+          el.remove();
+          cart.items = cart.items.filter(i => i.id !== articleId);
+          recalculate();
+          showToast('Artículo eliminado del estanque');
+        }, 300);
+      }
+    }
+
+    function toggleCuackDiscount() {
+      const toggle = document.getElementById('cuacks-toggle');
+      cart.cuacksApplied = toggle.checked;
+      recalculate();
+      if (toggle.checked) {
+        showToast('¡Se aplicaron -$2.00 usando tus Cuacks!');
+      }
+    }
+
+    function applyCoupon() {
+      const codeInput = document.getElementById('coupon-code');
+      const val = codeInput.value.trim().toUpperCase();
+      if (val === 'CUACK10' || val === 'PATO10') {
+        cart.couponApplied = true;
+        document.getElementById('coupon-name').textContent = val;
+        document.getElementById('coupon-applied-msg').classList.remove('hidden');
+        recalculate();
+        showToast('¡Cupón del 10% de descuento aplicado!');
+      } else if (val.length === 0) {
+        showToast('Ingresa un código de cupón válido');
+      } else {
+        showToast('Código no válido o expirado');
+      }
+    }
+
+    function addAccessory(name, price, cuacks) {
+      showToast(`¡Añadido ${name} a tu estanque!`);
+      cart.items.push({
+        id: 'acc-' + Date.now(),
+        name: name,
+        price: price,
+        qty: 1,
+        cuacks: cuacks
+      });
+      recalculate();
+    }
+
+    function clearCartAlert() {
+      showToast('Tu carrito ha sido limpiado');
+      document.querySelectorAll('article').forEach(a => a.remove());
+      cart.items = [];
+      recalculate();
+    }
+
+    function proceedToCheckout() {
+      showToast('🦆 Conectando con pasarela segura de pago...');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+  </script>
+
+
+
+</body></html>

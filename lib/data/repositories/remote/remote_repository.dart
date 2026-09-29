@@ -4,13 +4,23 @@ import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart'
     hide UserProfile;
+import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
+    show EmailAccountLoginException, EmailAccountRequestException;
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 
+import '../../../domain/cart_domain.dart';
+import '../../../domain/password_change_exception.dart';
 import '../../../domain/home_domain.dart';
+import '../../../domain/order_domain.dart';
 import '../../../domain/pdp_domain.dart';
 import '../../../domain/product.dart';
 import '../../../domain/profile_domain.dart';
 import '../../../domain/search_domain.dart';
+import '../../../domain/session_required_exception.dart';
+import '../../../domain/store_event.dart';
+import '../../../core/config/demo_account.dart';
+import '../../../core/session/guest_cart_id.dart';
+import '../../../core/utils/server_asset.dart';
 import '../../mock_data.dart';
 import '../app_repository.dart';
 
@@ -18,13 +28,41 @@ import '../app_repository.dart';
 /// `cuackdra_client`. Se construye con [RemoteAppRepository.initialize] desde
 /// `main()` (modo `--dart-define=MOCK=false`).
 class RemoteAppRepository implements AppRepository {
-  RemoteAppRepository._(this._client, this._authSessionManager);
+  RemoteAppRepository._(
+    this._client,
+    this._authSessionManager,
+    this._guestCartId,
+  );
 
   final cuackdra.Client _client;
   final FlutterAuthSessionManager _authSessionManager;
+  GuestCartId _guestCartId;
+
+  /// Petición `getCart` en vuelo para el carrito de invitado: las llamadas
+  /// concurrentes comparten la misma futura por [anonymousId] para no lanzar
+  /// resoluciones/creaciones paralelas del mismo carrito en el servidor.
+  Future<cuackdra.CartView>? _inflightGuestCart;
+  String? _inflightGuestCartId;
 
   final StreamController<bool> _authController =
       StreamController<bool>.broadcast();
+
+  /// Bandera de sesión "pendiente de confirmar": la señal `true` no se emite
+  /// hasta que el carrito de invitado esté migrado, para que los providers que
+  /// observan [authStateChanges] recarguen con el carrito ya fusionado.
+  bool _authEmitPending = false;
+
+  /// Redifusión de los eventos del servidor hacia la app (broadcast para que
+  /// la capa de presentación pueda suscribirse sin reabrir streams).
+  final StreamController<StoreEvent> _storeEventsController =
+      StreamController<StoreEvent>.broadcast();
+
+  /// Canal público de catálogo (siempre activo, no requiere sesión). Se
+  /// suscribe en [initialize] y vive mientras el client; el repositorio es de
+  /// vida completa, así que la suscripción no necesita cancelación explícita.
+  ///
+  /// Canal del usuario actual (favoritos/pedidos propios): solo con sesión.
+  StreamSubscription<cuackdra.StoreUpdate>? _userEventsSub;
 
   /// Construye el client junto con el gestor de sesión Flutter, lo conecta al
   /// servidor configurado y restaura la sesión persistida.
@@ -36,15 +74,69 @@ class RemoteAppRepository implements AppRepository {
     final connectivityMonitor = FlutterConnectivityMonitor();
     client.connectivityMonitor = connectivityMonitor;
 
-    final repository = RemoteAppRepository._(client, authSessionManager);
+    final guestCartId = await GuestCartId.load();
+    final repository = RemoteAppRepository._(
+      client,
+      authSessionManager,
+      guestCartId,
+    );
     authSessionManager.authInfoListenable.addListener(() {
-      repository._authController.add(authSessionManager.isAuthenticated);
+      repository._onAuthSessionChanged();
     });
+
+    // Canal público de catálogo. Best-effort: si la conexión falla o el stream
+    // muere, la app sigue funcionando con los providers que ya están poblados.
+    client.storeEvents
+        .watchCatalog()
+        .listen(repository._publishStoreUpdate, onError: (_) {});
 
     // Restaura y valida la sesión persistida (best-effort: sin red devuelve
     // false sin expulsar al usuario).
     await authSessionManager.initialize();
+    repository._syncUserEventsSubscription();
+    await repository._flushAuthEmit();
     return repository;
+  }
+
+  /// Reacciona a los cambios del session manager. La señal `true` queda
+  /// retenida hasta que [flushAuthEmit] la confirme (tras migrar el carrito);
+  /// la señal `false` (logout) se emite de inmediato.
+  void _onAuthSessionChanged() {
+    if (_authSessionManager.isAuthenticated) {
+      _authEmitPending = true;
+    } else {
+      _authEmitPending = false;
+      _authController.add(false);
+    }
+    _syncUserEventsSubscription();
+  }
+
+  /// Mantiene la suscripción al canal del usuario alineada con la sesión: se
+  /// abre cuando hay sesión y se cierra cuando no. Idempotente.
+  void _syncUserEventsSubscription() {
+    final authenticated = _authSessionManager.isAuthenticated;
+    if (authenticated && _userEventsSub == null) {
+      _userEventsSub = _client.storeEvents
+          .watchMyUpdates()
+          .listen(_publishStoreUpdate, onError: (_) {});
+    } else if (!authenticated) {
+      _userEventsSub?.cancel();
+      _userEventsSub = null;
+    }
+  }
+
+  /// Traduce un `StoreUpdate` del client al modelo de dominio y lo difunde.
+  void _publishStoreUpdate(cuackdra.StoreUpdate update) {
+    _storeEventsController.add(storeUpdateToEvent(update));
+  }
+
+  /// Confirma una señal de sesión `true` pendiente. La llama el flujo de login
+  /// después de [mergeGuestCart].
+  Future<void> _flushAuthEmit() async {
+    if (_authEmitPending) {
+      _authEmitPending = false;
+      _authController.add(true);
+    }
   }
 
   cuackdra.Client get client => _client;
@@ -56,10 +148,18 @@ class RemoteAppRepository implements AppRepository {
   Stream<bool> get authStateChanges => _authController.stream;
 
   @override
+  Stream<StoreEvent> get storeEvents => _storeEventsController.stream;
+
+  @override
   Future<void> signInAsGuest() async {
-    throw UnsupportedError(
-      'Modo real: inicia sesión con cuentas del servidor.',
-    );
+    // En modo real "Invitado" entra en la cuenta demo sembrada por
+    // `admin.seed()` con datos inventados, migrando el carrito del UUID.
+    final success = await login(DemoAccount.email, DemoAccount.password);
+    if (!success) {
+      throw StateError(
+        'Cuenta demo no disponible: ejecuta la tarea de seed en el servidor.',
+      );
+    }
   }
 
   @override
@@ -73,19 +173,30 @@ class RemoteAppRepository implements AppRepository {
       accessToken: null,
     );
     await _client.auth.updateSignedInUser(authSuccess);
+    await _mergeGuestCart();
+    await _flushAuthEmit();
   }
 
   @override
   Future<void> signOut() async {
+    // Renueva el UUID anónimo ANTES de revocar la sesión: cuando el session
+    // manager emita `false`, los providers recargarán con el carrito de
+    // invitado ya renovado (el anterior quedó huérfano tras el merge).
+    _guestCartId = await GuestCartId.reset();
     await _client.auth.signOutDevice();
   }
 
   @override
   Future<bool> login(String email, String password) async {
-    await _client.cuackAuth.login(email: email, password: password);
+    final authSuccess = await _client.cuackAuth.login(
+      email: email,
+      password: password,
+    );
+    await _client.auth.updateSignedInUser(authSuccess);
     final isNowAuthenticated = _authSessionManager.isAuthenticated;
     if (isNowAuthenticated) {
-      _authController.add(true);
+      await _mergeGuestCart();
+      await _flushAuthEmit();
     }
     return isNowAuthenticated;
   }
@@ -118,7 +229,43 @@ class RemoteAppRepository implements AppRepository {
       registerToken: registerToken,
       verificationToken: verificationToken,
     );
+    if (isAuthenticated) {
+      await _mergeGuestCart();
+      await _flushAuthEmit();
+    }
     return isAuthenticated;
+  }
+
+  /// Migra el carrito anónimo (UUID local) al del usuario recién autenticado.
+  /// Best-effort: si no hay carrito anónimo, el servidor lo ignora.
+  Future<void> _mergeGuestCart() async {
+    if (!isAuthenticated) return;
+    try {
+      await _client.cart.mergeGuestCart(anonymousId: _guestCartId.id);
+    } catch (_) {
+      // No bloqueamos el login si la migración falla.
+    }
+  }
+
+  /// Recupera (creándolo si hace falta) el carrito de invitado actual. Dedup
+  /// en vuelo: mientras una resolución para el mismo id siga pendiente, las
+  /// llamadas concurrentes reutilizan la misma petición en lugar de que varias
+  /// `getCart` paralelas compitan por el mismo `INSERT` en el servidor.
+  Future<cuackdra.CartView> _getGuestCart() {
+    final id = _guestCartId.id;
+    final inflight = _inflightGuestCart;
+    if (inflight != null && _inflightGuestCartId == id) return inflight;
+
+    final future = _client.cart.getCart(anonymousId: id);
+    _inflightGuestCart = future;
+    _inflightGuestCartId = id;
+    future.whenComplete(() {
+      if (_inflightGuestCart == future) {
+        _inflightGuestCart = null;
+        _inflightGuestCartId = null;
+      }
+    });
+    return future;
   }
 
   @override
@@ -127,9 +274,8 @@ class RemoteAppRepository implements AppRepository {
     return HomeContentDomain(
       novedades: feed.novedades.map(_toProduct).toList(growable: false),
       masVendidos: feed.masVendidos.map(_toProduct).toList(growable: false),
-      cuackticias: feed.cuackticias
-          .map(_toNewsArticle)
-          .toList(growable: false),
+      favoritos: feed.favoritos.map(_toProduct).toList(growable: false),
+      cuackticias: feed.cuackticias.map(_toNewsArticle).toList(growable: false),
     );
   }
 
@@ -149,6 +295,7 @@ class RemoteAppRepository implements AppRepository {
     return SearchContentDomain(
       filters: MockData.searchFilters,
       results: pageResponse.items.map(_toProduct).toList(growable: false),
+      totalCount: pageResponse.totalCount,
     );
   }
 
@@ -176,10 +323,28 @@ class RemoteAppRepository implements AppRepository {
   }
 
   @override
+  Future<bool> toggleFavorite(String productId) async {
+    return await _client.favorites.toggle(int.parse(productId));
+  }
+
+  @override
+  Future<List<Product>> getFavoriteProducts() async {
+    if (!isAuthenticated) return const [];
+    final ids = await _client.favorites.getIds();
+    final products = <Product>[];
+    for (final id in ids) {
+      final detail = await _client.catalog.getProduct(id);
+      if (detail != null) products.add(_toProduct(detail.product));
+    }
+    return List.unmodifiable(products);
+  }
+
+  @override
   Future<ProfileContentDomain> getProfile() async {
     if (!isAuthenticated) {
-      return const ProfileContentDomain(
-        user: UserProfile(
+      final cartItems = await getCartItemCount();
+      return ProfileContentDomain(
+        user: const UserProfile(
           name: 'Invitado',
           email: '',
           level: 'G0',
@@ -189,13 +354,13 @@ class RemoteAppRepository implements AppRepository {
           ordersMade: 0,
           isAuthenticated: false,
         ),
-        loyalty: LoyaltyCardDomain(
+        loyalty: const LoyaltyCardDomain(
           cuacksAvailable: 0,
           cuacksTarget: 600,
           rewardName: 'Pato Neon Astronauta',
         ),
-        orders: <OrderDomain>[],
-        cartItems: 0,
+        orders: const <OrderDomain>[],
+        cartItems: cartItems,
         wishlistCount: 0,
       );
     }
@@ -217,17 +382,99 @@ class RemoteAppRepository implements AppRepository {
 
   @override
   Future<int> getCartItemCount() async {
-    if (!isAuthenticated) return 0;
-    final cart = await _client.cart.getCart();
+    final cart = await _getGuestCart();
     return cart.itemCount;
   }
 
   @override
   Future<void> addToCart(String productId, int quantity) async {
+    await _getGuestCart();
     await _client.cart.addItem(
       productId: int.parse(productId),
       quantity: quantity,
+      anonymousId: _guestCartId.id,
     );
+  }
+
+  @override
+  Future<CartDomain> getCartView() async {
+    final cart = await _getGuestCart();
+    return _toCartDomain(cart);
+  }
+
+  @override
+  Future<void> updateCartItemQuantity(int cartItemId, int quantity) async {
+    await _getGuestCart();
+    await _client.cart.updateQuantity(
+      cartItemId: cartItemId,
+      quantity: quantity,
+      anonymousId: _guestCartId.id,
+    );
+  }
+
+  @override
+  Future<void> removeCartItem(int cartItemId) async {
+    await _getGuestCart();
+    await _client.cart.removeItem(cartItemId, anonymousId: _guestCartId.id);
+  }
+
+  @override
+  Future<void> clearCart() async {
+    await _getGuestCart();
+    await _client.cart.clear(anonymousId: _guestCartId.id);
+  }
+
+  @override
+  Future<List<OrderListItemDomain>> getOrderList({
+    String? status,
+    int page = 0,
+    int pageSize = 20,
+  }) async {
+    if (!isAuthenticated) throw const SessionRequiredException();
+    final pageResponse = await _client.order.list(
+      status: _statusFromName(status),
+      page: page,
+      pageSize: pageSize,
+    );
+    return pageResponse.items.map(_toOrderListItem).toList(growable: false);
+  }
+
+  @override
+  Future<OrderDetailDomain?> getOrderDetail(int orderId) async {
+    if (!isAuthenticated) throw const SessionRequiredException();
+    final detail = await _client.order.get(orderId);
+    return detail == null ? null : _toOrderDetail(detail);
+  }
+
+  @override
+  Future<OrderDetailDomain> placeOrder({
+    required String receiverName,
+    required String address,
+    required String postalCode,
+    required String city,
+    required String phone,
+    required String paymentMethod,
+    bool billingSameAsShipping = true,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
+  }) async {
+    if (!isAuthenticated) throw const SessionRequiredException();
+    final detail = await _client.order.create(
+      receiverName: receiverName,
+      shippingAddress: address,
+      shippingPostalCode: postalCode,
+      shippingCity: city,
+      shippingPhone: phone,
+      paymentMethod: paymentMethod,
+      billingSameAsShipping: billingSameAsShipping,
+      billingName: billingName,
+      billingTaxId: billingTaxId,
+      billingPostalCode: billingPostalCode,
+      billingAddress: billingAddress,
+    );
+    return _toOrderDetail(detail);
   }
 
   @override
@@ -257,6 +504,27 @@ class RemoteAppRepository implements AppRepository {
     );
   }
 
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _client.cuackAuth.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    } on EmailAccountLoginException catch (_) {
+      throw const PasswordChangeException(
+        PasswordChangeError.invalidCurrentPassword,
+      );
+    } on EmailAccountRequestException catch (_) {
+      throw const PasswordChangeException(PasswordChangeError.policy);
+    } catch (_) {
+      throw const PasswordChangeException(PasswordChangeError.unknown);
+    }
+  }
+
   // -- Mapeos DTO <-> dominio --
 
   Product _toProduct(cuackdra.Product p) => Product(
@@ -272,8 +540,10 @@ class RemoteAppRepository implements AppRepository {
     rating: p.ratingScore,
     reviewCount: p.reviewCount,
     cuackPoints: p.cuackPoints,
-    imageUrl: p.imageUrl,
-    gallery: List.unmodifiable(p.gallery),
+    imageUrl: resolveServerAsset(p.imageUrl, _client.host),
+    gallery: List.unmodifiable(
+      p.gallery.map((g) => resolveServerAsset(g, _client.host)),
+    ),
     badges: List.unmodifiable(p.badges),
     categoryId: p.category?.slug ?? 'todos',
     tintColorHex: p.tintColorHex,
@@ -286,7 +556,7 @@ class RemoteAppRepository implements AppRepository {
     title: a.title,
     excerpt: a.excerpt,
     category: a.category,
-    imageUrl: a.imageUrl,
+    imageUrl: resolveServerAsset(a.imageUrl, _client.host),
     date: _formatDate(a.date),
   );
 
@@ -300,7 +570,9 @@ class RemoteAppRepository implements AppRepository {
         .toList(growable: false),
     careTips: List.unmodifiable(d.careTips),
     reviews: d.reviews
-        .map((r) => Review(author: r.author, rating: r.rating, comment: r.comment))
+        .map(
+          (r) => Review(author: r.author, rating: r.rating, comment: r.comment),
+        )
         .toList(growable: false),
   );
 
@@ -319,12 +591,90 @@ class RemoteAppRepository implements AppRepository {
   OrderDomain _toOrderDomain(cuackdra.OrderView o) {
     final status = o.status;
     return OrderDomain(
-      id: 'ORD-${o.id.toString().padLeft(4, '0')}',
+      id: o.label,
       title: o.label,
       status: _statusLabel(status),
       inTransit: status == cuackdra.OrderStatus.in_transit,
       eta: _etaLabel(status),
     );
+  }
+
+  OrderListItemDomain _toOrderListItem(cuackdra.OrderView o) {
+    return OrderListItemDomain(
+      id: o.id,
+      label: o.label,
+      status: o.status.name,
+      totalCents: o.totalCents,
+      createdAt: o.createdAt,
+      eta: o.eta,
+      itemCount: o.itemCount,
+      cuacksEarned: o.cuacksEarned,
+      receiverName: o.receiverName,
+      shippingCity: o.shippingCity,
+      paymentMethod: o.paymentMethod,
+    );
+  }
+
+  OrderDetailDomain _toOrderDetail(cuackdra.OrderDetail d) {
+    return OrderDetailDomain(
+      order: _toOrderListItem(d.order),
+      items: d.items
+          .map(
+            (i) => OrderItemDomain(
+              productId: i.productId,
+              product: i.product == null ? null : _toProduct(i.product!),
+              quantity: i.quantity,
+              unitPriceCents: i.unitPriceCents,
+              cuackPointsEarned: i.cuackPointsEarned,
+            ),
+          )
+          .toList(growable: false),
+      cuacksEarned: d.cuacksEarned,
+      shippingInfo: d.receiverName == null
+          ? null
+          : ShippingInfoDomain(
+              receiverName: d.receiverName!,
+              address: d.shippingAddress ?? '',
+              postalCode: d.shippingPostalCode ?? '',
+              city: d.shippingCity ?? '',
+              phone: d.shippingPhone ?? '',
+              paymentMethod: d.paymentMethod ?? 'card',
+              billingSameAsShipping: d.billingSameAsShipping,
+              billingName: d.billingName,
+              billingTaxId: d.billingTaxId,
+              billingPostalCode: d.billingPostalCode,
+              billingAddress: d.billingAddress,
+            ),
+    );
+  }
+
+  CartDomain _toCartDomain(cuackdra.CartView cart) {
+    final items = <CartItemDomain>[];
+    for (final item in cart.items) {
+      final product = item.product;
+      if (product == null) continue;
+      items.add(
+        CartItemDomain(
+          cartItemId: item.cartItemId,
+          product: _toProduct(product),
+          quantity: item.quantity,
+          lineTotalCents: item.lineTotalCents,
+        ),
+      );
+    }
+    return CartDomain(
+      items: List.unmodifiable(items),
+      totalCents: cart.totalCents,
+      itemCount: cart.itemCount,
+    );
+  }
+
+  cuackdra.OrderStatus? _statusFromName(String? name) {
+    if (name == null) return null;
+    for (final status in cuackdra.OrderStatus.values) {
+      if (status.name == name) return status;
+    }
+    return null;
   }
 
   String _statusLabel(cuackdra.OrderStatus status) {
@@ -373,4 +723,27 @@ class RemoteAppRepository implements AppRepository {
     return '${local.day.toString().padLeft(2, '0')} '
         '${_months[local.month - 1]} ${local.year}';
   }
+}
+
+/// Traduce un `StoreUpdate` del protocolo Serverpod al evento de dominio.
+/// Top-level para poder testearlo sin red ni client.
+StoreEvent storeUpdateToEvent(cuackdra.StoreUpdate update) {
+  final kind = switch (update.kind) {
+    cuackdra.StoreUpdateKind.catalogChanged =>
+      StoreEventKind.catalogChanged,
+    cuackdra.StoreUpdateKind.favoriteChanged =>
+      StoreEventKind.favoriteChanged,
+    cuackdra.StoreUpdateKind.orderCreated => StoreEventKind.orderCreated,
+    cuackdra.StoreUpdateKind.orderStatusChanged =>
+      StoreEventKind.orderStatusChanged,
+    cuackdra.StoreUpdateKind.homeContentChanged =>
+      StoreEventKind.homeContentChanged,
+  };
+  return StoreEvent(
+    kind: kind,
+    productId: update.productId,
+    orderId: update.orderId,
+    favoriteProductId: update.favoriteProductId,
+    favoriteAdded: update.favoriteAdded,
+  );
 }

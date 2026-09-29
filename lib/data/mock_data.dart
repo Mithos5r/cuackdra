@@ -327,6 +327,13 @@ abstract final class MockData {
     ),
   ]);
 
+  /// Lista curada de "Amor Patónico". En el mock replica lo que devuelve el
+  /// servidor cuando el panel ya ha curado la lista.
+  static final List<Product> favoritos = List.unmodifiable([
+    for (final product in fullCatalog)
+      if (const {'9', '11', '18'}.contains(product.id)) product,
+  ]);
+
   static final List<NewsArticle> cuackticias = [
     NewsArticle(
       id: 'n1',
@@ -472,6 +479,7 @@ abstract final class MockData {
   static HomeContentDomain get home => HomeContentDomain(
     novedades: novedades,
     masVendidos: masVendidos,
+    favoritos: favoritos,
     cuackticias: cuackticias,
   );
 

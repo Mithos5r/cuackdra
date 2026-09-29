@@ -1,5 +1,26 @@
 admin:
   - seed:
+  - seedDemoUser:
+curation:
+  - listShelf:
+  - setShelf:
+  - topSellers:
+  - listNews:
+  - createNews:
+  - updateNews:
+  - deleteNews:
+  - setNewsOrder:
+  - setNewsVisibility:
+staff:
+  - listProducts:
+  - listCategories:
+  - createProduct:
+  - updateProduct:
+  - deleteProduct:
+  - uploadProductImage:
+  - setOrderStatus:
+  - getOrderDetailAdmin:
+  - listOrdersAdmin:
 cuackAuth:
   - register:
   - verifyRegistrationCode:
@@ -8,6 +29,7 @@ cuackAuth:
   - initiatePasswordReset:
   - verifyResetCode:
   - resetPassword:
+  - changePassword:
 emailIdp:
   - login:
   - startRegistration:
@@ -21,12 +43,15 @@ googleIdp:
   - login:
   - loginWithCode:
   - hasAccount:
+cuackRefreshJwtTokens:
+  - refreshAccessToken:
 cart:
   - getCart:
   - addItem:
   - updateQuantity:
   - removeItem:
   - clear:
+  - mergeGuestCart:
 catalog:
   - listProducts:
   - getProduct:
@@ -45,3 +70,7 @@ profile:
   - get:
 search:
   - search:
+storeEvents:
+  - watchCatalog:
+  - watchMyUpdates:
+  - watchStaff:

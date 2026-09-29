@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../l10n/app_localizations.dart';
 import 'riverpod/profile_provider.dart';
 import 'section/authenticated_section.dart';
 import 'section/unauthenticated_section.dart';
@@ -15,7 +16,10 @@ class ProfileContent extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Perfil'), centerTitle: false),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context).profile),
+        centerTitle: false,
+      ),
       body: authenticated
           ? const AuthenticatedSection()
           : const UnauthenticatedSection(),

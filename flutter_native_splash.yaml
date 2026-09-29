@@ -1,0 +1,42 @@
+# Splash nativo de Cuackdra.
+#
+# Genera el codigo nativo con:
+#   dart run flutter_native_splash:create
+# Para deshacerlo y volver al splash blanco por defecto de Flutter:
+#   dart run flutter_native_splash:remove
+#
+# La marca se genera antes con:
+#   bash tool/brand/generate_brand_assets.sh
+
+flutter_native_splash:
+  # Claro: azul cian, el mismo token que AppColors.skyBlue
+  # (lib/core/theme/app_colors.dart).
+  color: "#BAE6FD"
+  # Oscuro: azul noche.
+  color_dark: "#0A1128"
+
+  # La misma marca sirve para los dos modos: el color lo pone el fondo.
+  image: tool/brand/splash_logo.png
+
+  android_gravity: center
+  ios_content_mode: center
+  web_image_mode: contain
+
+  # Flutter 3.47 usa minSdk 24; permite a la herramienta limpiar drawables
+  # legacy innecesarios.
+  android_min_sdk: 24
+
+  # La app no usa SystemUiMode ni edge-to-edge, asi que no se toca el
+  # comportamiento de la barra de notificaciones.
+  fullscreen: false
+
+  web: true
+
+  # Android 12+ tiene su propio modelo de splash (fondo opaco + icono
+  # centrado en un circulo). Sin `image` ni `icon_background_color`, el sistema
+  # reutiliza el icono adaptativo del launcher, que ya lleva el fondo correcto
+  # en claro y en oscuro (values/ y values-night/colors.xml). Asi no aparece un
+  # disco de color descolocado con respecto al fondo.
+  android_12:
+    color: "#BAE6FD"
+    color_dark: "#0A1128"

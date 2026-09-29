@@ -1,6 +1,8 @@
 import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
+import 'package:cuackdra_server/src/generated/protocol.dart' as proto;
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
+import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
@@ -32,7 +34,7 @@ void main() {
               .verifyRegistrationCode(
                 sessionBuilder,
                 registerToken: registerToken,
-                code: '123456',
+                code: '12345678',
               );
           expect(verificationToken, isNotEmpty);
 
@@ -123,6 +125,117 @@ void main() {
         });
       });
 
+      group('cuackAuth changePassword (logged in)', () {
+        Future<(String, String)> createAccount(String email) async {
+          final registerToken = await endpoints.cuackAuth.register(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+            name: 'Changer',
+          );
+          final verificationToken = await endpoints.cuackAuth
+              .verifyRegistrationCode(
+                sessionBuilder,
+                registerToken: registerToken,
+                code: '12345678',
+              );
+          await endpoints.cuackAuth.completeRegistration(
+            sessionBuilder,
+            registerToken: registerToken,
+            verificationToken: verificationToken,
+          );
+          return (registerToken, verificationToken);
+        }
+
+        TestSessionBuilder authSessionFor(AuthSuccess session) {
+          return sessionBuilder.copyWith(
+            authentication: AuthenticationOverride.authenticationInfo(
+              session.authUserId.toString(),
+              const {},
+              authId: session.jwtRefreshTokenId.toString(),
+            ),
+          );
+        }
+
+        test('revokes other sessions and keeps the current one alive',
+            () async {
+          final email = 'changer-${const Uuid().v4()}@cuackdra.test';
+          const newPassword = 'NewPassword456!';
+
+          await createAccount(email);
+
+          // Dos logins → dos refresh tokens en DB para el mismo usuario.
+          final currentSession = await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+          final otherSession = await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+          final currentTokenId = currentSession.jwtRefreshTokenId;
+          final otherTokenId = otherSession.jwtRefreshTokenId;
+          expect(currentTokenId, isNot(equals(otherTokenId)));
+
+          // La "sesión activa" que realiza el cambio lleva el authId de su
+          // propio refresh token.
+          await endpoints.cuackAuth.changePassword(
+            authSessionFor(currentSession),
+            currentPassword: testPassword,
+            newPassword: newPassword,
+          );
+
+          // Solo sobrevive el refresh token de la sesión que hizo el cambio;
+          // la otra sesión quedó revocada.
+          final remaining = await RefreshToken.db.find(
+            sessionBuilder.build(),
+            where: (t) => t.authUserId.equals(currentSession.authUserId),
+          );
+          expect(
+            remaining.map((t) => t.id.toString()).toSet(),
+            equals({currentTokenId.toString()}),
+          );
+
+          // La contraseña anterior deja de funcionar; la nueva entra.
+          await expectLater(
+            endpoints.cuackAuth.login(
+              sessionBuilder,
+              email: email,
+              password: testPassword,
+            ),
+            throwsA(anything),
+          );
+          final freshLogin = await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: newPassword,
+          );
+          expect(freshLogin.authUserId, currentSession.authUserId);
+        });
+
+        test('fails with the wrong current password', () async {
+          final email = 'changer-${const Uuid().v4()}@cuackdra.test';
+          await createAccount(email);
+
+          final authSuccess = await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+
+          await expectLater(
+            endpoints.cuackAuth.changePassword(
+              authSessionFor(authSuccess),
+              currentPassword: 'WrongPassword1',
+              newPassword: 'NewPassword456!',
+            ),
+            throwsA(isA<EmailAccountLoginException>()),
+          );
+        });
+      });
+
       group('profile endpoint', () {
         test('unauthenticated get throws', () async {
           await expectLater(
@@ -154,6 +267,42 @@ void main() {
           expect(profile.cartItemCount, 0);
           expect(profile.favoriteCount, 0);
         });
+      });
+
+      group('demo user seed', () {
+        test(
+          'seedDemoUser creates the demo account backed by the DB',
+          () async {
+            await endpoints.admin.seed(sessionBuilder);
+
+            // Logging in with the invented credentials is possible.
+            final login = await endpoints.emailIdp.login(
+              sessionBuilder,
+              email: 'duck@maspato.es',
+              password: 'CuackDemo!2026',
+            );
+            final serverUser = await proto.ServerUser.db.findFirstRow(
+              sessionBuilder.build(),
+              where: (t) => t.authUserId.equals(login.authUserId),
+            );
+            expect(serverUser, isNotNull);
+            expect(serverUser!.cuacksClub, 150);
+
+            final session = sessionBuilder.copyWith(
+              authentication: AuthenticationOverride.authenticationInfo(
+                login.authUserId.toString(),
+                const {},
+              ),
+            );
+            final profile = await endpoints.profile.get(session);
+            expect(profile.user.name, 'cuackdemo');
+            expect(profile.user.cuacksClub, 150);
+            expect(profile.user.ordersMade, 2);
+            expect(profile.cartItemCount, 3);
+            expect(profile.favoriteCount, 3);
+            expect(profile.activeOrderCount, 1);
+          },
+        );
       });
     },
   );

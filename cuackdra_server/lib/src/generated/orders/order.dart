@@ -25,6 +25,17 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.totalCents,
     this.eta,
     required this.createdAt,
+    this.receiverName,
+    this.shippingAddress,
+    this.shippingPostalCode,
+    this.shippingCity,
+    this.shippingPhone,
+    this.paymentMethod,
+    required this.billingSameAsShipping,
+    this.billingName,
+    this.billingTaxId,
+    this.billingPostalCode,
+    this.billingAddress,
   });
 
   factory Order({
@@ -35,6 +46,17 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required int totalCents,
     DateTime? eta,
     required DateTime createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    required bool billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   }) = _OrderImpl;
 
   factory Order.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -56,6 +78,19 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       createdAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      receiverName: jsonSerialization['receiverName'] as String?,
+      shippingAddress: jsonSerialization['shippingAddress'] as String?,
+      shippingPostalCode: jsonSerialization['shippingPostalCode'] as String?,
+      shippingCity: jsonSerialization['shippingCity'] as String?,
+      shippingPhone: jsonSerialization['shippingPhone'] as String?,
+      paymentMethod: jsonSerialization['paymentMethod'] as String?,
+      billingSameAsShipping: _is.BoolJsonExtension.fromJson(
+        jsonSerialization['billingSameAsShipping'],
+      ),
+      billingName: jsonSerialization['billingName'] as String?,
+      billingTaxId: jsonSerialization['billingTaxId'] as String?,
+      billingPostalCode: jsonSerialization['billingPostalCode'] as String?,
+      billingAddress: jsonSerialization['billingAddress'] as String?,
     );
   }
 
@@ -78,6 +113,28 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   DateTime createdAt;
 
+  String? receiverName;
+
+  String? shippingAddress;
+
+  String? shippingPostalCode;
+
+  String? shippingCity;
+
+  String? shippingPhone;
+
+  String? paymentMethod;
+
+  bool billingSameAsShipping;
+
+  String? billingName;
+
+  String? billingTaxId;
+
+  String? billingPostalCode;
+
+  String? billingAddress;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -92,6 +149,17 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     int? totalCents,
     DateTime? eta,
     DateTime? createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    bool? billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -104,6 +172,17 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'totalCents': totalCents,
       if (eta != null) 'eta': eta?.toJson(),
       'createdAt': createdAt.toJson(),
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingAddress != null) 'shippingAddress': shippingAddress,
+      if (shippingPostalCode != null) 'shippingPostalCode': shippingPostalCode,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (shippingPhone != null) 'shippingPhone': shippingPhone,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
+      'billingSameAsShipping': billingSameAsShipping,
+      if (billingName != null) 'billingName': billingName,
+      if (billingTaxId != null) 'billingTaxId': billingTaxId,
+      if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
+      if (billingAddress != null) 'billingAddress': billingAddress,
     };
   }
 
@@ -118,6 +197,17 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'totalCents': totalCents,
       if (eta != null) 'eta': eta?.toJson(),
       'createdAt': createdAt.toJson(),
+      if (receiverName != null) 'receiverName': receiverName,
+      if (shippingAddress != null) 'shippingAddress': shippingAddress,
+      if (shippingPostalCode != null) 'shippingPostalCode': shippingPostalCode,
+      if (shippingCity != null) 'shippingCity': shippingCity,
+      if (shippingPhone != null) 'shippingPhone': shippingPhone,
+      if (paymentMethod != null) 'paymentMethod': paymentMethod,
+      'billingSameAsShipping': billingSameAsShipping,
+      if (billingName != null) 'billingName': billingName,
+      if (billingTaxId != null) 'billingTaxId': billingTaxId,
+      if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
+      if (billingAddress != null) 'billingAddress': billingAddress,
     };
   }
 
@@ -160,6 +250,17 @@ class _OrderImpl extends Order {
     required int totalCents,
     DateTime? eta,
     required DateTime createdAt,
+    String? receiverName,
+    String? shippingAddress,
+    String? shippingPostalCode,
+    String? shippingCity,
+    String? shippingPhone,
+    String? paymentMethod,
+    required bool billingSameAsShipping,
+    String? billingName,
+    String? billingTaxId,
+    String? billingPostalCode,
+    String? billingAddress,
   }) : super._(
          id: id,
          serverUserId: serverUserId,
@@ -168,6 +269,17 @@ class _OrderImpl extends Order {
          totalCents: totalCents,
          eta: eta,
          createdAt: createdAt,
+         receiverName: receiverName,
+         shippingAddress: shippingAddress,
+         shippingPostalCode: shippingPostalCode,
+         shippingCity: shippingCity,
+         shippingPhone: shippingPhone,
+         paymentMethod: paymentMethod,
+         billingSameAsShipping: billingSameAsShipping,
+         billingName: billingName,
+         billingTaxId: billingTaxId,
+         billingPostalCode: billingPostalCode,
+         billingAddress: billingAddress,
        );
 
   /// Returns a shallow copy of this [Order]
@@ -182,6 +294,17 @@ class _OrderImpl extends Order {
     int? totalCents,
     Object? eta = _Undefined,
     DateTime? createdAt,
+    Object? receiverName = _Undefined,
+    Object? shippingAddress = _Undefined,
+    Object? shippingPostalCode = _Undefined,
+    Object? shippingCity = _Undefined,
+    Object? shippingPhone = _Undefined,
+    Object? paymentMethod = _Undefined,
+    bool? billingSameAsShipping,
+    Object? billingName = _Undefined,
+    Object? billingTaxId = _Undefined,
+    Object? billingPostalCode = _Undefined,
+    Object? billingAddress = _Undefined,
   }) {
     return Order(
       id: id is int? ? id : this.id,
@@ -193,6 +316,30 @@ class _OrderImpl extends Order {
       totalCents: totalCents ?? this.totalCents,
       eta: eta is DateTime? ? eta : this.eta,
       createdAt: createdAt ?? this.createdAt,
+      receiverName: receiverName is String? ? receiverName : this.receiverName,
+      shippingAddress: shippingAddress is String?
+          ? shippingAddress
+          : this.shippingAddress,
+      shippingPostalCode: shippingPostalCode is String?
+          ? shippingPostalCode
+          : this.shippingPostalCode,
+      shippingCity: shippingCity is String? ? shippingCity : this.shippingCity,
+      shippingPhone: shippingPhone is String?
+          ? shippingPhone
+          : this.shippingPhone,
+      paymentMethod: paymentMethod is String?
+          ? paymentMethod
+          : this.paymentMethod,
+      billingSameAsShipping:
+          billingSameAsShipping ?? this.billingSameAsShipping,
+      billingName: billingName is String? ? billingName : this.billingName,
+      billingTaxId: billingTaxId is String? ? billingTaxId : this.billingTaxId,
+      billingPostalCode: billingPostalCode is String?
+          ? billingPostalCode
+          : this.billingPostalCode,
+      billingAddress: billingAddress is String?
+          ? billingAddress
+          : this.billingAddress,
     );
   }
 }
@@ -227,6 +374,71 @@ class OrderUpdateTable extends _is.UpdateTable<OrderTable> {
         table.createdAt,
         value,
       );
+
+  _is.ColumnValue<String, String> receiverName(String? value) =>
+      _is.ColumnValue(
+        table.receiverName,
+        value,
+      );
+
+  _is.ColumnValue<String, String> shippingAddress(String? value) =>
+      _is.ColumnValue(
+        table.shippingAddress,
+        value,
+      );
+
+  _is.ColumnValue<String, String> shippingPostalCode(String? value) =>
+      _is.ColumnValue(
+        table.shippingPostalCode,
+        value,
+      );
+
+  _is.ColumnValue<String, String> shippingCity(String? value) =>
+      _is.ColumnValue(
+        table.shippingCity,
+        value,
+      );
+
+  _is.ColumnValue<String, String> shippingPhone(String? value) =>
+      _is.ColumnValue(
+        table.shippingPhone,
+        value,
+      );
+
+  _is.ColumnValue<String, String> paymentMethod(String? value) =>
+      _is.ColumnValue(
+        table.paymentMethod,
+        value,
+      );
+
+  _is.ColumnValue<bool, bool> billingSameAsShipping(bool value) =>
+      _is.ColumnValue(
+        table.billingSameAsShipping,
+        value,
+      );
+
+  _is.ColumnValue<String, String> billingName(String? value) => _is.ColumnValue(
+    table.billingName,
+    value,
+  );
+
+  _is.ColumnValue<String, String> billingTaxId(String? value) =>
+      _is.ColumnValue(
+        table.billingTaxId,
+        value,
+      );
+
+  _is.ColumnValue<String, String> billingPostalCode(String? value) =>
+      _is.ColumnValue(
+        table.billingPostalCode,
+        value,
+      );
+
+  _is.ColumnValue<String, String> billingAddress(String? value) =>
+      _is.ColumnValue(
+        table.billingAddress,
+        value,
+      );
 }
 
 class OrderTable extends _is.Table<int?> {
@@ -253,6 +465,50 @@ class OrderTable extends _is.Table<int?> {
       'createdAt',
       this,
     );
+    receiverName = _is.ColumnString(
+      'receiverName',
+      this,
+    );
+    shippingAddress = _is.ColumnString(
+      'shippingAddress',
+      this,
+    );
+    shippingPostalCode = _is.ColumnString(
+      'shippingPostalCode',
+      this,
+    );
+    shippingCity = _is.ColumnString(
+      'shippingCity',
+      this,
+    );
+    shippingPhone = _is.ColumnString(
+      'shippingPhone',
+      this,
+    );
+    paymentMethod = _is.ColumnString(
+      'paymentMethod',
+      this,
+    );
+    billingSameAsShipping = _is.ColumnBool(
+      'billingSameAsShipping',
+      this,
+    );
+    billingName = _is.ColumnString(
+      'billingName',
+      this,
+    );
+    billingTaxId = _is.ColumnString(
+      'billingTaxId',
+      this,
+    );
+    billingPostalCode = _is.ColumnString(
+      'billingPostalCode',
+      this,
+    );
+    billingAddress = _is.ColumnString(
+      'billingAddress',
+      this,
+    );
   }
 
   late final OrderUpdateTable updateTable;
@@ -268,6 +524,28 @@ class OrderTable extends _is.Table<int?> {
   late final _is.ColumnDateTime eta;
 
   late final _is.ColumnDateTime createdAt;
+
+  late final _is.ColumnString receiverName;
+
+  late final _is.ColumnString shippingAddress;
+
+  late final _is.ColumnString shippingPostalCode;
+
+  late final _is.ColumnString shippingCity;
+
+  late final _is.ColumnString shippingPhone;
+
+  late final _is.ColumnString paymentMethod;
+
+  late final _is.ColumnBool billingSameAsShipping;
+
+  late final _is.ColumnString billingName;
+
+  late final _is.ColumnString billingTaxId;
+
+  late final _is.ColumnString billingPostalCode;
+
+  late final _is.ColumnString billingAddress;
 
   _i2j7teto.ServerUserTable get serverUser {
     if (_serverUser != null) return _serverUser!;
@@ -290,6 +568,17 @@ class OrderTable extends _is.Table<int?> {
     totalCents,
     eta,
     createdAt,
+    receiverName,
+    shippingAddress,
+    shippingPostalCode,
+    shippingCity,
+    shippingPhone,
+    paymentMethod,
+    billingSameAsShipping,
+    billingName,
+    billingTaxId,
+    billingPostalCode,
+    billingAddress,
   ];
 
   @override

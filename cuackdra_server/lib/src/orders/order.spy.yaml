@@ -6,6 +6,17 @@ fields:
   totalCents: int
   eta: DateTime?
   createdAt: DateTime
+  receiverName: String?
+  shippingAddress: String?
+  shippingPostalCode: String?
+  shippingCity: String?
+  shippingPhone: String?
+  paymentMethod: String?
+  billingSameAsShipping: bool
+  billingName: String?
+  billingTaxId: String?
+  billingPostalCode: String?
+  billingAddress: String?
 indexes:
   order_user_created_idx:
     fields: serverUserId, createdAt

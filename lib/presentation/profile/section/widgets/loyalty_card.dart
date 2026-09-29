@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../domain/profile_domain.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../commons/widgets/snackbars.dart';
 
 class LoyaltyCard extends StatelessWidget {
   final LoyaltyCardDomain loyalty;
@@ -71,7 +72,7 @@ class LoyaltyCard extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: FilledButton(
-              onPressed: () {},
+              onPressed: () => showComingSoon(context),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.textPrimary,
                 foregroundColor: Colors.white,
