@@ -4,7 +4,6 @@ import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
-import '../converters/glb_to_fsceneb.dart';
 import '../util/assets.dart';
 import '../util/formatters.dart';
 import 'image_upload_field.dart';
@@ -42,10 +41,34 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   bool _published = true;
   bool _saving = false;
 
-  /// Modelo 3D ya convertido en memoria por [ModelUploadField], pendiente de
-  /// subir. F3/F3 lo envuelven en la llamada al endpoint; mientras tanto solo se
-  /// usa para la previsualización local.
-  ConvertedModel? _convertedModel;
+  /// `null` = usar el valor que ya tiene el pato en el servidor.
+  ///
+  /// El modelo se sube por su cuenta con `staff.uploadProductModel`, que ya
+  /// escribe la fila: guardarlo aquí solo evita que el `updateProduct` de un
+  /// guardado posterior lo revierta con el valor viejo.
+  String? _modelUrl;
+  int? _modelBytes;
+
+  /// `true` cuando [ModelUploadField] ha subido o borrado un modelo en esta
+  /// sesión, para no pisarlo con el valor antiguo de la fila.
+  bool _hasModelEdit = false;
+
+  /// `null` = dejar el valor que ya tiene el pato.
+  bool? _modelAutoRotate;
+
+  /// `true` en cuanto el interruptor se toca, para que un guardado posterior no
+  /// lo reinicie con el valor viejo de la fila.
+  bool _modelAutoRotateTouched = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // `product` cambia al terminar un guardado; recargar desde la fila solo
+    // mientras el usuario no haya tocado el interruptor.
+    if (!_modelAutoRotateTouched) {
+      _modelAutoRotate = widget.product?.modelAutoRotate;
+    }
+  }
 
   cuackdra.Product? get product => widget.product;
 
@@ -113,34 +136,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
 
-    // Un modelo convertido que no se ha subido se perdería al guardar. Se avisa
-    // en vez de fallar la guardado, porque puede que el pato ya tenga el modelo
-    // subido en otra sesión y lo que haya en memoria sea solo un reemplazo que
-    // el usuario aún no se ha decidido a aplicar.
-    if (_convertedModel != null) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('El modelo 3D no se ha subido'),
-          content: Text(
-            'Has convertido un modelo a ${_convertedModel!.sizeLabel} pero no '
-            'lo has subido al servidor. Si guardas ahora, se descartará. '
-            '¿Guardar igualmente?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Volver'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Guardar igualmente'),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true) return;
-    }
 
     final draft = cuackdra.Product(
       id: product?.id,
@@ -162,6 +157,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       published: _published,
       categoryId: _category?.id,
       category: _category,
+      // El modelo lo sube `ModelUploadField` por su cuenta, pero `updateProduct`
+      // reescribe la fila entera: sin reenviar estos campos, guardar el pato
+      // después de subir un modelo lo borraría.
+      modelUrl: _hasModelEdit ? _modelUrl : product?.modelUrl,
+      modelBytes: _hasModelEdit ? _modelBytes : product?.modelBytes,
+      modelAutoRotate: _modelAutoRotate,
     );
 
     setState(() => _saving = true);
@@ -351,15 +352,64 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   Text(
                     'Elige un .glb y conviértelo aquí para verlo antes de '
                     'subirlo. La conversión ocurre en tu navegador; el archivo '
-                    'no se guarda en el servidor hasta que pulses Subir.',
+                    'no se guarda en el servidor hasta que pulses Subir. El '
+                    'límite son 4 MB ya convertidos, así que un .glb por debajo '
+                    'de 4 MB puede pasarse.',
                     style: textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
-                  ModelUploadField(
-                    onConverted: (model) => setState(
-                      () => _convertedModel = model,
+                  if (product?.modelUrl != null)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _modelAutoRotate ?? false,
+                      title: const Text('Girar solo'),
+                      subtitle: Text(
+                        'El pato gira despacio solo. Se guarda al pulsar '
+                        'Guardar.',
+                        style: textTheme.bodySmall,
+                      ),
+                      onChanged: (value) => setState(() {
+                        _modelAutoRotate = value;
+                        _modelAutoRotateTouched = true;
+                      }),
                     ),
-                  ),
+                  // El modelo solo se puede subir a un pato que ya tiene id,
+                  // así que se crea primero. Mientras tanto se puede convertir
+                  // y previsualizar, que es lo que se hace en un pato nuevo.
+                  if (product?.id == null)
+                    const Text(
+                      'Guarda el pato una vez para poder subirle un modelo 3D. '
+                      'Mientras tanto puedes convertirlo y verlo aquí.',
+                    )
+                  else
+                    ModelUploadField(
+                      client: widget.client,
+                      productId: product!.id!,
+                      initialUrl: product?.modelUrl,
+                      initialBytes: product?.modelBytes,
+                      onUploaded: (url, bytes) {
+                        setState(() {
+                          _modelUrl = url;
+                          _modelBytes = bytes;
+                          _hasModelEdit = true;
+                          if (url == null) {
+                            // El servidor pone los tres campos a null al
+                            // borrar. Si aquí se dejara el interruptor en
+                            // true, el siguiente Guardar volvería a escribir
+                            // modelAutoRotate sin modelo detrás.
+                            _modelAutoRotate = false;
+                            _modelAutoRotateTouched = true;
+                          }
+                        });
+                      },
+                    ),
+                  if (product?.modelUrl != null && !_hasModelEdit) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'Modelo guardado: ${product!.modelUrl}',
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   Text('Galería', style: textTheme.titleMedium),                  const SizedBox(height: 8),
                   Wrap(
