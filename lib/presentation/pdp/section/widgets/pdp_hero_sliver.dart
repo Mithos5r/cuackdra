@@ -23,12 +23,16 @@ class PdpHeroSliver extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final product = domain.product;
+    final hasModel = product.model != null;
 
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
+        // El hero entero es el botón del visor. Sin modelo no hay a dónde ir,
+        // así que se queda en una imagen y no captura el tap: un gesto que no
+        // hace nada se siente como una app rota.
         child: GestureDetector(
-          onTap: onOpenViewer,
+          onTap: hasModel ? onOpenViewer : null,
           child: Container(
             height: 320,
             decoration: BoxDecoration(
@@ -52,39 +56,42 @@ class PdpHeroSliver extends ConsumerWidget {
                     child: CuackdraImage(product.imageUrl, fit: BoxFit.contain),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.textPrimary,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: AppTheme.elevatedShadow,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.threed_rotation,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n.viewer360Label,
-                          style: const TextStyle(
+                // Sin modelo no se ofrece 3D: prometer un visor que no existe
+                // es peor que no ofrecerlo.
+                if (hasModel)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      margin: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.textPrimary,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: AppTheme.elevatedShadow,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.threed_rotation,
                             color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                            size: 18,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.viewer360Label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 Align(
                   alignment: Alignment.topLeft,
                   child: Container(

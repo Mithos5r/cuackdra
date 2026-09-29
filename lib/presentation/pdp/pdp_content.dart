@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
+import '../../domain/product.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/riverpod/cart_provider.dart';
 import '../commons/widgets/error_state.dart';
@@ -19,7 +20,14 @@ class PdpContent extends ConsumerWidget {
 
   const PdpContent({super.key, required this.productId});
 
-  void _openViewer(BuildContext context) {
+  void _openViewer(BuildContext context, Product product) {
+    final model = product.model;
+    // Sin modelo no se abre el visor. El hero tampoco es pulsable en ese caso,
+    // así que esto solo salta si algún otro camino llega aquí; y no hay un
+    // modelo de reserva porque un pato con el 3D de otro es peor que un pato
+    // sin 3D.
+    if (model == null) return;
+
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
@@ -61,7 +69,12 @@ class PdpContent extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Expanded(child: Viewer3dSection()),
+              Expanded(
+                child: Viewer3dSection(
+                  model: model,
+                  autoRotate: product.modelAutoRotate,
+                ),
+              ),
             ],
           ),
         );
@@ -144,7 +157,7 @@ class PdpContent extends ConsumerWidget {
                   ),
                   PdpHeroSliver(
                     domain: value,
-                    onOpenViewer: () => _openViewer(context),
+                    onOpenViewer: () => _openViewer(context, value.product),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   SliverToBoxAdapter(child: ProductInfoSection(domain: value)),

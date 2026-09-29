@@ -46,5 +46,17 @@ void main() {
       expect(resolveServerAsset('', host), '');
       expect(resolveServerAsset('images/a.png', ''), 'images/a.png');
     });
+
+    test('resuelve la ruta de un modelo 3D servido', () {
+      // El servidor devuelve /models/<uuid>.fsceneb. Si esto no se resolviera,
+      // el UrlSceneLoader pediría una ruta relativa y fallaría al cargar.
+      expect(
+        resolveServerAsset('/models/8a1b0c2d.fsceneb', host),
+        'http://localhost:8080/models/8a1b0c2d.fsceneb',
+      );
+      // Y con un CDN delante, la URL absoluta se respeta.
+      const cdn = 'https://cdn.example.com/models/8a1b0c2d.fsceneb';
+      expect(resolveServerAsset(cdn, host), cdn);
+    });
   });
 }

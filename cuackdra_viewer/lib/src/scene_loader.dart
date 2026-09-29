@@ -4,6 +4,8 @@ import 'package:flutter_scene/fscene.dart' show loadFscenebBytes;
 import 'package:flutter_scene/scene.dart' show Node, loadScene;
 import 'package:http/http.dart' as http;
 
+import 'scene_byte_cache.dart';
+
 /// Error al obtener o parsear una escena 3D.
 class SceneLoadException implements Exception {
   const SceneLoadException(this.message);
@@ -76,6 +78,48 @@ class UrlSceneLoader extends SceneLoader {
         throw SceneLoadException('HTTP ${response.statusCode} al pedir $url');
       }
       return loadFscenebBytes(response.bodyBytes);
+    } finally {
+      if (_client == null) client.close();
+    }
+  }
+}
+
+/// Descarga un `.fsceneb` reutilizando los bytes de una [SceneByteCache].
+///
+/// Es el loader que usa el storefront: un modelo pesa hasta 4 MB y abrir la PDP
+/// de un pato, cerrar y volver a abrir no debería volver a pagar la descarga.
+/// El parseo se repite porque [Node] no se puede compartir entre escenas.
+///
+/// La caché es un detalle interno: si el modelo no cabe en ella, la descarga
+/// sigue funcionando igual, solo que sin guardar.
+class CachedUrlSceneLoader extends SceneLoader {
+  // No puede ser `const` porque la caché por defecto es un objeto mutable
+  // compartido por toda la app.
+  CachedUrlSceneLoader(this.url, {SceneByteCache? cache, http.Client? client})
+    : _cache = cache ?? sharedSceneByteCache,
+      // El campo es privado y el parámetro no puede ser un initializing formal
+      // (`this._client` daría un parámetro nombrado privado, que Dart no admite).
+      // ignore: prefer_initializing_formals
+      _client = client;
+
+  final String url;
+  final SceneByteCache _cache;
+  final http.Client? _client;
+
+  @override
+  Future<Node> load() async {
+    final bytes = await _cache.bytesFor(url, _download);
+    return loadFscenebBytes(bytes);
+  }
+
+  Future<Uint8List> _download() async {
+    final client = _client ?? http.Client();
+    try {
+      final response = await client.get(Uri.parse(url));
+      if (response.statusCode != 200) {
+        throw SceneLoadException('HTTP ${response.statusCode} al pedir $url');
+      }
+      return response.bodyBytes;
     } finally {
       if (_client == null) client.close();
     }

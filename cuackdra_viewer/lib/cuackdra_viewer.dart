@@ -8,10 +8,12 @@ library;
 
 export 'src/framing.dart'
     show cameraFramingBounds, cameraFramingNode, defaultViewDirection;
+export 'src/scene_byte_cache.dart' show SceneByteCache, sharedSceneByteCache;
 export 'src/scene_loader.dart'
     show
         AssetSceneLoader,
         BytesSceneLoader,
+        CachedUrlSceneLoader,
         SceneLoadException,
         SceneLoader,
         UrlSceneLoader;

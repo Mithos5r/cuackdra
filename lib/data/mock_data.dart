@@ -10,6 +10,15 @@ const String kDebuggerImage =
 
 String _img(String seed) => 'https://picsum.photos/seed/$seed/600/600';
 
+/// Modelo de demostración para todo el catálogo en modo mock.
+///
+/// El modo mock no tiene backend, así que no hay `/models/**` al que pedir un
+/// `.fsceneb`: el modelo va empaquetado en el bundle. Todos los patos
+/// comparten el mismo, lo cual es aceptable porque el modo mock existe para
+/// enseñar la interfaz, no para juzgar los modelos. En producción cada pato
+/// tiene el suyo o ninguno, y sin ninguno la PDP no ofrece 3D.
+const kMockModel = AssetModelSource('assets/models/flutter_duck.glb');
+
 abstract final class MockData {
   static final List<Product> novedades = List.unmodifiable([
     Product(
@@ -24,6 +33,7 @@ abstract final class MockData {
       rating: 4.9,
       reviewCount: 96,
       cuackPoints: 22,
+      model: kMockModel,
       imageUrl: _img('astronauta'),
       gallery: [_img('astronauta'), _img('astronauta2'), _img('astronauta3')],
       badges: ['¡Nuevo!'],
@@ -41,6 +51,7 @@ abstract final class MockData {
       rating: 4.8,
       reviewCount: 71,
       cuackPoints: 18,
+      model: kMockModel,
       imageUrl: _img('chef'),
       gallery: [_img('chef'), _img('chef2')],
       badges: ['¡Nuevo!'],
@@ -59,6 +70,7 @@ abstract final class MockData {
       rating: 4.9,
       reviewCount: 54,
       cuackPoints: 30,
+      model: kMockModel,
       imageUrl: _img('cyberpunk'),
       gallery: [_img('cyberpunk'), _img('cyberpunk2')],
       badges: ['¡Nuevo!'],
@@ -76,6 +88,7 @@ abstract final class MockData {
       rating: 4.7,
       reviewCount: 43,
       cuackPoints: 20,
+      model: kMockModel,
       imageUrl: _img('detective'),
       gallery: [_img('detective'), _img('detective2')],
       badges: ['¡Nuevo!'],
@@ -96,6 +109,7 @@ abstract final class MockData {
       rating: 5.0,
       reviewCount: 1200,
       cuackPoints: 12,
+      model: kMockModel,
       imageUrl: _img('clasico'),
       gallery: [_img('clasico'), _img('clasico2')],
       badges: ['Top Ventas'],
@@ -114,6 +128,7 @@ abstract final class MockData {
       rating: 5.0,
       reviewCount: 428,
       cuackPoints: 24,
+      model: kMockModel,
       imageUrl: _img('vikingo'),
       gallery: [_img('vikingo'), _img('vikingo2')],
       badges: ['Top Ventas'],
@@ -132,6 +147,7 @@ abstract final class MockData {
       rating: 4.8,
       reviewCount: 310,
       cuackPoints: 21,
+      model: kMockModel,
       imageUrl: _img('unicornio'),
       gallery: [_img('unicornio'), _img('unicornio2')],
       badges: ['Top Ventas'],
@@ -150,6 +166,7 @@ abstract final class MockData {
       rating: 4.9,
       reviewCount: 512,
       cuackPoints: 26,
+      model: kMockModel,
       imageUrl: _img('gamer'),
       gallery: [_img('gamer'), _img('gamer2')],
       badges: ['Top Ventas'],
@@ -172,6 +189,7 @@ abstract final class MockData {
       rating: 4.9,
       reviewCount: 184,
       cuackPoints: 25,
+      model: kMockModel,
       imageUrl: kDebuggerImage,
       gallery: [
         kDebuggerImage,
@@ -197,6 +215,7 @@ abstract final class MockData {
       rating: 4.8,
       reviewCount: 88,
       cuackPoints: 20,
+      model: kMockModel,
       imageUrl: _img('pirata'),
       gallery: [_img('pirata'), _img('pirata2')],
       badges: [],
@@ -214,6 +233,7 @@ abstract final class MockData {
       rating: 5.0,
       reviewCount: 120,
       cuackPoints: 18,
+      model: kMockModel,
       imageUrl: _img('zen'),
       gallery: [_img('zen'), _img('zen2')],
       badges: [],
@@ -231,6 +251,7 @@ abstract final class MockData {
       rating: 4.9,
       reviewCount: 64,
       cuackPoints: 30,
+      model: kMockModel,
       imageUrl: _img('rockero'),
       gallery: [_img('rockero'), _img('rockero2')],
       badges: ['Top Ventas'],
@@ -248,6 +269,7 @@ abstract final class MockData {
       rating: 4.7,
       reviewCount: 52,
       cuackPoints: 22,
+      model: kMockModel,
       imageUrl: _img('medico'),
       gallery: [_img('medico'), _img('medico2')],
       badges: [],
@@ -266,6 +288,7 @@ abstract final class MockData {
       rating: 4.8,
       reviewCount: 39,
       cuackPoints: 19,
+      model: kMockModel,
       imageUrl: _img('mago'),
       gallery: [_img('mago'), _img('mago2')],
       badges: [],
@@ -284,6 +307,7 @@ abstract final class MockData {
       rating: 4.8,
       reviewCount: 67,
       cuackPoints: 21,
+      model: kMockModel,
       imageUrl: _img('dino'),
       gallery: [_img('dino'), _img('dino2')],
       badges: ['¡Nuevo!'],
@@ -301,6 +325,7 @@ abstract final class MockData {
       rating: 4.7,
       reviewCount: 31,
       cuackPoints: 17,
+      model: kMockModel,
       imageUrl: _img('flamenco'),
       gallery: [_img('flamenco'), _img('flamenco2')],
       badges: [],
@@ -319,6 +344,7 @@ abstract final class MockData {
       rating: 5.0,
       reviewCount: 210,
       cuackPoints: 80,
+      model: kMockModel,
       imageUrl: _img('oro'),
       gallery: [_img('oro'), _img('oro2')],
       badges: ['Edición Limitada', 'Top Ventas'],

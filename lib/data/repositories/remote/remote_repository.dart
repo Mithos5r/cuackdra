@@ -549,6 +549,13 @@ class RemoteAppRepository implements AppRepository {
     tintColorHex: p.tintColorHex,
     serialNumber: p.serialNumber,
     totalEdition: p.totalEdition,
+    // El servidor devuelve una ruta (/models/...). Resolverla aquí y no en el
+    // widget mantiene la decisión de "de dónde viene" en una sola parte, igual
+    // que las imágenes, y deja a la caché del visor con una clave estable.
+    model: p.modelUrl == null
+        ? null
+        : UrlModelSource(resolveServerAsset(p.modelUrl!, _client.host)),
+    modelAutoRotate: p.modelAutoRotate,
   );
 
   NewsArticle _toNewsArticle(cuackdra.NewsArticle a) => NewsArticle(
