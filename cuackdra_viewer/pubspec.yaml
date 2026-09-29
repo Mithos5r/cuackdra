@@ -1,0 +1,25 @@
+name: cuackdra_viewer
+description: "Visor 3D de escena compartible entre el storefront y el panel de administración de Cuackdra."
+publish_to: 'none'
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Pin exactos y sin `^` a propósito (ver lib/src/scene_loader.dart y el
+  # converter del admin): ambos consumen APIs internas de flutter_scene
+  # (`src/importer/in_memory_import.dart`, `src/fscene/realize/loader.dart`),
+  # así que un `pub upgrade` que mueva la versión rompe la compilación.
+  flutter_scene: 0.23.0
+  vector_math: ^2.4.2
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
