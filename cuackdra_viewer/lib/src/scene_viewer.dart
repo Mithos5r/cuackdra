@@ -144,10 +144,7 @@ class _SceneViewerState extends State<SceneViewer> {
     _framingScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _framingScheduled = false;
-      final camera = cameraFramingNode(
-        model,
-        margin: widget.framingMargin,
-      );
+      final camera = cameraFramingNode(model, margin: widget.framingMargin);
       if (camera == null) {
         // Geometría todavía no realizada: un frame más, hasta un tope para no
         // quedar en bucle con un modelo que no reporta límites.
@@ -215,10 +212,7 @@ class _SceneViewerState extends State<SceneViewer> {
       child: Stack(
         children: [
           if (_error != null)
-            _ViewerMessage(
-              text: widget.unavailableText,
-              color: foreground,
-            )
+            _ViewerMessage(text: widget.unavailableText, color: foreground)
           else if (_ready)
             LayoutBuilder(
               builder: (context, constraints) {
@@ -265,10 +259,7 @@ class _SceneViewerState extends State<SceneViewer> {
             Positioned(
               top: 16,
               left: 16,
-              child: _HintPill(
-                text: widget.hintText!,
-                foreground: foreground,
-              ),
+              child: _HintPill(text: widget.hintText!, foreground: foreground),
             ),
           Positioned(
             top: 12,
@@ -322,9 +313,8 @@ class _ViewerMessage extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             text,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: color),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: color),
           ),
         ],
       ),
@@ -349,7 +339,11 @@ class _HintPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.threed_rotation, color: foreground ?? Colors.white, size: 16),
+          Icon(
+            Icons.threed_rotation,
+            color: foreground ?? Colors.white,
+            size: 16,
+          ),
           const SizedBox(width: 6),
           Text(
             text,

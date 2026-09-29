@@ -17,7 +17,10 @@ void main() {
 
     test('se aleja más cuanto mayor es el modelo', () {
       final small = cameraFramingBounds(
-        vm.Aabb3.minMax(vm.Vector3(-0.5, -0.5, -0.5), vm.Vector3(0.5, 0.5, 0.5)),
+        vm.Aabb3.minMax(
+          vm.Vector3(-0.5, -0.5, -0.5),
+          vm.Vector3(0.5, 0.5, 0.5),
+        ),
       );
       final large = cameraFramingBounds(
         vm.Aabb3.minMax(vm.Vector3(-50, -50, -50), vm.Vector3(50, 50, 50)),
@@ -29,21 +32,24 @@ void main() {
     });
 
     test('respeta el margen pedido', () {
-      final bounds = vm.Aabb3.minMax(vm.Vector3(-1, -1, -1), vm.Vector3(1, 1, 1));
+      final bounds = vm.Aabb3.minMax(
+        vm.Vector3(-1, -1, -1),
+        vm.Vector3(1, 1, 1),
+      );
       final tight = cameraFramingBounds(bounds, margin: 1.0);
       final padded = cameraFramingBounds(bounds, margin: 2.0);
 
-      expect(
-        padded.position.length,
-        greaterThan(tight.position.length),
-      );
+      expect(padded.position.length, greaterThan(tight.position.length));
     });
 
     test('coloca el plano cercano antes de la cámara y el lejano detrás', () {
       // Este es el motivo de usar framing en vez de una distancia fija: un
       // modelo diminuto se quedaría detrás del near plane.
       final camera = cameraFramingBounds(
-        vm.Aabb3.minMax(vm.Vector3(-0.05, -0.05, -0.05), vm.Vector3(0.05, 0.05, 0.05)),
+        vm.Aabb3.minMax(
+          vm.Vector3(-0.05, -0.05, -0.05),
+          vm.Vector3(0.05, 0.05, 0.05),
+        ),
       );
       final distance = camera.position.length;
 
