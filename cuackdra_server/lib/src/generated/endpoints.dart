@@ -506,6 +506,56 @@ class Endpoints extends _is.EndpointDispatch {
                     productId: params['productId'],
                   ),
         ),
+        'uploadProductModel': _is.MethodConnector(
+          name: 'uploadProductModel',
+          params: {
+            'bytes': _is.ParameterDescription(
+              name: 'bytes',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'autoRotate': _is.ParameterDescription(
+              name: 'autoRotate',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .uploadProductModel(
+                    session,
+                    params['bytes'],
+                    productId: params['productId'],
+                    autoRotate: params['autoRotate'],
+                  ),
+        ),
+        'deleteProductModel': _is.MethodConnector(
+          name: 'deleteProductModel',
+          params: {
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .deleteProductModel(
+                    session,
+                    productId: params['productId'],
+                  ),
+        ),
         'setOrderStatus': _is.MethodConnector(
           name: 'setOrderStatus',
           params: {

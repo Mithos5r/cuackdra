@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:serverpod/serverpod.dart' hide Order;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 
+import '../catalog/model_storage.dart';
 import '../generated/protocol.dart';
 import '../shared/store_channels.dart';
 
@@ -76,17 +77,27 @@ class StaffEndpoint extends Endpoint {
   Future<Product> createProduct(Session session, Product product) async {
     await _requireAdmin(session);
 
-    final saved = await Product.db.insertRow(session, product.copyWith(id: null));
+    final saved = await Product.db.insertRow(
+      session,
+      product.copyWith(id: null),
+    );
     await session.messages.postMessage(
       StoreChannels.catalog,
-      StoreUpdate(kind: StoreUpdateKind.catalogChanged, productId: saved.id?.toString()),
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: saved.id?.toString(),
+      ),
     );
     await session.messages.postMessage(
       StoreChannels.staff,
-      StoreUpdate(kind: StoreUpdateKind.catalogChanged, productId: saved.id?.toString()),
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: saved.id?.toString(),
+      ),
     );
     return saved;
   }
+
   /// Updates an existing product row (identified by [Product.id]) and returns
   /// the updated row.
   Future<Product> updateProduct(Session session, Product product) async {
@@ -102,11 +113,17 @@ class StaffEndpoint extends Endpoint {
     final updated = await Product.db.updateRow(session, product);
     await session.messages.postMessage(
       StoreChannels.catalog,
-      StoreUpdate(kind: StoreUpdateKind.catalogChanged, productId: updated.id?.toString()),
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: updated.id?.toString(),
+      ),
     );
     await session.messages.postMessage(
       StoreChannels.staff,
-      StoreUpdate(kind: StoreUpdateKind.catalogChanged, productId: updated.id?.toString()),
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: updated.id?.toString(),
+      ),
     );
     return updated;
   }
@@ -179,11 +196,159 @@ class StaffEndpoint extends Endpoint {
     return _publicImagesUrl(session, path);
   }
 
+  /// Uploads the 3D model of a product and returns the path it is served at.
+  ///
+  /// The admin converts the `.glb` to `.fsceneb` in the browser and sends the
+  /// converted bytes, so the server never needs an importer and never stores a
+  /// `.glb` that a client could not render.
+  ///
+  /// [autoRotate] is stored alongside the URL instead of being baked into the
+  /// file: it is a presentation choice the admin can change without reuploading
+  /// 4 MB, so `null` means "leave it as it was".
+  Future<String> uploadProductModel(
+    Session session,
+    ByteData bytes, {
+    required int productId,
+    bool? autoRotate,
+  }) async {
+    await _requireAdmin(session);
+
+    final product = await Product.db.findById(session, productId);
+    if (product == null) {
+      throw CuackServerException(code: 'productNotFound');
+    }
+    if (bytes.lengthInBytes == 0) {
+      throw CuackServerException(code: 'modelEmpty');
+    }
+    if (bytes.lengthInBytes > kMaxModelUploadBytes) {
+      throw CuackServerException(code: 'modelTooLarge');
+    }
+
+    final payload = bytes.buffer.asUint8List(
+      bytes.offsetInBytes,
+      bytes.lengthInBytes,
+    );
+    if (!hasFscenebMagicBytes(payload)) {
+      throw CuackServerException(code: 'modelNotFsceneb');
+    }
+
+    final path = 'models/${const Uuid().v4()}.fsceneb';
+    await session.storage.storeFile(
+      storageId: 'public',
+      path: path,
+      byteData: bytes,
+      options: StoreFileOptions(
+        metadata: FileMetadata(
+          contentType: 'application/octet-stream',
+          // A fresh UUID per upload means the bytes at this path never change.
+          cacheControl: 'public, max-age=31536000, immutable',
+        ),
+      ),
+    );
+
+    final previousUrl = product.modelUrl;
+    await Product.db.updateRow(
+      session,
+      product.copyWith(
+        modelUrl: path,
+        modelBytes: bytes.lengthInBytes,
+        modelAutoRotate: autoRotate ?? product.modelAutoRotate,
+      ),
+    );
+
+    // Only after the row points at the new file: if the delete fails, the worst
+    // case is an orphan object in storage, never a product pointing at a model
+    // that is not there.
+    if (previousUrl != null && previousUrl.isNotEmpty) {
+      await _deleteStoredModel(session, previousUrl);
+    }
+
+    await _publishCatalogChanged(session, productId);
+
+    if (session.server.serverpod.storage['public'] is! DatabaseCloudStorage) {
+      return path;
+    }
+    return _publicModelsUrl(session, path);
+  }
+
+  /// Removes the 3D model of a product, after clearing the fields that point at
+  /// it. Returns `true` when the product had one.
+  Future<bool> deleteProductModel(
+    Session session, {
+    required int productId,
+  }) async {
+    await _requireAdmin(session);
+
+    final product = await Product.db.findById(session, productId);
+    if (product == null) {
+      throw CuackServerException(code: 'productNotFound');
+    }
+
+    final previousUrl = product.modelUrl;
+    await Product.db.updateRow(
+      session,
+      product.copyWith(
+        modelUrl: null,
+        modelBytes: null,
+        modelAutoRotate: null,
+      ),
+    );
+    if (previousUrl != null && previousUrl.isNotEmpty) {
+      await _deleteStoredModel(session, previousUrl);
+    }
+    await _publishCatalogChanged(session, productId);
+    return previousUrl != null && previousUrl.isNotEmpty;
+  }
+
+  /// Deletes a stored model, ignoring the case where it is already gone.
+  Future<void> _deleteStoredModel(Session session, String path) async {
+    if (!path.startsWith(kModelStoragePrefix)) return;
+    try {
+      await session.storage.deleteFile(storageId: 'public', path: path);
+    } on CloudStorageFileNotFoundException {
+      // Already deleted, or a seed value that was never uploaded. Either way
+      // the row no longer points at it.
+    }
+  }
+
+  /// Tells every client that the catalog changed, on the public and staff
+  /// channels.
+  Future<void> _publishCatalogChanged(Session session, int productId) async {
+    await session.messages.postMessage(
+      StoreChannels.catalog,
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: productId.toString(),
+      ),
+    );
+    await session.messages.postMessage(
+      StoreChannels.staff,
+      StoreUpdate(
+        kind: StoreUpdateKind.catalogChanged,
+        productId: productId.toString(),
+      ),
+    );
+  }
+
   /// Absolute URL of [path] in the public storage, as served by the web server.
   ///
   /// [path] already starts with `images/`, which is the prefix the
   /// `PublicImagesRoute` is mounted at, so it is only rooted here.
-  String _publicImagesUrl(Session session, String path) {
+  String _publicImagesUrl(Session session, String path) =>
+      _publicStorageUrl(session, path);
+
+  /// Absolute URL of a 3D model in the public storage.
+  ///
+  /// Same scheme/host/port as the images: both are served by the same web server,
+  /// just mounted at a different prefix.
+  String _publicModelsUrl(Session session, String path) =>
+      _publicStorageUrl(session, path);
+
+  /// Absolute URL of [path] in the public storage, as served by the web server.
+  ///
+  /// [path] already includes the prefix the matching route is mounted at
+  /// (`images/` or `models/`), so it is only rooted here.
+  String _publicStorageUrl(Session session, String path) {
     final webConfig = session.server.serverpod.config.webServer;
     if (webConfig == null) {
       throw CuackServerException(code: 'webServerDisabled');

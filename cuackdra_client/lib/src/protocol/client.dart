@@ -280,6 +280,38 @@ class EndpointStaff extends _isc.EndpointRef {
     },
   );
 
+  /// Uploads the 3D model of a product and returns the path it is served at.
+  ///
+  /// The admin converts the `.glb` to `.fsceneb` in the browser and sends the
+  /// converted bytes, so the server never needs an importer and never stores a
+  /// `.glb` that a client could not render.
+  ///
+  /// [autoRotate] is stored alongside the URL instead of being baked into the
+  /// file: it is a presentation choice the admin can change without reuploading
+  /// 4 MB, so `null` means "leave it as it was".
+  _ida.Future<String> uploadProductModel(
+    _idt.ByteData bytes, {
+    required int productId,
+    bool? autoRotate,
+  }) => caller.callServerEndpoint<String>(
+    'staff',
+    'uploadProductModel',
+    {
+      'bytes': bytes,
+      'productId': productId,
+      'autoRotate': autoRotate,
+    },
+  );
+
+  /// Removes the 3D model of a product, after clearing the fields that point at
+  /// it. Returns `true` when the product had one.
+  _ida.Future<bool> deleteProductModel({required int productId}) =>
+      caller.callServerEndpoint<bool>(
+        'staff',
+        'deleteProductModel',
+        {'productId': productId},
+      );
+
   /// Sets a new [status] for the order identified by [orderId].
   _ida.Future<void> setOrderStatus(
     int orderId,

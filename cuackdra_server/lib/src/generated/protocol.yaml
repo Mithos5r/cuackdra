@@ -18,6 +18,8 @@ staff:
   - updateProduct:
   - deleteProduct:
   - uploadProductImage:
+  - uploadProductModel:
+  - deleteProductModel:
   - setOrderStatus:
   - getOrderDetailAdmin:
   - listOrdersAdmin:

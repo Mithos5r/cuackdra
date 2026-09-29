@@ -934,6 +934,24 @@ class Protocol extends _is.DatabaseSerializationManager {
           dartType: 'List<String>',
         ),
         _isp.ColumnDefinition(
+          name: 'modelUrl',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'modelBytes',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'modelAutoRotate',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: true,
+          dartType: 'bool?',
+        ),
+        _isp.ColumnDefinition(
           name: 'tintColorHex',
           columnType: _isp.ColumnType.text,
           isNullable: true,

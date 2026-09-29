@@ -8,6 +8,7 @@ import 'src/generated/serverpod.dart' hide Order;
 import 'src/generated/protocol.dart';
 import 'src/seed/seed_data.dart';
 import 'src/web/routes/public_images_route.dart';
+import 'src/web/routes/public_models_route.dart';
 import 'src/web/routes/root.dart';
 
 /// The starting point of the Serverpod server.
@@ -27,6 +28,8 @@ void run(List<String> args) async {
   // Public cloud storage under /images/<file>, matching the relative paths
   // returned by StaffEndpoint.uploadProductImage.
   pod.webServer.addRoute(PublicImagesRoute(), '/images');
+  // 3D models under /models/<file>, matching StaffEndpoint.uploadProductModel.
+  pod.webServer.addRoute(PublicModelsRoute(), '/models');
 
   // Cloud storage
   pod.addCloudStorage(

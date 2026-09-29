@@ -491,11 +491,19 @@ class _ProductOverride {
     required this.imageUrl,
     required this.gallery,
     required this.published,
+    required this.modelUrl,
+    required this.modelBytes,
+    required this.modelAutoRotate,
   });
 
   final String imageUrl;
   final List<String> gallery;
   final bool published;
+
+  /// Ruta en el storage publico del modelo 3D subido por el admin, o `null`.
+  final String? modelUrl;
+  final int? modelBytes;
+  final bool? modelAutoRotate;
 }
 
 /// Curated shelf contents keyed by shelf slug, with product [name]s and the
@@ -559,6 +567,9 @@ class _CatalogOverrides {
             imageUrl: p.imageUrl,
             gallery: p.gallery,
             published: p.published,
+            modelUrl: p.modelUrl,
+            modelBytes: p.modelBytes,
+            modelAutoRotate: p.modelAutoRotate,
           ),
       },
       newsDates: {for (final n in news) n.date.microsecondsSinceEpoch},
@@ -658,6 +669,14 @@ Future<int> seedCatalog(Session session) async {
               overrides.productsByName[product.name]?.gallery ??
               product.gallery,
           badges: product.badges,
+          // El modelo 3D también es del admin, no del seed: sin esto, un
+          // `--reseed` dejaria el pato apuntando a un `models/<uuid>.fsceneb`
+          // que sigue en el storage pero que ninguna fila referencia, y la
+          // app dejaria de mostrarlo.
+          modelUrl: overrides.productsByName[product.name]?.modelUrl,
+          modelBytes: overrides.productsByName[product.name]?.modelBytes,
+          modelAutoRotate:
+              overrides.productsByName[product.name]?.modelAutoRotate,
           tintColorHex: product.tintColorHex,
           serialNumber: product.serialNumber,
           totalEdition: product.totalEdition,

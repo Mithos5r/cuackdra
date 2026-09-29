@@ -31,6 +31,9 @@ abstract class Product
     required this.imageUrl,
     required this.gallery,
     required this.badges,
+    this.modelUrl,
+    this.modelBytes,
+    this.modelAutoRotate,
     this.tintColorHex,
     this.serialNumber,
     this.totalEdition,
@@ -53,6 +56,9 @@ abstract class Product
     required String imageUrl,
     required List<String> gallery,
     required List<String> badges,
+    String? modelUrl,
+    int? modelBytes,
+    bool? modelAutoRotate,
     String? tintColorHex,
     int? serialNumber,
     int? totalEdition,
@@ -80,6 +86,13 @@ abstract class Product
       badges: _ij3vv9tz.Protocol().deserialize<List<String>>(
         jsonSerialization['badges'],
       ),
+      modelUrl: jsonSerialization['modelUrl'] as String?,
+      modelBytes: jsonSerialization['modelBytes'] as int?,
+      modelAutoRotate: jsonSerialization['modelAutoRotate'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(
+              jsonSerialization['modelAutoRotate'],
+            ),
       tintColorHex: jsonSerialization['tintColorHex'] as String?,
       serialNumber: jsonSerialization['serialNumber'] as int?,
       totalEdition: jsonSerialization['totalEdition'] as int?,
@@ -124,6 +137,12 @@ abstract class Product
 
   List<String> badges;
 
+  String? modelUrl;
+
+  int? modelBytes;
+
+  bool? modelAutoRotate;
+
   String? tintColorHex;
 
   int? serialNumber;
@@ -156,6 +175,9 @@ abstract class Product
     String? imageUrl,
     List<String>? gallery,
     List<String>? badges,
+    String? modelUrl,
+    int? modelBytes,
+    bool? modelAutoRotate,
     String? tintColorHex,
     int? serialNumber,
     int? totalEdition,
@@ -180,6 +202,9 @@ abstract class Product
       'imageUrl': imageUrl,
       'gallery': gallery.toJson(),
       'badges': badges.toJson(),
+      if (modelUrl != null) 'modelUrl': modelUrl,
+      if (modelBytes != null) 'modelBytes': modelBytes,
+      if (modelAutoRotate != null) 'modelAutoRotate': modelAutoRotate,
       if (tintColorHex != null) 'tintColorHex': tintColorHex,
       if (serialNumber != null) 'serialNumber': serialNumber,
       if (totalEdition != null) 'totalEdition': totalEdition,
@@ -206,6 +231,9 @@ abstract class Product
       'imageUrl': imageUrl,
       'gallery': gallery.toJson(),
       'badges': badges.toJson(),
+      if (modelUrl != null) 'modelUrl': modelUrl,
+      if (modelBytes != null) 'modelBytes': modelBytes,
+      if (modelAutoRotate != null) 'modelAutoRotate': modelAutoRotate,
       if (tintColorHex != null) 'tintColorHex': tintColorHex,
       if (serialNumber != null) 'serialNumber': serialNumber,
       if (totalEdition != null) 'totalEdition': totalEdition,
@@ -260,6 +288,9 @@ class _ProductImpl extends Product {
     required String imageUrl,
     required List<String> gallery,
     required List<String> badges,
+    String? modelUrl,
+    int? modelBytes,
+    bool? modelAutoRotate,
     String? tintColorHex,
     int? serialNumber,
     int? totalEdition,
@@ -280,6 +311,9 @@ class _ProductImpl extends Product {
          imageUrl: imageUrl,
          gallery: gallery,
          badges: badges,
+         modelUrl: modelUrl,
+         modelBytes: modelBytes,
+         modelAutoRotate: modelAutoRotate,
          tintColorHex: tintColorHex,
          serialNumber: serialNumber,
          totalEdition: totalEdition,
@@ -306,6 +340,9 @@ class _ProductImpl extends Product {
     String? imageUrl,
     List<String>? gallery,
     List<String>? badges,
+    Object? modelUrl = _Undefined,
+    Object? modelBytes = _Undefined,
+    Object? modelAutoRotate = _Undefined,
     Object? tintColorHex = _Undefined,
     Object? serialNumber = _Undefined,
     Object? totalEdition = _Undefined,
@@ -329,6 +366,11 @@ class _ProductImpl extends Product {
       imageUrl: imageUrl ?? this.imageUrl,
       gallery: gallery ?? this.gallery.map((e0) => e0).toList(),
       badges: badges ?? this.badges.map((e0) => e0).toList(),
+      modelUrl: modelUrl is String? ? modelUrl : this.modelUrl,
+      modelBytes: modelBytes is int? ? modelBytes : this.modelBytes,
+      modelAutoRotate: modelAutoRotate is bool?
+          ? modelAutoRotate
+          : this.modelAutoRotate,
       tintColorHex: tintColorHex is String? ? tintColorHex : this.tintColorHex,
       serialNumber: serialNumber is int? ? serialNumber : this.serialNumber,
       totalEdition: totalEdition is int? ? totalEdition : this.totalEdition,
@@ -408,6 +450,21 @@ class ProductUpdateTable extends _is.UpdateTable<ProductTable> {
         value,
       );
 
+  _is.ColumnValue<String, String> modelUrl(String? value) => _is.ColumnValue(
+    table.modelUrl,
+    value,
+  );
+
+  _is.ColumnValue<int, int> modelBytes(int? value) => _is.ColumnValue(
+    table.modelBytes,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> modelAutoRotate(bool? value) => _is.ColumnValue(
+    table.modelAutoRotate,
+    value,
+  );
+
   _is.ColumnValue<String, String> tintColorHex(String? value) =>
       _is.ColumnValue(
         table.tintColorHex,
@@ -486,6 +543,18 @@ class ProductTable extends _is.Table<int?> {
       'badges',
       this,
     );
+    modelUrl = _is.ColumnString(
+      'modelUrl',
+      this,
+    );
+    modelBytes = _is.ColumnInt(
+      'modelBytes',
+      this,
+    );
+    modelAutoRotate = _is.ColumnBool(
+      'modelAutoRotate',
+      this,
+    );
     tintColorHex = _is.ColumnString(
       'tintColorHex',
       this,
@@ -534,6 +603,12 @@ class ProductTable extends _is.Table<int?> {
 
   late final _is.ColumnSerializable<List<String>> badges;
 
+  late final _is.ColumnString modelUrl;
+
+  late final _is.ColumnInt modelBytes;
+
+  late final _is.ColumnBool modelAutoRotate;
+
   late final _is.ColumnString tintColorHex;
 
   late final _is.ColumnInt serialNumber;
@@ -574,6 +649,9 @@ class ProductTable extends _is.Table<int?> {
     imageUrl,
     gallery,
     badges,
+    modelUrl,
+    modelBytes,
+    modelAutoRotate,
     tintColorHex,
     serialNumber,
     totalEdition,

@@ -13,6 +13,13 @@ fields:
   imageUrl: String
   gallery: List<String>
   badges: List<String>
+  # Modelo 3D servido por el backend. `modelUrl` guarda la ruta en el storage
+  # publico (`models/<uuid>.fsceneb`) o `null` si el producto no tiene modelo; en
+  # ese caso la app oculta el visor. `modelBytes` es el tamano del .fsceneb y
+  # `modelAutoRotate` si el modelo gira solo al aparecer.
+  modelUrl: String?
+  modelBytes: int?
+  modelAutoRotate: bool?
   tintColorHex: String?
   serialNumber: int?
   totalEdition: int?

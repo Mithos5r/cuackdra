@@ -30,7 +30,9 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
+# Sin barra inicial: cada paquete del workspace (admin/, cuackdra_viewer/…)
+# tambien genera su propio build/, no solo la raiz.
+build/
 /coverage/
 
 # Symbolication related

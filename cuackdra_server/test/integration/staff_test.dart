@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
+import 'package:cuackdra_server/src/catalog/model_storage.dart';
 import 'package:cuackdra_server/src/generated/protocol.dart' as proto;
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
@@ -262,6 +263,301 @@ void main() {
             throwsA(isA<proto.CuackServerException>()),
           );
         });
+      });
+
+      group('uploadProductModel', () {
+        // Header of a real .fsceneb emitted by flutter_scene 0.23.0: 'FSCB' plus
+        // the version as uint32 little-endian.
+        Uint8List fsceneb([int payloadLength = 16]) => Uint8List.fromList([
+          0x46,
+          0x53,
+          0x43,
+          0x42,
+          0x02,
+          0x00,
+          0x00,
+          0x00,
+          ...List<int>.generate(payloadLength, (i) => i % 256),
+        ]);
+
+        Future<int> productId(TestSessionBuilder session) async {
+          final page = await endpoints.staff.listProducts(
+            session,
+            page: 0,
+            pageSize: 100,
+            includeUnpublished: true,
+          );
+          return page.items.first.id!;
+        }
+
+        test('stores the model and points the product at it', () async {
+          final builder = await adminSession();
+          final id = await productId(builder);
+          final payload = fsceneb(64);
+
+          final url = await endpoints.staff.uploadProductModel(
+            builder,
+            ByteData.sublistView(payload),
+            productId: id,
+            autoRotate: false,
+          );
+
+          final uri = Uri.parse(url);
+          expect(uri.path, startsWith('/models/'));
+          expect(uri.path, endsWith('.$kModelFileExtension'));
+          expect(url, isNot(contains('serverpod_cloud_storage')));
+
+          final stored = await builder.build().storage.statFile(
+            storageId: 'public',
+            path: uri.path.substring(1),
+          );
+          expect(stored.size, payload.length);
+          expect(stored.cacheControl, contains('immutable'));
+
+          final product = await endpoints.staff.listProducts(
+            builder,
+            page: 0,
+            pageSize: 100,
+            includeUnpublished: true,
+          );
+          final updated = product.items.firstWhere((p) => p.id == id);
+          expect(updated.modelUrl, uri.path.substring(1));
+          expect(updated.modelBytes, payload.length);
+          expect(updated.modelAutoRotate, isFalse);
+        });
+
+        test('replaces the previous model and deletes the old file', () async {
+          final builder = await adminSession();
+          final id = await productId(builder);
+
+          final first = Uri.parse(
+            await endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb(32)),
+              productId: id,
+            ),
+          ).path.substring(1);
+          final second = Uri.parse(
+            await endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb(64)),
+              productId: id,
+            ),
+          ).path.substring(1);
+
+          expect(first, isNot(second));
+          await expectLater(
+            builder.build().storage.statFile(
+              storageId: 'public',
+              path: first,
+            ),
+            throwsA(isA<CloudStorageFileNotFoundException>()),
+          );
+          await builder.build().storage.statFile(
+            storageId: 'public',
+            path: second,
+          );
+        });
+
+        test(
+          'keeps modelAutoRotate when the upload does not change it',
+          () async {
+            // autoRotate nulo significa "no lo toques": poder cambiarlo sin
+            // reuploadar 4 MB es justo la razon de que sea una columna y no algo
+            // cocido dentro del archivo.
+            final builder = await adminSession();
+            final id = await productId(builder);
+
+            await endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb(32)),
+              productId: id,
+              autoRotate: false,
+            );
+            await endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb(32)),
+              productId: id,
+            );
+
+            final page = await endpoints.staff.listProducts(
+              builder,
+              page: 0,
+              pageSize: 100,
+              includeUnpublished: true,
+            );
+            expect(
+              page.items.firstWhere((p) => p.id == id).modelAutoRotate,
+              isFalse,
+            );
+          },
+        );
+
+        test('rejects bytes without the .fsceneb header', () async {
+          final builder = await adminSession();
+          final id = await productId(builder);
+
+          // Un .glb (cabecera 'glTF'), un ZIP y ruido aleatorio: la extensión
+          // la pone quien llama, asi que la cabecera es lo que decide.
+          for (final payload in <List<int>>[
+            [
+              0x67,
+              0x6C,
+              0x54,
+              0x46,
+              0x02,
+              0x00,
+              0x00,
+              0x00,
+              ...List.filled(8, 0),
+            ],
+            [0x50, 0x4B, 0x03, 0x04, ...List.filled(8, 0)],
+            List<int>.generate(32, (i) => i),
+            // FSCB pero con una versión que este servidor no entiende.
+            [
+              0x46,
+              0x53,
+              0x43,
+              0x42,
+              0x63,
+              0x00,
+              0x00,
+              0x00,
+              ...List.filled(8, 0),
+            ],
+          ]) {
+            await expectLater(
+              endpoints.staff.uploadProductModel(
+                builder,
+                ByteData.sublistView(Uint8List.fromList(payload)),
+                productId: id,
+              ),
+              throwsA(
+                isA<proto.CuackServerException>().having(
+                  (e) => e.code,
+                  'code',
+                  'modelNotFsceneb',
+                ),
+              ),
+            );
+          }
+        });
+
+        test('rejects empty, oversized and unknown products', () async {
+          final builder = await adminSession();
+          final id = await productId(builder);
+
+          await expectLater(
+            endpoints.staff.uploadProductModel(
+              builder,
+              ByteData(0),
+              productId: id,
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'modelEmpty',
+              ),
+            ),
+          );
+          await expectLater(
+            endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb(kMaxModelUploadBytes + 1)),
+              productId: id,
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'modelTooLarge',
+              ),
+            ),
+          );
+          await expectLater(
+            endpoints.staff.uploadProductModel(
+              builder,
+              ByteData.sublistView(fsceneb()),
+              productId: 999999,
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'productNotFound',
+              ),
+            ),
+          );
+        });
+
+        test('requires an admin session', () async {
+          await expectLater(
+            endpoints.staff.uploadProductModel(
+              sessionBuilder,
+              ByteData.sublistView(fsceneb()),
+              productId: 1,
+            ),
+            throwsA(anything),
+          );
+
+          final session = sessionBuilder.build();
+          final user = await const AuthUsers().create(session);
+          final member = sessionBuilder.copyWith(
+            authentication: AuthenticationOverride.authenticationInfo(
+              user.id.toString(),
+              const {},
+            ),
+          );
+          await expectLater(
+            endpoints.staff.uploadProductModel(
+              member,
+              ByteData.sublistView(fsceneb()),
+              productId: 1,
+            ),
+            throwsA(isA<proto.CuackServerException>()),
+          );
+        });
+
+        test(
+          'deleteProductModel clears the fields and removes the file',
+          () async {
+            final builder = await adminSession();
+            final id = await productId(builder);
+            final path = Uri.parse(
+              await endpoints.staff.uploadProductModel(
+                builder,
+                ByteData.sublistView(fsceneb()),
+                productId: id,
+              ),
+            ).path.substring(1);
+
+            final removed = await endpoints.staff.deleteProductModel(
+              builder,
+              productId: id,
+            );
+            expect(removed, isTrue);
+
+            final page = await endpoints.staff.listProducts(
+              builder,
+              page: 0,
+              pageSize: 100,
+              includeUnpublished: true,
+            );
+            final updated = page.items.firstWhere((p) => p.id == id);
+            expect(updated.modelUrl, isNull);
+            expect(updated.modelBytes, isNull);
+            expect(updated.modelAutoRotate, isNull);
+
+            await expectLater(
+              builder.build().storage.statFile(
+                storageId: 'public',
+                path: path,
+              ),
+              throwsA(isA<CloudStorageFileNotFoundException>()),
+            );
+          },
+        );
       });
 
       group('orders', () {
