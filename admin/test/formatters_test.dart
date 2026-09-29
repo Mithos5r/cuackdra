@@ -132,4 +132,32 @@ void main() {
       expect(imageExtensionOf('sin'), '');
     });
   });
+
+  group('tope de subida binaria', () {
+    // El cuerpo de la petición lleva el ByteData como base64 dentro de un
+    // `decode('…', 'base64')`, y Serverpod aplica maxRequestSize sobre ese
+    // cuerpo, no sobre los bytes. Si el tope binario no deja margen para el
+    // inflado, el límite es inalcanzable y el usuario recibe un 413.
+    test('el tope binario cabe en el cuerpo con el factor de inflado', () {
+      expect(
+        kMaxBinaryUploadBytes * kRequestBodyInflation,
+        lessThan(kServerMaxRequestBytes),
+      );
+    });
+
+    test('el tamaño que se habría permitido antes ya no cabe', () {
+      // 8 MB * 1.37 = 10.96 MB > 10.49 MB: era el bug corregido.
+      expect(8 * 1024 * 1024 * kRequestBodyInflation,
+          greaterThan(kServerMaxRequestBytes));
+      expect(kMaxImageUploadBytes, lessThan(8 * 1024 * 1024));
+    });
+
+    test('el mensaje de error ya no miente sobre el máximo', () {
+      final message = validateImageUpload(
+        fileName: 'a.png',
+        byteLength: kMaxImageUploadBytes + 1,
+      );
+      expect(message, contains('7 MB'));
+    });
+  });
 }

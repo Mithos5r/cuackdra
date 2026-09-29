@@ -4,9 +4,11 @@ import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
+import '../converters/glb_to_fsceneb.dart';
 import '../util/assets.dart';
 import '../util/formatters.dart';
 import 'image_upload_field.dart';
+import 'model_upload_field.dart';
 
 /// Formulario crear/editar de pato. Soporta: nombre, serie, precio, descripción
 /// corta/larga, badges, categoría, publicado, foto principal y galería.
@@ -39,6 +41,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   cuackdra.Category? _category;
   bool _published = true;
   bool _saving = false;
+
+  /// Modelo 3D ya convertido en memoria por [ModelUploadField], pendiente de
+  /// subir. F3/F3 lo envuelven en la llamada al endpoint; mientras tanto solo se
+  /// usa para la previsualización local.
+  ConvertedModel? _convertedModel;
 
   cuackdra.Product? get product => widget.product;
 
@@ -104,6 +111,35 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Precio inválido')));
       return;
+    }
+
+    // Un modelo convertido que no se ha subido se perdería al guardar. Se avisa
+    // en vez de fallar la guardado, porque puede que el pato ya tenga el modelo
+    // subido en otra sesión y lo que haya en memoria sea solo un reemplazo que
+    // el usuario aún no se ha decidido a aplicar.
+    if (_convertedModel != null) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('El modelo 3D no se ha subido'),
+          content: Text(
+            'Has convertido un modelo a ${_convertedModel!.sizeLabel} pero no '
+            'lo has subido al servidor. Si guardas ahora, se descartará. '
+            '¿Guardar igualmente?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Volver'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Guardar igualmente'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) return;
     }
 
     final draft = cuackdra.Product(
@@ -310,8 +346,22 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     onChanged: (v) => setState(() => _published = v),
                   ),
                   const SizedBox(height: 24),
-                  Text('Galería', style: textTheme.titleMedium),
+                  Text('Modelo 3D', style: textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Elige un .glb y conviértelo aquí para verlo antes de '
+                    'subirlo. La conversión ocurre en tu navegador; el archivo '
+                    'no se guarda en el servidor hasta que pulses Subir.',
+                    style: textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 8),
+                  ModelUploadField(
+                    onConverted: (model) => setState(
+                      () => _convertedModel = model,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text('Galería', style: textTheme.titleMedium),                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,

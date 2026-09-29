@@ -19,11 +19,20 @@ dependencies:
   # staff de la F1.
   cuackdra_client:
     path: ../cuackdra_client
+  # Visor 3D compartido con el storefront (preview local del modelo).
+  cuackdra_viewer:
+    path: ../cuackdra_viewer
   serverpod_flutter: 4.0.0
   serverpod_auth_core_flutter: 4.0.0
   serverpod_auth_idp_client: 4.0.0
 
   intl: ^0.20.0
+
+  # Version pineada sin ^ a proposito: el converter de modelos 3D usa
+  # `importGlbToFscenebBytes`, que flutter_scene no exporta (vive bajo `src/`).
+  # Un `pub upgrade` que mueva la version rompe la compilacion del admin.
+  flutter_scene: 0.23.0
+  vector_math: ^2.4.2
 
   # Selección de archivos para la subida de fotos (funciona en web).
   file_selector: ^1.0.3

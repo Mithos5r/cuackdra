@@ -99,11 +99,31 @@ Future<DimensionCheck?> measureImageBytes(
   }
 }
 
-/// Maximum size accepted for a product image (8 MB).
+/// Tope de `maxRequestSize` en los yaml del servidor (10 MB).
 ///
-/// The server allows requests up to 10 MB, and the image travels base64
-/// encoded (4/3 of its size) inside the request body.
-const kMaxImageUploadBytes = 8 * 1024 * 1024;
+/// `Serverpod` aplica el límite sobre el cuerpo HTTP ya recibido
+/// (`req.readAsString(maxLength: maxRequestSize)`), y un `ByteData` viaja como
+/// `decode('<base64>', 'base64')` dentro del JSON: el binario se infla ×1.37
+/// (base64 ×1.33 más el envoltorio SQL). Por eso el tope en bytes binarios no
+/// puede ser el propio `maxRequestSize`.
+const int kServerMaxRequestBytes = 10 * 1024 * 1024;
+
+/// Factor de inflado del cuerpo de la petición: base64 (4/3) más el envoltorio
+/// `decode('…', 'base64')`.
+const double kRequestBodyInflation = 1.37;
+
+/// Tope de bytes binarios que caben en una petición de [kServerMaxRequestBytes].
+///
+/// 10 MB / 1.37 = 7.65 MB. Se redondea a la baja para dejar sitio al resto del
+/// JSON (los otros campos del producto, cabeceras).
+const int kMaxBinaryUploadBytes = 7 * 1024 * 1024;
+
+/// Maximum size accepted for a product image.
+///
+/// Bajado de 8 MB a 7 MB: con el tope anterior, una imagen de 8 MB generaba un
+/// cuerpo de 8 × 1.37 = 10.96 MB y el servidor la rechazaba con un 413, es
+/// decir, un límite que nunca se podía alcanzar. Ver [kServerMaxRequestBytes].
+const kMaxImageUploadBytes = kMaxBinaryUploadBytes;
 
 /// Extensions accepted for a product image, matching the server allowlist.
 const kImageUploadExtensions = {'jpg', 'jpeg', 'png', 'webp', 'gif'};
@@ -136,7 +156,8 @@ String? validateImageUpload({
   if (byteLength <= 0) return 'El archivo está vacío';
   if (byteLength > kMaxImageUploadBytes) {
     final mb = (byteLength / (1024 * 1024)).ceil();
-    return 'La imagen pesa $mb MB y el máximo son 8 MB';
+    return 'La imagen pesa $mb MB y el máximo son '
+        '${kMaxImageUploadBytes ~/ (1024 * 1024)} MB';
   }
   return null;
 }
