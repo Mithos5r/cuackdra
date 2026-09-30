@@ -6,7 +6,9 @@ Cuackdra is a Flutter and Serverpod e-commerce application for collectible rubbe
 
 ## See the piece before you buy it
 
-Every product page opens with a 3D viewer. The piece rotates on its own; drag to orbit it around; press and hold to light the mesh and inspect the finish — the way a collector tilts a real duck toward a lamp. The camera sits on a fixed orbit with quaternion math driven by your gesture, running on the device at sixty frames. Full controls, with proper loading and failure states.
+Open a product and, if that piece has been modelled, you can spin it yourself. It rotates on its own; drag to orbit it around; press and hold to light the mesh and inspect the finish — the way a collector tilts a real duck toward a lamp. The camera frames the model from its own bounds, so a tall lamp and a squat duck both fill the screen, and the quaternion math runs on the device at sixty frames. Full controls, with proper loading and failure states.
+
+Pieces that have not been modelled yet simply do not offer the view. No spinning placeholder, no borrowed model on a stand — a shop that shows you the wrong duck is worse than one that shows you a photograph.
 
 ## A store that tells you when something changes
 

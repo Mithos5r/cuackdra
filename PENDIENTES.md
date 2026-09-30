@@ -64,7 +64,9 @@ Sustituye al histórico verboso de `MEJORAS.md` (obsoleta) y absorbe los pendien
 
 ## Rendimiento, accesibilidad y plataforma
 
-- ⏳ Cachear la escena 3D (`viewer_3d_section.dart`): `loadScene` se re-ejecuta en cada apertura.
+- ~~Cachear la escena 3D~~ → hecho: `SceneByteCache` en `cuackdra_viewer/` cachea los **bytes** con LRU
+  por tope de bytes (32 MB por defecto) y comparte las descargas en vuelo. No se cachea el `Node`:
+  un `Node` ya tiene padre y meterlo en dos escenas deja a la segunda colgando de la primera.
 - ⏳ Empaquetar fuentes (`google_fonts`) o fijar `allowRuntimeFetching = false`.
 - ⏳ Accesibilidad: `Semantics(button: true)` en cards + labels en controles del viewer 3D.
 - ⏳ Dark mode / reduce motion (`darkTheme`, `themeMode`, `disableAnimationsOf`).

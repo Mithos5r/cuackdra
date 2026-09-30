@@ -1563,3 +1563,40 @@ Los patos despublicados que siguen en una lista se conservan en el panel pero **
 ### 17.5 Verificación
 
 `cuackdra_server/test/integration/curation_test.dart` cubre la autorización (anónimo y no-admin), el fallback de las listas vacías, el orden guardado, el reemplazo, ids repetidos, ids desconocidos, la independencia de las tres listas, los borradores dentro de la curaduría, los agregados de `topSellers` (incluido el descarte de cancelados) y el CRUD/visibilidad/orden de noticias. Storefront: `test/store_events_test.dart` (traducción de `homeContentChanged` e invalidaciones) y `test/repository_test.dart` (la lista `favoritos` del mock).
+
+## 18. Modelos 3D de producto (`.fsceneb`)
+
+### 18.1 Flujo
+
+1. El admin elige un `.glb` y lo convierte **en el navegador** a `.fsceneb` con `admin/lib/src/converters/glb_to_fsceneb.dart`, que usa el mismo `flutter_scene` (0.23.0, pinneado) que el visor. La conversión no toca disco ni red: los bytes se quedan en memoria hasta que se pulsan `Subir modelo` o `Descartar`.
+2. `staff.uploadProductModel(bytes, {productId})` (`lib/src/admin/staff_endpoint.dart`) valida y guarda el `.fsceneb` en el almacenamiento público `public` como `models/<uuid>.fsceneb`, escribe `Product.modelUrl`, `modelBytes` y `modelAutoRotate`, y devuelve la **URL absoluta** servida (`<webServer>/models/<uuid>.fsceneb`).
+3. `PublicModelsRoute` sirve `GET/HEAD /models/**` con `Cache-Control: immutable` y `X-Content-Type-Options: nosniff`.
+4. El storefront mapea `Product.modelUrl` a un `ModelSource` sellado (`lib/domain/product.dart`): o asset empaquetado (modo mock) o URL. Un producto con `modelUrl == null` no ofrece 3D: sin badge y sin tap.
+
+### 18.2 Cabecera `.fsceneb` en vez de solo la extensión
+
+`catalog/model_storage.dart` expone `hasFscenebMagicBytes`, que comprueba `FSCB` + versión 2 (little-endian) en lugar de fiarse solo de la extensión. Con `ByteData` en un body JSON, un cliente puede mandar cualquier contenido con nombre `.fsceneb`; el visor lo parsearía y fallaría en el navegador del usuario. La comprobación vive en el paquete del servidor, no en el endpoint, para que endpoint y tests no puedan divergir.
+
+### 18.3 Tope de 4 MB y el factor de inflado
+
+El límite es de 4 MB **ya convertido** (no del `.glb` de origen): un `.glb` de 3 MB puede pasarse al convertir. Como los bytes viajan como `ByteData` (base64, ×1,37) dentro de un body JSON, 4 MB ≈ 5,5 MB de cuerpo, dentro de los 10 MB de `maxRequestSize` (`config/development.yaml`, `config/staging.yaml`). El admin muestra origen → destino y bloquea `Subir modelo` si el convertido se pasa; `kMaxConvertedModelBytes` es la fuente de ese número.
+
+El `flutter_duck.glb` del repo pesa 4,83 MB y convertido 8,59 MB: queda por encima del tope, así que sirve como ejemplo del aviso, no como modelo subible. `compressTextures` no lo reduce porque no tiene texturas.
+
+### 18.4 Sustitución y borrado
+
+- Al subir, el endpoint borra el modelo anterior con `productId` **después** de que la fila apunte al nuevo. Si el borrado falla, el peor caso es un objeto huérfano, nunca un producto apuntando a un archivo inexistente.
+- `staff.deleteProductModel({productId})` limpia los tres campos y borra el archivo; si el archivo no existe, no falla.
+- `modelAutoRotate` se conserva al subir sin cambiarlo (`null` = no tocar).
+
+### 18.5 Re-seed y caché del cliente
+
+`modelUrl`, `modelBytes` y `modelAutoRotate` entran en el snapshot de `_CatalogOverrides` (`lib/src/seed/seed_data.dart`): sin eso, un `--reseed` dejaba el pato sin modelo. En el cliente, `SceneByteCache` (`cuackdra_viewer/`) cachea los **bytes** con LRU por tope de bytes (32 MB por defecto) y comparte las descargas en vuelo; un modelo mayor que el tope no se cachea pero la carga sigue funcionando.
+
+### 18.6 Verificación
+
+- `cuackdra_server/test/integration/staff_test.dart`: autorización (anónimo y no-admin), cabecera inválida, payload vacío, sobredimensionado, producto inexistente, sustitución con borrado del anterior, `modelAutoRotate` conservado y borrado completo.
+- `cuackdra_server/test/unit/model_storage_test.dart`: cabecera FSCB v2, versión distinta, `.glb` como entrada, payload corto y factor de inflado bajo `maxRequestSize`.
+- `cuackdra_viewer/test/scene_byte_cache_test.dart`: no re-descargar, descargas simultáneas compartidas, fallo no cacheado, expulsión LRU (no FIFO) y tope nunca excedido.
+- `admin/test/model_upload_field_test.dart`: pato nuevo sin `Subir modelo`, pato con modelo en el servidor, `modelBytes == null` sin inventar "0 B", y `modelPreviewLoader` elegiendo URL sobre bytes.
+- `test/pdp_model_3d_test.dart`: con modelo hay badge y abre; sin modelo, ni badge ni tap.

@@ -106,7 +106,7 @@ An investor should be able to trust the rest of this document because of this se
 
 - **Payments are not yet processed.** Checkout records the selected payment method and creates the order; no payment gateway is integrated. This is the highest-priority build.
 - **Email is logged, not sent.** Registration and password-reset codes are written to the server log in development. The hooks for a real transactional provider are in place; the provider is not connected.
-- **The 3D viewer ships one model.** The viewer itself is fully functional and model-agnostic in its rendering and interaction, but the model it loads is currently a single bundled asset rather than one model per product.
+- **Not every product has a 3D model yet.** The pipeline is built end to end: the admin converts a `.glb` to `.fsceneb` in the browser, previews it, uploads it, and the storefront serves it from `/models/**` with an LRU cache. A product with no model simply shows no 3D, because the bundle still carries one shared demo model that the mock catalogue uses.
 - **The interface is Spanish-only today.** The localization layer is in place, so additional languages are additive work rather than a rewrite.
 - **The admin panel is web only.** Mobile admin is not built.
 - **Not yet deployed to production.** The stack has been developed and exercised locally end to end.
@@ -116,7 +116,7 @@ An investor should be able to trust the rest of this document because of this se
 ## Roadmap
 
 **Next**
-- Attach a 3D model to each product: a model reference on the product record, an upload path alongside the existing image upload, and loading from URL so any model can be served.
+- Attach 3D models to the rest of the catalogue. The upload path exists; what is left is producing models that fit the 4 MB budget, since a naive export of the demo duck is already over it.
 - Integrate a real payment gateway.
 - Connect real transactional email for registration and password reset.
 - Ship additional languages.
@@ -157,11 +157,12 @@ An investor should be able to trust the rest of this document because of this se
 
 For technical due diligence, the following are the concrete facts behind the claims above.
 
-- **3D viewer**: `lib/presentation/pdp/section/viewer_3d_section.dart` — a stateful viewer with a `flutter_scene` `Scene`, a `PerspectiveCamera` on a fixed orbit, a custom `Component` subclass implementing auto-spin (`DuckSpin`), quaternion-based manual orbit driven by long-press drag deltas, node highlighting, pause/reset controls, and explicit loading, error and ready states. The model is loaded from a bundled asset path.
+- **3D viewer**: `cuackdra_viewer/` — one package shared by the storefront and the admin, because both consume it. A stateful viewer with a `flutter_scene` `Scene`, a `PerspectiveCamera` framed from the model's world bounds rather than a fixed distance, quaternion-based manual orbit driven by long-press drag deltas, and explicit loading, error and ready states. Models are loaded through a `SceneLoader`: bundled asset in mock mode, HTTP URL in production, with an LRU byte cache so a 4 MB `.fsceneb` is not re-downloaded on every visit. `lib/presentation/pdp/section/viewer_3d_section.dart` is a thin wrapper that only supplies the theme and the strings.
 - **Loyalty accrual**: `cuackdra_server/lib/src/orders/order_endpoint.dart` — points summed per line as `product.cuackPoints * quantity` inside `session.db.transaction`, then added to `user.cuacksClub` alongside `user.ordersMade`.
 - **Streaming**: `cuackdra_server/lib/src/shared/store_channels.dart` defines the three channels; `cuackdra_server/lib/src/streams/store_events_endpoint.dart` creates the client streams; writes originate in `admin/curation_endpoint.dart`, `admin/staff_endpoint.dart`, `orders/order_endpoint.dart` and `favorites/favorites_endpoint.dart`.
 - **Server-side pricing**: the order endpoint reads prices from the `Product` row; no price is accepted from the client.
 - **Backend structure**: domain modules under `cuackdra_server/lib/src/` — `admin`, `auth`, `cart`, `catalog`, `favorites`, `home`, `orders`, `profile`, `search`, `seed`, `shared`, `streams`, `web`.
-- **Test counts**: 77 app, 31 admin, 88 server.
+- **Model pipeline**: `admin/lib/src/converters/glb_to_fsceneb.dart` converts in the browser with the same `flutter_scene` the viewer uses, and `cuackdra_server/lib/src/catalog/model_storage.dart` holds the shared 4 MB budget and the `.fsceneb` header check, so the admin and the server cannot disagree about what a valid model is.
+- **Test counts**: 84 app, 45 admin, 101 server, 18 viewer.
 
 Further technical detail lives in the repository: `SERVERSIDE.md` for the backend specification, `ARQUITECTURA.md` for the app structure, and `docs/Security.md` and `docs/Code_improve.md` for the completed audits, including open findings.

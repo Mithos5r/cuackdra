@@ -54,7 +54,9 @@ lib/
 
 Cada vista de `presentation/` contiene su propio `riverpod/` (providers) y `section/` (secciones + widgets de bajo nivel). Lo que comparten varias vistas se mantiene en `presentation/widgets/`.
 
-`assets/` incluye el modelo 3D (`flutter_duck.glb`) y la carpeta `cuackdra/` con referencias de UI/UX.
+`assets/` incluye el modelo 3D de demostración (`flutter_duck.glb`) y la carpeta `cuackdra/` con referencias de UI/UX.
+
+El workspace tiene además `cuackdra_server/`, `cuackdra_client/` (generado, no editar), `cuackdra_viewer/` (visor 3D compartido) y `admin/` (panel de administración).
 
 ## Instalación
 
@@ -94,11 +96,14 @@ flutter gen-l10n
 
 ## Modelo 3D y viewer
 
-El viewer 3D vive en `lib/presentation/pdp/section/viewer_3d_section.dart` y carga el modelo desde `assets/models/flutter_duck.glb` mediante `loadScene(...)`.
+El viewer 3D vive en el paquete `cuackdra_viewer/`, que comparten el storefront y el panel de administración. `lib/presentation/pdp/section/viewer_3d_section.dart` es solo un wrapper que aporta el tema y los textos.
 
-- El hook `hook/build.dart` (pipeline de `flutter_scene`) convierte `.glb` **→ `.fsceneb`** al compilar, generando la salida en `flutter_scene_generated/` (no editar).
+- **De dónde sale el modelo**: un `SceneLoader`. `AssetSceneLoader` para el asset del bundle (modo mock), `CachedUrlSceneLoader` para el `.fsceneb` que sirve la API en `/models/**`.
+- **Caché**: `SceneByteCache` (en el mismo paquete) retiene los bytes con LRU y un tope por defecto de 32 MB. Cachea bytes, no el `Node`: un `Node` ya tiene padre y compartirlo entre dos escenas deja a la segunda colgando de la primera.
+- **En el modo mock** todos los patos comparten `assets/models/flutter_duck.glb`, definido como `kMockModel` en `lib/data/mock_data.dart`. En producción cada pato tiene el suyo o ninguno, y sin modelo la PDP no ofrece 3D.
+- **Cómo se sube un modelo**: en el admin, sección *Modelo 3D* del formulario de producto. Convierte el `.glb` en el navegador, previsualiza, y `Subir modelo` lo envía a `staff.uploadProductModel`. Tope: 4 MB ya convertido. Detalle en `SERVERSIDE.md` §18.
+- El hook `hook/build.dart` (pipeline de `flutter_scene`) sigue convertir `.glb` → `.fsceneb` al compilar, generando la salida en `flutter_scene_generated/` (no editar).
 - Los controles del viewer: rotación automática, girar manualmente manteniendo pulsado, y reset de vista.
-- Para usar otro modelo, sustituye el `.glb` en `assets/models/` y actualiza la ruta en `viewer_3d_section.dart`.
 
 ## Demo: flujo de compra simulado (checkout)
 
