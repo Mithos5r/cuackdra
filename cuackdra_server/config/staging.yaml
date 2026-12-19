@@ -69,5 +69,5 @@ sessionLogs:
 #  #domain: examplepod.com # Defaults to host-only; set to share across subdomains
 #  #path: / # Defaults to "/"
 #  #secure: true # Defaults to true; the cookie is only sent over https
-#allowedOrigins:
-#  - https://app-staging.examplepod.com # The origin serving your Flutter web app
+allowedOrigins:
+  - https://app-staging.examplepod.com # Sustituir por el dominio real de la app web (admin/storefront)

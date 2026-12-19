@@ -117,6 +117,7 @@ class MockAppRepository implements AppRepository {
   int _nextCartItemId = 1;
 
   late final List<_MockOrder> _orders = _buildMockOrders();
+  final Map<String, OrderDetailDomain> _ordersByIdempotencyKey = {};
   int _nextOrderId = 9923;
 
   static const String _mockCode = '12345678';
@@ -206,6 +207,14 @@ class MockAppRepository implements AppRepository {
   }
 
   @override
+  Future<void> resendRegistrationCode({required String registerToken}) async {
+    if (_pendingRegisterToken != registerToken) {
+      throw StateError('Solicitud de registro inválida');
+    }
+    // El código mock es fijo; basta con validar que el token siga pendiente.
+  }
+
+  @override
   Future<void> signOut() async {
     _authenticated = false;
     _currentEmail = null;
@@ -265,16 +274,6 @@ class MockAppRepository implements AppRepository {
   @override
   Future<void> removeFavorite(String productId) async {
     _favorites.remove(productId);
-  }
-
-  @override
-  Future<bool> toggleFavorite(String productId) async {
-    if (_favorites.contains(productId)) {
-      _favorites.remove(productId);
-      return false;
-    }
-    _favorites.add(productId);
-    return true;
   }
 
   @override
@@ -418,8 +417,14 @@ class MockAppRepository implements AppRepository {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) async {
     if (!_authenticated) throw const SessionRequiredException();
+    final key = idempotencyKey?.trim();
+    if (key != null && key.isNotEmpty) {
+      final existing = _ordersByIdempotencyKey[key];
+      if (existing != null) return existing;
+    }
 
     final cart = await getCartView();
     if (cart.items.isEmpty) throw StateError('Carrito vacío');
@@ -476,12 +481,16 @@ class MockAppRepository implements AppRepository {
     _orders.insert(0, _MockOrder(summary: summary, items: orderItems));
     _cartItems.clear();
 
-    return OrderDetailDomain(
+    final detail = OrderDetailDomain(
       order: summary,
       items: orderItems,
       cuacksEarned: cuacks,
       shippingInfo: shippingInfo,
     );
+    if (key != null && key.isNotEmpty) {
+      _ordersByIdempotencyKey[key] = detail;
+    }
+    return detail;
   }
 
   @override

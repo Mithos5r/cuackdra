@@ -1,7 +1,8 @@
 import 'package:cuackdra_ecommerce/core/theme/app_colors.dart';
 import 'package:cuackdra_ecommerce/domain/profile_domain.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class ProfileAvatarSection extends StatelessWidget {
   final UserProfile user;
@@ -52,10 +53,10 @@ class ProfileAvatarSection extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
             decoration: BoxDecoration(
               color: cs.tertiaryFixed,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

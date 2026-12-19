@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/errors/app_error.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../data/repositories/app_repository.dart';
 import '../../../../domain/order_domain.dart';
@@ -9,7 +11,7 @@ import '../../../cart/riverpod/cart_provider.dart';
 
 /// Barra de acciones inferior del detalle de pedido: seguimiento para pedidos
 /// activos y "añadir todo al carrito / recomprar" para entregados/cancelados.
-class OrderActionBar extends ConsumerWidget {
+class OrderActionBar extends ConsumerStatefulWidget {
   final String status;
   final List<OrderItemDomain> items;
   final VoidCallback onSupport;
@@ -21,37 +23,50 @@ class OrderActionBar extends ConsumerWidget {
     required this.onSupport,
   });
 
-  Future<void> _addAllToCart(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<OrderActionBar> createState() => _OrderActionBarState();
+}
+
+class _OrderActionBarState extends ConsumerState<OrderActionBar> {
+  bool _busy = false;
+
+  Future<void> _addAllToCart() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     final repository = ref.read(appRepositoryProvider);
+    setState(() => _busy = true);
     try {
-      for (final item in items) {
+      for (final item in widget.items) {
         await repository.addToCart(item.productId.toString(), item.quantity);
       }
-      ref.invalidate(cartViewProvider);
+      container.invalidate(cartViewProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
+    } catch (e) {
+      // Refresca el carrito para reflejar lo que sí se llegó a añadir.
+      container.invalidate(cartViewProvider);
+      messenger.showSnackBar(
+        SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     // Pedidos activos: seguimiento. Entregados/cancelados: reordenar.
-    final (label, icon, onPressed) = switch (status) {
-      'preparing' || 'in_transit' => (
-        l10n.trackLiveNow,
-        Icons.near_me_outlined,
-        () {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.trackLiveNow)));
-        },
-      ),
-      'delivered' ||
-      _ => (l10n.orderRebuy, Icons.replay, () => _addAllToCart(context, ref)),
-    };
+    final isTracking = widget.status == 'preparing' || widget.status == 'in_transit';
+    final label = isTracking ? l10n.trackLiveNow : l10n.orderRebuy;
+    final icon = isTracking ? Icons.near_me_outlined : Icons.replay;
+    final onPressed = isTracking
+        ? () {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.trackLiveNow)));
+          }
+        : (_busy ? null : _addAllToCart);
 
     return Container(
       decoration: BoxDecoration(
@@ -66,11 +81,11 @@ class OrderActionBar extends ConsumerWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: onSupport,
+                  onPressed: widget.onSupport,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textPrimary,
                     side: const BorderSide(color: AppColors.warmBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   ),
                   icon: const Icon(Icons.support_agent_outlined, size: 18),
                   label: Text(l10n.supportCuack),
@@ -84,9 +99,15 @@ class OrderActionBar extends ConsumerWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryContainer,
                     foregroundColor: AppColors.textPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   ),
-                  icon: Icon(icon, size: 18),
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(icon, size: 18),
                   label: Text(label),
                 ),
               ),

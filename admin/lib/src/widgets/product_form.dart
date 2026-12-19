@@ -2,9 +2,10 @@ import 'dart:typed_data';
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 import '../util/formatters.dart';
 import 'image_upload_field.dart';
 import 'model_upload_field.dart';
@@ -60,6 +61,19 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   /// lo reinicie con el valor viejo de la fila.
   bool _modelAutoRotateTouched = false;
 
+  final List<_SpecEditor> _specs = [];
+  final List<_CareTipEditor> _careTips = [];
+  final List<TextEditingController> _retiredControllers = [];
+  bool _loadingContent = false;
+  Object? _contentError;
+
+  /// Producto ya persistido en esta sesión del formulario.
+  ///
+  /// Si el alta se completa pero falla el guardado del contenido, un reintento
+  /// debe actualizar ese pato en vez de crear otro. Sin esto, el segundo
+  /// intento duplicaría el producto.
+  cuackdra.Product? _persistedProduct;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -70,7 +84,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
-  cuackdra.Product? get product => widget.product;
+  cuackdra.Product? get product => _persistedProduct ?? widget.product;
 
   /// `true` cuando el pato que se edita tenía categoría pero esa categoría no
   /// está en la lista, de modo que el desplegable no puede representarla.
@@ -94,6 +108,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _imageUrl = TextEditingController(text: p?.imageUrl ?? '');
     _gallery.addAll(p?.gallery ?? []);
     _published = p?.published ?? true;
+    _persistedProduct = p;
     if (p?.categoryId != null && widget.categories.isNotEmpty) {
       for (final c in widget.categories) {
         if (c.id == p!.categoryId) {
@@ -102,6 +117,63 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         }
       }
     }
+    if (p?.id != null) {
+      _loadContent(p!.id!);
+    } else {
+      // Defaults for new product
+      _specs.add(_SpecEditor());
+      _careTips.add(_CareTipEditor());
+    }
+  }
+
+  Future<void> _loadContent(int productId) async {
+    setState(() {
+      _loadingContent = true;
+      _contentError = null;
+    });
+    try {
+      final content = await widget.client.staff.getProductContent(
+        productId: productId,
+      );
+      if (!mounted) return;
+      _replaceContent(
+        specs: content.specs.isEmpty
+            ? [_SpecEditor()]
+            : [for (final row in content.specs) _SpecEditor.fromRow(row)],
+        careTips: content.careTips.isEmpty
+            ? [_CareTipEditor()]
+            : [for (final row in content.careTips) _CareTipEditor.fromRow(row)],
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadingContent = false;
+        _contentError = error;
+      });
+    }
+  }
+
+  /// Sustituye las filas del formulario sin perder los controladores antiguos
+  /// antes de que el árbol de widgets deje de usarlos.
+  void _replaceContent({
+    required List<_SpecEditor> specs,
+    required List<_CareTipEditor> careTips,
+  }) {
+    final oldControllers = <TextEditingController>[
+      for (final row in _specs) ...[row.label, row.value],
+      for (final row in _careTips) row.tip,
+    ];
+    setState(() {
+      _specs
+        ..clear()
+        ..addAll(specs);
+      _careTips
+        ..clear()
+        ..addAll(careTips);
+      _loadingContent = false;
+      _contentError = null;
+    });
+    _retiredControllers.addAll(oldControllers);
   }
 
   @override
@@ -113,6 +185,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     _descriptionFull.dispose();
     _badges.dispose();
     _imageUrl.dispose();
+    for (final row in _specs) {
+      row.dispose();
+    }
+    for (final row in _careTips) {
+      row.dispose();
+    }
+    for (final controller in _retiredControllers) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -128,7 +209,16 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving || _loadingContent || _contentError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Espera a que el contenido termine de cargar'),
+        ),
+      );
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
+    if (!_validateContent()) return;
     final priceCents = parseEuroToCents(_price.text);
     if (priceCents == null || priceCents <= 0) {
       ScaffoldMessenger.of(context)
@@ -136,50 +226,122 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
 
-
+    final current = product;
     final draft = cuackdra.Product(
-      id: product?.id,
+      id: current?.id,
       name: _name.text.trim(),
       descriptionShort: _descriptionShort.text.trim(),
       descriptionFull: _descriptionFull.text.trim(),
       series: _series.text.trim(),
       priceCents: priceCents,
-      originalPriceCents: product?.originalPriceCents,
-      ratingScore: product?.ratingScore ?? 0,
-      reviewCount: product?.reviewCount ?? 0,
-      cuackPoints: product?.cuackPoints ?? 1,
+      originalPriceCents: current?.originalPriceCents,
+      ratingScore: current?.ratingScore ?? 0,
+      reviewCount: current?.reviewCount ?? 0,
+      cuackPoints: current?.cuackPoints ?? 1,
       imageUrl: _imageUrl.text.trim(),
       gallery: _gallery,
       badges: _serializeBadges.isEmpty ? const [] : _serializeBadges.split(','),
-      tintColorHex: product?.tintColorHex,
-      serialNumber: product?.serialNumber,
-      totalEdition: product?.totalEdition,
+      tintColorHex: current?.tintColorHex,
+      serialNumber: current?.serialNumber,
+      totalEdition: current?.totalEdition,
       published: _published,
       categoryId: _category?.id,
       category: _category,
       // El modelo lo sube `ModelUploadField` por su cuenta, pero `updateProduct`
       // reescribe la fila entera: sin reenviar estos campos, guardar el pato
       // después de subir un modelo lo borraría.
-      modelUrl: _hasModelEdit ? _modelUrl : product?.modelUrl,
-      modelBytes: _hasModelEdit ? _modelBytes : product?.modelBytes,
+      modelUrl: _hasModelEdit ? _modelUrl : current?.modelUrl,
+      modelBytes: _hasModelEdit ? _modelBytes : current?.modelBytes,
       modelAutoRotate: _modelAutoRotate,
     );
 
     setState(() => _saving = true);
+    cuackdra.Product? saved;
     try {
-      final saved = product == null
+      saved = current == null
           ? await widget.client.staff.createProduct(draft)
           : await widget.client.staff.updateProduct(draft);
+      if (!mounted) return;
+      // Se guarda antes de escribir el contenido para que un fallo posterior
+      // no haga que el reintento vuelva a crear el producto.
+      setState(() => _persistedProduct = saved);
+      final content = cuackdra.ProductContent(
+        product: saved,
+        specs: [
+          for (final row in _specs)
+            cuackdra.ProductSpecRow(
+              label: row.label.text.trim(),
+              value: row.value.text.trim(),
+            ),
+        ],
+        careTips: [
+          for (final row in _careTips)
+            cuackdra.CareTipRow(tip: row.tip.text.trim()),
+        ],
+      );
+      await widget.client.staff.saveProductContent(
+        productId: saved.id!,
+        content: content,
+      );
       if (mounted) {
         Navigator.of(context).pop(saved);
       }
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
+        final detail = adminErrorMessage(e);
+        final message = saved == null
+            ? 'No se pudo guardar. $detail'
+            : 'El pato se guardó, pero no se pudo guardar su contenido. '
+                  'Reintenta para completarlo. $detail';
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     }
+  }
+
+  bool _validateContent() {
+    if (_loadingContent || _contentError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Espera a que el contenido termine de cargar'),
+        ),
+      );
+      return false;
+    }
+    if (_specs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Añade al menos una especificación')),
+      );
+      return false;
+    }
+    for (final s in _specs) {
+      if (s.label.text.trim().isEmpty || s.value.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Completa todas las especificaciones (etiqueta y valor)',
+            ),
+          ),
+        );
+        return false;
+      }
+    }
+    if (_careTips.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Añade al menos un cuidado')),
+      );
+      return false;
+    }
+    for (final c in _careTips) {
+      if (c.tip.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Completa todos los cuidados')),
+        );
+        return false;
+      }
+    }
+    return true;
   }
 
   Future<void> _uploadGalleryImage() async {
@@ -202,16 +364,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         imageExtensionOf(file.name),
       );
       if (mounted) setState(() => _gallery.add(url));
-    } on cuackdra.ServerpodClientException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo subir: ${e.message}')),
-        );
-      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('No se pudo subir: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('No se pudo subir. ${adminErrorMessage(e)}'),
+          ),
+        );
       }
     }
   }
@@ -410,8 +569,134 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                       style: textTheme.bodySmall,
                     ),
                   ],
+
                   const SizedBox(height: 24),
-                  Text('Galería', style: textTheme.titleMedium),                  const SizedBox(height: 8),
+                  Text('Especificaciones *', style: textTheme.titleMedium),
+                  if (_loadingContent)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: LinearProgressIndicator(),
+                    )
+                  else if (_contentError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'No se pudo cargar el contenido del pato. '
+                      '${adminErrorMessage(_contentError)}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: product?.id == null
+                            ? null
+                            : () => _loadContent(product!.id!),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Reintentar carga'),
+                      ),
+                    ),
+                  ] else ...[
+                    for (int i = 0; i < _specs.length; i++) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _specs[i].label,
+                              maxLength: _SpecEditor.labelMaxLength,
+                              decoration: InputDecoration(
+                                labelText: 'Etiqueta ${i + 1}',
+                              ),
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? 'Obligatorio'
+                                  : null,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 2,
+                            child: TextFormField(
+                              controller: _specs[i].value,
+                              maxLength: _SpecEditor.valueMaxLength,
+                              decoration: InputDecoration(
+                                labelText: 'Valor ${i + 1}',
+                              ),
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? 'Obligatorio'
+                                  : null,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Eliminar especificación',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: _specs.length <= 1
+                                ? null
+                                : () => setState(() {
+                                    final removed = _specs.removeAt(i);
+                                    _retiredControllers.addAll([
+                                      removed.label,
+                                      removed.value,
+                                    ]);
+                                  }),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            setState(() => _specs.add(_SpecEditor())),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Añadir especificación'),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text('Cuidados *', style: textTheme.titleMedium),
+                    for (int i = 0; i < _careTips.length; i++) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _careTips[i].tip,
+                              maxLength: _CareTipEditor.maxLength,
+                              decoration: InputDecoration(
+                                labelText: 'Cuidado ${i + 1}',
+                              ),
+                              validator: (v) => (v == null || v.trim().isEmpty)
+                                  ? 'Obligatorio'
+                                  : null,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Eliminar cuidado',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: _careTips.length <= 1
+                                ? null
+                                : () => setState(() {
+                                    final removed = _careTips.removeAt(i);
+                                    _retiredControllers.add(removed.tip);
+                                  }),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            setState(() => _careTips.add(_CareTipEditor())),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Añadir cuidado'),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  Text('Galería', style: textTheme.titleMedium),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -433,7 +718,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   ),
                   const SizedBox(height: 32),
                   FilledButton(
-                    onPressed: _saving ? null : _save,
+                    onPressed:
+                        _saving || _loadingContent || _contentError != null
+                        ? null
+                        : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 20,
@@ -449,5 +737,45 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         ),
       ),
     );
+  }
+}
+
+/// Fila editable de especificación con controladores propios.
+///
+/// Los controladores viven en la fila (no en `initialValue`) para que borrar
+/// una fila intermedia no reutilice el texto de la anterior por índice.
+class _SpecEditor {
+  static const int labelMaxLength = 60;
+  static const int valueMaxLength = 200;
+
+  _SpecEditor({String label = '', String value = ''})
+    : label = TextEditingController(text: label),
+      value = TextEditingController(text: value);
+
+  factory _SpecEditor.fromRow(cuackdra.ProductSpecRow row) =>
+      _SpecEditor(label: row.label, value: row.value);
+
+  final TextEditingController label;
+  final TextEditingController value;
+
+  void dispose() {
+    label.dispose();
+    value.dispose();
+  }
+}
+
+/// Fila editable de cuidado con controlador propio.
+class _CareTipEditor {
+  static const int maxLength = 200;
+
+  _CareTipEditor({String tip = ''}) : tip = TextEditingController(text: tip);
+
+  factory _CareTipEditor.fromRow(cuackdra.CareTipRow row) =>
+      _CareTipEditor(tip: row.tip);
+
+  final TextEditingController tip;
+
+  void dispose() {
+    tip.dispose();
   }
 }

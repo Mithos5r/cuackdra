@@ -3,9 +3,7 @@ import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/cuackdra/screen_app_bar.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/password_strength_meter.dart'
     show PasswordRequirement;
-import 'package:cuackdra_ecommerce/presentation/profile/riverpod/profile_provider.dart'
-    show signInWithGoogle;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,8 +46,6 @@ class _AuthContentState extends ConsumerState<AuthContent>
     if (pending != null) {
       _regNameCtrl.text = pending.name;
       _regEmailCtrl.text = pending.email;
-      _regPassCtrl.text = pending.password;
-      _regConfirmCtrl.text = pending.password;
     }
     _tabCtrl = TabController(
       length: 2,
@@ -113,6 +109,7 @@ class _AuthContentState extends ConsumerState<AuthContent>
 
   // ── submit handlers ───────────────────────────────────────────────
   Future<void> _submitLogin() async {
+    if (ref.read(authProvider).loading) return;
     final l = AppLocalizations.of(context);
     if (!_loginReady) {
       ScaffoldMessenger.of(context)
@@ -136,6 +133,7 @@ class _AuthContentState extends ConsumerState<AuthContent>
   }
 
   Future<void> _submitRegister() async {
+    if (ref.read(authProvider).loading) return;
     final l = AppLocalizations.of(context);
     if (!_regReady) {
       ScaffoldMessenger.of(context)
@@ -155,7 +153,6 @@ class _AuthContentState extends ConsumerState<AuthContent>
           .read(pendingRegistrationProvider.notifier)
           .state = PendingRegistration(
         email: _regEmailCtrl.text.trim(),
-        password: _regPassCtrl.text,
         name: _regNameCtrl.text.trim(),
         registerToken: token,
       );
@@ -168,14 +165,39 @@ class _AuthContentState extends ConsumerState<AuthContent>
     }
   }
 
+  String _errorMessage(AppLocalizations l, String? code) {
+    switch (code) {
+      case 'invalid':
+        return l.loginInvalid;
+      case 'network':
+        return l.errNetwork;
+      case 'tooManyAttempts':
+        return l.errTooManyAttempts;
+      case 'emailInUse':
+        return l.errEmailInUse;
+      case 'policyViolation':
+        return l.errPasswordPolicy;
+      case 'invalidCode':
+        return l.errCheckFields;
+      case 'unauthorized':
+        return l.loginRequired;
+      case 'error':
+        return l.errValidation;
+      default:
+        return l.errServer;
+    }
+  }
+
   Future<void> _submitGuest() async {
-    await ref.read(authProvider.notifier).signInAsGuest();
-    if (mounted) context.go(AppRoutes.home);
+    if (ref.read(authProvider).loading) return;
+    final ok = await ref.read(authProvider.notifier).signInAsGuest();
+    if (ok && mounted) context.go(AppRoutes.home);
   }
 
   Future<void> _submitGoogle() async {
-    await signInWithGoogle(ref);
-    if (mounted) context.go(AppRoutes.home);
+    if (ref.read(authProvider).loading) return;
+    final ok = await ref.read(authProvider.notifier).signInWithGoogle();
+    if (ok && mounted) context.go(AppRoutes.home);
   }
 
   // ── build ──────────────────────────────────────────────────────────
@@ -187,16 +209,12 @@ class _AuthContentState extends ConsumerState<AuthContent>
     final state = ref.watch(authProvider);
 
     ref.listen<AuthState>(authProvider, (prev, cur) {
-      if (cur.loginError != null) {
+      if (!mounted) return;
+      final error = cur.loginError ?? cur.registerError;
+      if (error != null) {
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(l.loginInvalid)));
-        ref.read(authProvider.notifier).clearErrors();
-      }
-      if (cur.registerError != null) {
-        ScaffoldMessenger.of(context)
-          ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(l.errCheckFields)));
+          ..showSnackBar(SnackBar(content: Text(_errorMessage(l, error))));
         ref.read(authProvider.notifier).clearErrors();
       }
     });
@@ -253,9 +271,8 @@ class _AuthContentState extends ConsumerState<AuthContent>
                     obscure: _loginObscure,
                     onObscure: () =>
                         setState(() => _loginObscure = !_loginObscure),
-                    ready: _loginReady && !state.loading,
+                    isReady: () => _loginReady,
                     loading: state.loading,
-                    onFieldChanged: (_) => setState(() {}),
                     onSubmit: _submitLogin,
                     onGuest: _submitGuest,
                     onGoogle: _submitGoogle,
@@ -273,10 +290,9 @@ class _AuthContentState extends ConsumerState<AuthContent>
                       () => _regConfirmObscure = !_regConfirmObscure,
                     ),
                     requirements: _registerRequirements,
-                    repeatReady: _regRepeatMatch,
-                    ready: _regReady && !state.loading,
+                    isRepeatReady: () => _regRepeatMatch,
+                    isReady: () => _regReady,
                     loading: state.loading,
-                    onFieldChanged: () => setState(() {}),
                     onSubmit: _submitRegister,
                     onGuest: _submitGuest,
                     onGoogle: _submitGoogle,

@@ -67,3 +67,12 @@ sessionLogs:
 #  #sameSite: lax # Defaults to "lax", options are "strict" or "none"
 #allowedOrigins:
 #  - http://localhost:8082 # The origin serving your Flutter web app
+
+# Orígenes web permitidos para WebSocket y (si se activa authCookie) CORS.
+# Arranca las apps web con --web-port fijo (p. ej. 3000/8082) o añade aquí el
+# origen exacto que uses; los orígenes no listados no pueden abrir WebSockets.
+allowedOrigins:
+  - http://localhost:3000
+  - http://127.0.0.1:3000
+  - http://localhost:8082
+  - http://127.0.0.1:8082

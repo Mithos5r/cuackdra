@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -183,6 +184,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count} resultados para \"{query}\"'**
   String searchResultsFor(int count, String query);
+
+  /// No description provided for @searchIdleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Encuentra a tu patito ideal'**
+  String get searchIdleTitle;
+
+  /// No description provided for @searchIdleSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe en el buscador o elige una categoría para explorar la laguna.'**
+  String get searchIdleSubtitle;
+
+  /// No description provided for @searchNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos patitos con esa búsqueda'**
+  String get searchNoResultsTitle;
+
+  /// No description provided for @searchNoResultsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otras palabras o quita el filtro de categoría.'**
+  String get searchNoResultsSubtitle;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get searchClearFilters;
 
   /// No description provided for @filterAll.
   ///
@@ -454,6 +485,24 @@ abstract class AppLocalizations {
   /// **'No se pudo cargar la vista 3D.'**
   String get viewerUnavailable;
 
+  /// No description provided for @viewerPause.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar rotación'**
+  String get viewerPause;
+
+  /// No description provided for @viewerPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Reanudar rotación'**
+  String get viewerPlay;
+
+  /// No description provided for @viewerReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer vista'**
+  String get viewerReset;
+
   /// No description provided for @vipLabel.
   ///
   /// In es, this message translates to:
@@ -591,6 +640,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cargando...'**
   String get loading;
+
+  /// No description provided for @loadingContent.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando contenido...'**
+  String get loadingContent;
 
   /// No description provided for @retry.
   ///
@@ -1348,6 +1403,66 @@ abstract class AppLocalizations {
   /// **'Revisa los campos señalados antes de continuar 🐣'**
   String get errCheckFields;
 
+  /// No description provided for @bootstrapErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo iniciar la aplicación'**
+  String get bootstrapErrorTitle;
+
+  /// No description provided for @bootstrapErrorBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu conexión e inténtalo de nuevo.'**
+  String get bootstrapErrorBody;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'**
+  String get errNetwork;
+
+  /// No description provided for @errServer.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no está disponible en este momento. Inténtalo de nuevo en unos minutos.'**
+  String get errServer;
+
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @errEmailInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo.'**
+  String get errEmailInUse;
+
+  /// No description provided for @errPasswordPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no cumple la política de seguridad.'**
+  String get errPasswordPolicy;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el contenido solicitado.'**
+  String get errNotFound;
+
+  /// No description provided for @errValidation.
+  ///
+  /// In es, this message translates to:
+  /// **'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.'**
+  String get errValidation;
+
+  /// No description provided for @errActionFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la acción. Inténtalo de nuevo.'**
+  String get errActionFailed;
+
   /// No description provided for @loginInvalid.
   ///
   /// In es, this message translates to:
@@ -1467,6 +1582,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El código no es válido. Revisa e inténtalo de nuevo.'**
   String get verifyCodeInvalid;
+
+  /// No description provided for @verifyCodeExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'El código ha caducado. Solicita uno nuevo.'**
+  String get verifyCodeExpired;
+
+  /// No description provided for @verifyResendSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Te hemos enviado un código nuevo.'**
+  String get verifyResendSuccess;
+
+  /// No description provided for @verifyResendError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo reenviar el código. Inténtalo de nuevo.'**
+  String get verifyResendError;
 
   /// No description provided for @pdSubtitle.
   ///
@@ -1888,6 +2021,30 @@ abstract class AppLocalizations {
   /// **'Calle, número, piso y ciudad fiscal'**
   String get coBillingAddressHint;
 
+  /// No description provided for @coBillingNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe la razón social o nombre de facturación.'**
+  String get coBillingNameRequired;
+
+  /// No description provided for @coBillingTaxIdRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica el NIF, CIF o DNI de facturación.'**
+  String get coBillingTaxIdRequired;
+
+  /// No description provided for @coBillingPostalInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código postal fiscal no es válido.'**
+  String get coBillingPostalInvalid;
+
+  /// No description provided for @coBillingAddressRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica la dirección fiscal completa.'**
+  String get coBillingAddressRequired;
+
   /// No description provided for @coPaymentTitle.
   ///
   /// In es, this message translates to:
@@ -1911,6 +2068,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Transferencia IBAN'**
   String get coPayTransfer;
+
+  /// No description provided for @coPayCardUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago con tarjeta todavía no está disponible. Usa la transferencia IBAN para completar tu pedido.'**
+  String get coPayCardUnavailable;
+
+  /// No description provided for @coPaymentSubtitleTransfer.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia bancaria IBAN (pago con tarjeta próximamente)'**
+  String get coPaymentSubtitleTransfer;
 
   /// No description provided for @coCardSecure.
   ///
@@ -2247,6 +2416,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu carrito está vacío.'**
   String get coSubmitEmptyCart;
+
+  /// No description provided for @coSubmitError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar el pedido. Revisa tu conexión e inténtalo de nuevo.'**
+  String get coSubmitError;
+
+  /// No description provided for @coOrderNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos el detalle de este pedido.'**
+  String get coOrderNotFound;
 }
 
 class _AppLocalizationsDelegate

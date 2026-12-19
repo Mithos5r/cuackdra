@@ -2,10 +2,11 @@ import 'dart:typed_data';
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../converters/glb_to_fsceneb.dart';
 import '../util/assets.dart';
+import '../util/errors.dart';
 import 'model_preview_dialog.dart';
 
 /// Campo que permite elegir un `.glb`, convertirlo a `.fsceneb` en el navegador,
@@ -61,6 +62,7 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
   int? _savedBytes;
 
   Future<void> _pick() async {
+    if (_converting) return;
     const typeGroup = XTypeGroup(
       label: 'Modelos 3D',
       extensions: ['glb'],
@@ -72,21 +74,23 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
     setState(() => _converting = true);
     try {
       final bytes = await file.readAsBytes();
-      final converted = convertGlbToFsceneb(bytes);
+      final converted = await convertGlbToFsceneb(bytes);
       if (!mounted) return;
       setState(() {
         _model = converted;
         _fileName = file.name;
       });
-    } on ModelConversionException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _model = null;
         _fileName = null;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      final message = e is ModelConversionException
+          ? e.message
+          : 'No se pudo convertir el modelo. ${adminErrorMessage(e)}';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _converting = false);
     }
@@ -100,13 +104,13 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
   }
 
   Future<void> _upload() async {
+    if (_uploading) return;
     final model = _model;
     if (model == null) return;
     final reason = model.overLimitReason;
     if (reason != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(reason)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(reason)));
       return;
     }
 
@@ -125,41 +129,41 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
       });
       widget.onUploaded(url, model.byteLength);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Modelo subido (${model.sizeLabel})'),
-        ),
-      );
-    } on cuackdra.ServerpodClientException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo subir el modelo: ${e.message}')),
+        SnackBar(content: Text('Modelo subido (${model.sizeLabel})')),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('No se pudo subir el modelo: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'No se pudo subir el modelo. ${adminErrorMessage(e)}',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
   }
 
   Future<void> _remove() async {
+    if (_uploading) return;
     setState(() => _uploading = true);
     try {
-      await widget.client.staff.deleteProductModel(
-        productId: widget.productId,
-      );
+      await widget.client.staff.deleteProductModel(productId: widget.productId);
       if (!mounted) return;
       setState(() {
         _savedUrl = null;
         _savedBytes = null;
       });
       widget.onUploaded(null, null);
-    } on cuackdra.ServerpodClientException catch (e) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo quitar el modelo: ${e.message}')),
+        SnackBar(
+          content: Text(
+            'No se pudo quitar el modelo. ${adminErrorMessage(e)}',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -296,9 +300,7 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
-                onPressed: (_uploading || model.exceedsLimit)
-                    ? null
-                    : _upload,
+                onPressed: (_uploading || model.exceedsLimit) ? null : _upload,
                 icon: _uploading
                     ? const SizedBox(
                         width: 16,
@@ -353,11 +355,7 @@ class _ModelUploadFieldState extends State<ModelUploadField> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.block,
-                    size: 18,
-                    color: Colors.orange.shade900,
-                  ),
+                  Icon(Icons.block, size: 18, color: Colors.orange.shade900),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

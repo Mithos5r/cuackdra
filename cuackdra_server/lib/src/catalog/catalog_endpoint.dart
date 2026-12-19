@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../shared/rate_limit.dart';
 
 /// Paginated access to the product catalog.
 class CatalogEndpoint extends Endpoint {
@@ -14,6 +15,13 @@ class CatalogEndpoint extends Endpoint {
     String? categoryId,
     String? sort,
   }) async {
+    await enforceRateLimit(
+      session,
+      source: 'catalog_read',
+      key: rateLimitClientKey(session),
+      maxAttempts: 300,
+      window: const Duration(minutes: 1),
+    );
     if (page < 0 || pageSize <= 0 || pageSize > 100) {
       throw CuackServerException(code: 'invalidPagination');
     }
@@ -26,7 +34,13 @@ class CatalogEndpoint extends Endpoint {
         where: (t) => t.slug.equals(categoryId),
       );
       if (category == null) {
-        where = (t) => t.published.equals(false);
+        return ProductPage(
+          items: const [],
+          totalCount: 0,
+          page: page,
+          pageSize: pageSize,
+          hasMore: false,
+        );
       } else {
         final categoryIdValue = category.id!;
         where = (t) =>
@@ -55,6 +69,13 @@ class CatalogEndpoint extends Endpoint {
   /// Returns the PDP payload for a published product, or `null` if it does
   /// not exist.
   Future<ProductDetail?> getProduct(Session session, int id) async {
+    await enforceRateLimit(
+      session,
+      source: 'product_read',
+      key: rateLimitClientKey(session),
+      maxAttempts: 300,
+      window: const Duration(minutes: 1),
+    );
     final product = await Product.db.findById(session, id);
     if (product == null || !product.published) return null;
 
@@ -89,7 +110,7 @@ class CatalogEndpoint extends Endpoint {
 OrderByListBuilder<ProductTable> _orderBy(String? sort) {
   switch (sort) {
     case 'rating':
-      return (t) => [t.ratingScore.desc()];
+      return (t) => [t.ratingScore.desc(), t.id.asc()];
     case 'priceAsc':
       return (t) => [t.priceCents.asc()];
     case 'priceDesc':

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/order_domain.dart';
@@ -84,6 +84,8 @@ Page<T> _slidePage<T>(Widget child) {
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 250),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      // Con "reducir movimiento" el destino aparece sin deslizar ni fundirse.
+      if (MediaQuery.disableAnimationsOf(context)) return child;
       final curved = CurvedAnimation(
         parent: animation,
         curve: Curves.easeOutCubic,
@@ -216,7 +218,7 @@ class AppRouter {
         path: AppRoutes.orderDetailRoute,
         pageBuilder: (context, state) {
           final orderId =
-              int.tryParse(state.pathParameters['orderId'] ?? '') ?? 0;
+              int.tryParse(state.pathParameters['orderId'] ?? '') ?? -1;
           return _slidePage(OrderDetailContent(orderId: orderId));
         },
       ),

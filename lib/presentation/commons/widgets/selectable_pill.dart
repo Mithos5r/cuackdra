@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/motion.dart';
 
 /// Píldora de filtro seleccionable (favoritos, pedidos). Si [enabled] es falso
 /// y no está [selected], se muestra atenuada para indicar "sin resultados".
@@ -22,30 +24,37 @@ class SelectablePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = !enabled && !selected;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.textPrimary
-              : AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? AppColors.textPrimary : AppColors.warmBorder,
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled || selected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: appMotionDuration(context, const Duration(milliseconds: 200)),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.textPrimary
+                : AppColors.surfaceContainerLowest,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? AppColors.textPrimary : AppColors.warmBorder,
+            ),
           ),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected
-                  ? Colors.white
-                  : muted
-                  ? AppColors.textMuted
-                  : AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
+          child: Center(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: selected
+                    ? Colors.white
+                    : muted
+                    ? AppColors.textMuted
+                    : AppColors.textPrimary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),

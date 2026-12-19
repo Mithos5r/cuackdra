@@ -1,5 +1,5 @@
 import 'package:cuackdra_viewer/cuackdra_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../converters/glb_to_fsceneb.dart';
 
@@ -80,6 +80,9 @@ class ModelPreviewDialog extends StatelessWidget {
                 unavailableText:
                     'No se ha podido mostrar este modelo en el navegador.',
                 hintText: 'Arrastra manteniendo pulsado',
+                pauseLabel: 'Pausar rotación',
+                playLabel: 'Reanudar rotación',
+                resetLabel: 'Restablecer vista',
                 height: 320,
               ),
               Padding(

@@ -12,8 +12,12 @@ final favoriteProductIdsProvider =
     );
 
 class FavoriteIdsNotifier extends AsyncNotifier<Set<String>> {
+  bool _disposed = false;
+
   @override
   Future<Set<String>> build() async {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     ref.watch(isAuthenticatedProvider);
     final repository = ref.watch(appRepositoryProvider);
     if (!repository.isAuthenticated) return const <String>{};
@@ -23,20 +27,32 @@ class FavoriteIdsNotifier extends AsyncNotifier<Set<String>> {
   /// Alterna el favorito de [productId] y refleja el resultado en el estado
   /// local. Lanza si la operación falla en el servidor.
   Future<void> toggle(String productId) async {
-    // Espera a que la lista inicial termine de cargar: alternar durante el
-    // `AsyncLoading` pisaría el estado con `{}` y el corazón quedaría
-    // desincronizado con el servidor.
-    await future;
+    if (_disposed) return;
+    // Espera a que la lista inicial termine de cargar para no pisar el estado
+    // con `{}` si aún estaba en `AsyncLoading`. Si la carga inicial falló se
+    // intenta igualmente y el resultado fija el estado.
+    try {
+      await future;
+    } catch (_) {
+      // Se continúa con el estado vacío: el servidor es idempotente.
+    }
+    if (_disposed) return;
     final repository = ref.read(appRepositoryProvider);
-    final favorites = state.requireValue;
+    final favorites = state.valueOrNull ?? const <String>{};
     final isFav = favorites.contains(productId);
     if (isFav) {
       await repository.removeFavorite(productId);
     } else {
       await repository.addFavorite(productId);
     }
-    final updated = {...favorites};
-    isFav ? updated.remove(productId) : updated.add(productId);
+    if (_disposed) return;
+    // Relee el estado más reciente para no perder cambios concurrentes.
+    final updated = {...(state.valueOrNull ?? favorites)};
+    if (isFav) {
+      updated.remove(productId);
+    } else {
+      updated.add(productId);
+    }
     state = AsyncData(updated);
   }
 }

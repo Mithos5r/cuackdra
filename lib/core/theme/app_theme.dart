@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -54,7 +54,11 @@ abstract final class AppTheme {
 
     final base = ThemeData(useMaterial3: true, colorScheme: colorScheme);
 
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme)
+    // Aplica Plus Jakarta Sans sin cruzar el TextTheme de Flutter (google_fonts)
+    // con el TextTheme de material_ui, que son tipos distintos.
+    final baseFont = GoogleFonts.plusJakartaSans();
+    final textTheme = base.textTheme
+        .apply(fontFamily: baseFont.fontFamily)
         .copyWith(
           displayLarge: GoogleFonts.plusJakartaSans(
             fontSize: 36,
@@ -123,8 +127,8 @@ abstract final class AppTheme {
             color: AppColors.textPrimary,
           ),
           labelSmall: GoogleFonts.plusJakartaSans(
-            fontSize: 10,
-            height: 14 / 10,
+            fontSize: 12,
+            height: 16 / 12,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.4,
             color: AppColors.textPrimary,
@@ -217,15 +221,15 @@ abstract final class AppTheme {
 
   static List<BoxShadow> get cardShadow => [
     BoxShadow(
-      color: const Color(0xFFD4AF37).withValues(alpha: 0.08),
+      color: AppColors.goldTint.withValues(alpha: 0.08),
       blurRadius: 16,
       offset: const Offset(0, 4),
     ),
   ];
 
   static const List<BoxShadow> navShadow = [
-    BoxShadow(color: Color(0x142E293B), blurRadius: 24, offset: Offset(0, 8)),
-    BoxShadow(color: Color(0x0A000000), blurRadius: 6, offset: Offset(0, 2)),
+    BoxShadow(color: AppColors.shadowStrong, blurRadius: 24, offset: Offset(0, 8)),
+    BoxShadow(color: AppColors.shadowSoft, blurRadius: 6, offset: Offset(0, 2)),
   ];
 
   static List<BoxShadow> get elevatedShadow => [

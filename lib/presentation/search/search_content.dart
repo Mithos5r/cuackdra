@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/app_tokens.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/search_domain.dart';
 import '../../l10n/app_localizations.dart';
@@ -18,7 +19,11 @@ class SearchContent extends ConsumerWidget {
     final activeFilter = ref.watch(activeFilterIdProvider);
     final query = ref.watch(searchQueryProvider);
     final controller = ref.watch(searchControllerProvider);
-    final totalCount = ref.watch(searchResultsProvider).value?.totalCount ?? 0;
+    final isIdle = query.trim().isEmpty && activeFilter == 'todos';
+    final resultsAsync = isIdle ? null : ref.watch(searchResultsProvider);
+    final totalCount = resultsAsync?.isLoading == true
+        ? null
+        : resultsAsync?.valueOrNull?.totalCount;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
@@ -39,7 +44,7 @@ class SearchContent extends ConsumerWidget {
             ),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: Row(
                 children: [
                   ...filters.map(
@@ -69,7 +74,7 @@ class SearchContent extends ConsumerWidget {
     AppLocalizations l10n,
     SearchFilter filter,
     String activeFilterId,
-    int totalCount,
+    int? totalCount,
   ) {
     if (filter.id == 'todos') {
       return l10n.filterAllPlain;
@@ -82,7 +87,7 @@ class SearchContent extends ConsumerWidget {
       'oro' => l10n.filterOro,
       _ => filter.label,
     };
-    if (filter.id == activeFilterId) {
+    if (filter.id == activeFilterId && totalCount != null) {
       return '$label ($totalCount)';
     }
     return label;

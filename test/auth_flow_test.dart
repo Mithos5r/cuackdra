@@ -92,7 +92,7 @@ void main() {
       await notifier.verifyAndReset(code: '00000000', newPassword: 'nueva123');
 
       expect(notifier.state.step, ResetStep.verify);
-      expect(notifier.state.error, isNotEmpty);
+      expect(notifier.state.error, isA<StateError>());
 
       notifier.clearError();
       expect(notifier.state.error, isNull);
@@ -104,7 +104,7 @@ void main() {
 
       await notifier.requestReset('fantasma@cuackdra.test');
       expect(notifier.state.step, ResetStep.request);
-      expect(notifier.state.error, isNotEmpty);
+      expect(notifier.state.error, isA<StateError>());
     });
 
     test('verify sin token previo no cambia el estado', () async {

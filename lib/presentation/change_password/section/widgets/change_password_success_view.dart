@@ -1,7 +1,8 @@
 import 'package:cuackdra_ecommerce/core/theme/app_colors.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 /// Vista de éxito del flujo "Actualizar Contraseña" (V3): pulsa en "Volver al
 /// perfil" hace `pop` de la ruta actual.
@@ -17,7 +18,7 @@ class ChangePasswordSuccessView extends StatelessWidget {
     return Scaffold(
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -56,7 +57,7 @@ class ChangePasswordSuccessView extends StatelessWidget {
                     backgroundColor: cs.primaryContainer,
                     foregroundColor: cs.onPrimaryContainer,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                   ),
                   child: Text(l.backToProfile),

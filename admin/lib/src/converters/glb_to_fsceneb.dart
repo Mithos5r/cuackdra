@@ -1,17 +1,13 @@
 import 'dart:typed_data';
 
-// El importador de flutter_scene no forma parte de la API pública del paquete
-// (no está exportado desde `lib/scene.dart` ni `lib/fscene.dart`): vive bajo
-// `src/` y se marca como interno, así que hay que desactivar el lint
-// `implementation_imports`.
-//
-// Es el único punto del proyecto que depende de una API interna ajena, y por eso
-// `flutter_scene` está pineado en 0.23.0 sin `^` tanto en admin/pubspec.yaml
-// como en cuackdra_viewer/pubspec.yaml: si una actualización moviera
-// `importGlbToFscenebBytes`, el fallo sería de compilación y aquí, no un
-// `Null check operator used on a null value` en producción.
-// ignore: implementation_imports
-import 'package:flutter_scene/src/importer/in_memory_import.dart';
+import 'glb_convert_pure.dart';
+// En web (sin `dart.library.io`) carga el cliente del Web Worker; en VM, el
+// isolate. Las dos ramas exponen el mismo `convertOffThread`.
+import 'glb_worker_client.dart'
+    if (dart.library.io) 'glb_convert_stub.dart'
+    as converter;
+
+export 'glb_convert_pure.dart' show ModelConversionException;
 
 /// Tope del `.fsceneb` convertido, en bytes.
 ///
@@ -20,22 +16,14 @@ import 'package:flutter_scene/src/importer/in_memory_import.dart';
 /// JSON) son 5.5 MB de los 10 MB de `maxRequestSize`.
 ///
 /// Ojo con el tamaño: convertir **agranda** el archivo. Medido sobre
-/// `assets/models/flutter_duck.glb`, 4.83 MB se convierten en 8.59 MB (×1.78),
-/// así que un `.glb` de más de 2.2 MB no entra. Y como el modelo de ejemplo no
-/// tiene texturas, `compressTextures` no cambia nada en él: la palanca para
-/// caber está en optimizar la malla en origen (decimar, cuantizar), no en los
-/// flags del importador.
+/// `assets/models/flutter_duck.glb`, 4.83 MB se convierten en 8.60 MB en VM
+/// (×1.78) y en 7.62 MB en el navegador (×1.58): el gzip del paquete `archive`
+/// comprime distinto según la plataforma, y el de peor caso es el VM, así que un
+/// `.glb` de más de 2.2 MB no entra. Y como el modelo de ejemplo no tiene
+/// texturas, `compressTextures` no cambia nada en él: la palanca para caber está
+/// en optimizar la malla en origen (decimar, cuantizar), no en los flags del
+/// importador.
 const int kMaxConvertedModelBytes = 4 * 1024 * 1024;
-
-/// Error al convertir un `.glb` a `.fsceneb`.
-class ModelConversionException implements Exception {
-  const ModelConversionException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}
 
 /// Resultado de convertir un modelo, con los tamaños de entrada y salida para
 /// poder enseñarlos en el admin.
@@ -68,20 +56,23 @@ class ConvertedModel {
 
   /// Explicación de por qué el modelo no se puede subir, o `null` si cabe.
   ///
-  /// Seense en el admin en vez de dejar que el servidor rechace la petición: la
-  /// conversión ya está hecha y el usuario tiene los bytes delante, así que
-  /// decirle ahora "esto pesa 8.6 MB y el máximo son 4 MB" es mucho más útil que
-  /// un error genérico tras subir 5 MB.
+  /// Se enseñan en el admin en vez de dejar que el servidor rechace la
+  /// petición: la conversión ya está hecha y el usuario tiene los bytes delante,
+  /// así que decirle ahora "esto pesa 8.6 MB y el máximo son 4 MB" es mucho más
+  /// útil que un error genérico tras subir 5 MB.
   String? get overLimitReason {
     if (!exceedsLimit) return null;
-    return       'Al convertirlo el modelo pasa de $sourceSizeLabel a $sizeLabel '
+    return 'Al convertirlo el modelo pasa de $sourceSizeLabel a $sizeLabel '
         'y el máximo son ${formatBytes(kMaxConvertedModelBytes)}. '
         'Optimiza la malla en origen (menos vértices o posiciones cuantizadas) '
         'antes de subirlo.';
   }
 }
 
-/// Convierte un `.glb` a `.fsceneb` íntegramente en el navegador.
+/// Convierte un `.glb` a `.fsceneb` íntegramente en el navegador, **sin
+/// bloquear la vista**: en web el trabajo corre en un Web Worker (en VM, en un
+/// isolate), así que el caller puede pintar su estado de "Convirtiendo…" y
+/// seguir respondiendo mientras dura la conversión.
 ///
 /// No escribe nada a disco ni toca la red: el admin previsualiza el resultado y,
 /// si convence, lo sube ya convertido. Así el servidor nunca recibe un `.glb` y
@@ -90,57 +81,39 @@ class ConvertedModel {
 /// [compressTextures] activa la compresión de texturas del importador. Reduce el
 /// `.fsceneb` a cambio de tiempo de CPU: en un portátil con 5 MB de `.glb` son
 /// unos segundos.
-ConvertedModel convertGlbToFsceneb(
+///
+/// Si el worker no puede arrancar (binario no desplegado, CSP…), se cae a la
+/// conversión en el hilo principal para no dejar al usuario sin respuesta: la
+/// conversión funcionaría igual, pero la vista se bloquearía durante ella.
+Future<ConvertedModel> convertGlbToFsceneb(
   Uint8List glbBytes, {
   bool compressTextures = true,
-}) {
-  if (glbBytes.isEmpty) {
-    throw const ModelConversionException('El archivo está vacío');
-  }
-  if (!_looksLikeGlb(glbBytes)) {
-    throw const ModelConversionException(
-      'El archivo no es un .glb válido (no empieza por la cabecera glTF)',
-    );
-  }
+}) async {
+  // Rechazo inmediato en el hilo principal, sin abrir el worker para nada.
+  validateGlbBytes(glbBytes);
 
-  final warnings = <String>[];
-  final Uint8List converted;
+  // Cede el hilo un instante para que el "Convirtiendo…" del caller llegue a
+  // pintarse antes de cualquier bloqueo (sobre todo en el fallback).
+  await Future<void>.delayed(Duration.zero);
+  PureConvertedModel converted;
   try {
-    converted = importGlbToFscenebBytes(
+    converted = await converter.convertOffThread(
       glbBytes,
       compressTextures: compressTextures,
-      onWarning: (warning) => warnings.add(warning.message),
     );
-  } catch (error) {
-    throw ModelConversionException('No se pudo convertir el modelo: $error');
-  }
-
-  if (converted.isEmpty) {
-    throw const ModelConversionException(
-      'La conversión ha devuelto un modelo vacío',
-    );
+  } on ModelConversionException {
+    // Falló dentro del worker: el error ya es el que se enseña al usuario.
+    rethrow;
+  } catch (_) {
+    // Worker no disponible (u otro fallo de arranque): conversión local.
+    converted = convertGlbPure(glbBytes, compressTextures: compressTextures);
   }
 
   return ConvertedModel(
-    bytes: converted,
+    bytes: converted.bytes,
     sourceBytes: glbBytes.length,
-    warnings: List.unmodifiable(warnings),
+    warnings: converted.warnings,
   );
-}
-
-/// Comprueba la cabecera de un `.glb` (magic `glTF` + versión 2).
-///
-/// No es una validación completa, pero detecta el caso real de que alguien
-/// suba un `.gltf` renombrado a `.glb` o un ZIP, que si no llegaría al
-/// importador a fallar con un error mucho menos legible.
-bool _looksLikeGlb(Uint8List bytes) {
-  if (bytes.length < 12) return false;
-  final magic = String.fromCharCodes(bytes.sublist(0, 4));
-  final version = bytes[4] |
-      (bytes[5] << 8) |
-      (bytes[6] << 16) |
-      (bytes[7] << 24);
-  return magic == 'glTF' && version == 2;
 }
 
 /// Tamaño legible a partir de bytes, con la convención de 1 decimal en MB.

@@ -65,3 +65,4 @@ blender_project/
 
 # dotenv environment variables file
 .env*
+!.env.example

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/format.dart';
@@ -22,10 +23,10 @@ class OrderItemTile extends StatelessWidget {
     return GestureDetector(
       onTap: () => context.push(AppRoutes.product(item.productId.toString())),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.warmBorder),
         ),
         child: Row(
@@ -36,7 +37,7 @@ class OrderItemTile extends StatelessWidget {
               height: 64,
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               clipBehavior: Clip.antiAlias,
               child: product == null
@@ -78,7 +79,7 @@ class OrderItemTile extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.cuackYellow,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                         child: Text(
                           l10n.cuacksPlus(item.cuackPointsEarned),

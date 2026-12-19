@@ -4,17 +4,57 @@ Revisión estática del repositorio `<REPO_ROOT>`
 (storefront `lib/`, panel de administración `admin/`, servidor Serverpod `cuackdra_server/`,
 cliente generado `cuackdra_client/`).
 
-- **Fecha:** 2026-09-27
-- **Método:** lectura de código y búsquedas sobre el árbol de trabajo. No se ejecutó la
-  aplicación, ni el servidor, ni la base de datos, ni los tests. No se modificó ningún archivo.
-- **Alcance del estado:** el árbol está sin consolidar y `admin/` está sin trackear. Los
-  hallazgos describen lo que hay en disco, no `HEAD`.
+- **Fecha de la auditoría:** 2026-09-27.
+- **Estado de remediación verificado:** 2026-12-18 (sección 0). Los hallazgos siguientes se
+  conservan como registro histórico; **la sección 0 es la fuente de verdad sobre lo que hoy
+  está corregido, mitigado o todavía abierto**.
+- **Método original:** lectura de código y búsquedas sobre el árbol de trabajo. No se ejecutó
+  la aplicación, ni el servidor, ni la base de datos, ni los tests. No se modificó ningún
+  archivo.
+- **Método de la remediación:** lectura del código resultante y ejecución de `flutter analyze`,
+  `flutter test`, `dart analyze` y `dart test` en todos los paquetes del workspace (ver
+  `docs/Code_improve.md` §0 para las cifras).
+- **Alcance del estado:** los cambios siguen **sin commitear**; el árbol de trabajo incluye el
+  WIP preexistente. Los hallazgos describen lo que hay en disco, no `HEAD`.
 - **Convención:** cada hallazgo lleva ID estable (`SEC-nn`), severidad, `archivo:línea`,
   evidencia, impacto y corrección propuesta. Se marca explícitamente lo que se **verificó**,
   lo que queda **por verificar** y lo que se descartó como **falso positivo**.
 
 Severidades: **Crítico** (bloquea salida a producción) · **Alto** · **Medio** ·
 **Bajo** · **Info**.
+
+---
+
+## 0. Estado de remediación (2026-12-18)
+
+| ID | Estado | Evidencia en el árbol actual |
+| --- | --- | --- |
+| `SEC-01` | **Mitigado en repo / rotación externa pendiente** | `RELEASE.md` §5 prohíbe copiar claves de `development`; la CI genera secretos aleatorios por job. La clave ya versionada debe rotarse y purgarse del historial si el repo se publica. |
+| `SEC-02` | **Parcial** | `lib/core/config/demo_account.dart` lee `DEMO_EMAIL`/`DEMO_PASSWORD` por `dart-define`; el seed lee `passwords.yaml`/`CUACK_DEMO_*` y solo usa el par conocido en `test`. `passwords.yaml` de desarrollo sigue con la cuenta demo; rotarla tras la demo y no publicarla. |
+| `SEC-03` | **Mitigado en repo / rotación externa pendiente** | `RELEASE.md` §5 pide un `googleClientSecret` propio por entorno. El secreto de desarrollo sigue en el fichero local ignorado y sus `redirect_uris` solo sirven para localhost. |
+| `SEC-04` | **Mitigado en repo / rotación externa pendiente** | `cuackdra_server/docker-compose.yaml` exige `CUACK_DEV_DB_PASSWORD`/`CUACK_TEST_DB_PASSWORD`; `cuackdra_server/.env.example` documenta el fichero ignorado; la CI usa un contenedor efímero con `trust`. Las contraseñas antiguas del historial deben rotarse. |
+| `SEC-05`, `SEC-06`, `SEC-11` | **Resuelto** | `cuack_auth_endpoint.dart` devuelve un token opaco (`_newOpaqueToken`), guarda la contraseña en `PendingRegistration` y la recupera por token; el cliente ya no conserva ni reenvía la contraseña. Añadido `resendRegistrationCode`. |
+| `SEC-07` | **Resuelto** | `catalog_endpoint.dart`, `search_endpoint.dart` y `staff_endpoint.dart` devuelven una página vacía si el slug no existe, sin sustituir el predicado `published`. La búsqueda además conserva el filtro de texto y escapa comodines. |
+| `SEC-08` | **Pendiente — bloquea release** | `initialize_cuack_auth.dart` **no escribe códigos en logs de producción**; sigue sin haber envío real de email (falta proveedor/credenciales SMTP2GO) y en producción solo se muestra un aviso genérico. Registro y reset son inservibles hasta integrarlo. Ver `RELEASE.md` §4. |
+| `SEC-09` | **Resuelto en código / CI pendiente** | `lib/main.dart` usa `defaultValue: kDebugMode` y aborta el bootstrap si `MOCK=true` con `kDebugMode == false`; Firebase/Google solo se inicializan en modo real; `GOOGLE_SERVER_CLIENT_ID` ya no tiene valor hardcodeado. Falta el job de build web release que lo fuerce (ver `ci.yml`). |
+| `SEC-10` | **Resuelto** | `admin_endpoint.dart` exige `requireAdmin(session)` en `development`, limita `seedDemoUser` a `test` sin sesión (fixture) y devuelve `seedOnlyInDevelopment` en otros modos. |
+| `SEC-12` | **Resuelto** | `admin_guard.dart` distingue `adminNotConfigured` de `notAdmin`; el panel traduce ambos con `adminErrorMessage` en vez de tratar cualquier excepción como falta de permisos. |
+| `SEC-13` | **Parcial** | `allowedOrigins` configurado en development/staging/production; el WebSocket ya no declara `allowAnyOrigin`. Los valores de producción siguen siendo placeholders (`examplepod.com`): sustituir por el dominio real. |
+| `SEC-14` | **Parcial** | `shared/rate_limit.dart` añade un limitador DB por IP/usuario en catálogo, búsqueda, carrito, pedidos, auth y eventos, desactivado en `test` salvo `enforceInTest: true`. El rate limiting de borde (Cloudflare) sigue siendo tarea operativa. |
+| `SEC-15` | **Mayormente resuelto** | `staff_endpoint.dart` valida rango de precio, longitudes, magic bytes y tope de 8 MB en imágenes (las dimensiones solo se miden en el panel); `order_endpoint.dart` valida longitudes de envío/facturación, método de pago y clave de idempotencia; `search_endpoint.dart` escapa `%`, `_` y `\` de `LIKE`. El servidor todavía acepta `card` por compatibilidad con tests; el cliente solo ofrece transferencia. |
+| `SEC-16` | **Parcial** | `SecurityHeadersMiddleware` se monta globalmente en `server.dart` (HSTS cuando `publicScheme == https`). CSP/HSTS en el proxy de producción siguen siendo tarea operativa. |
+| `SEC-17` | **Resuelto** | `PublicImagesRoute` añade `X-Content-Type-Options: nosniff` y usa `max-age=86400` en vez de `immutable`. |
+| `SEC-18` | **Resuelto** | `uploadProductImage` usa `productId` para actualizar `Product.imageUrl` y borrar la imagen previa. Queda sin recolección automática el huérfano creado antes del swap. |
+| `SEC-19` | **Resuelto** | `config/test.yaml` usa `localhost` y admite `SERVERPOD_DATABASE_HOST` (en CI/local se inyecta por entorno). |
+| `SEC-20` | **Resuelto** | `profile_endpoint.dart` excluye `delivered` **y** `cancelled` de `activeOrderCount`. |
+| `SEC-21` | **Parcial** | La credencial demo ya no está en el bundle del cliente ni en docs de uso; sigue en `passwords.yaml` local y en fixtures de test. Rotar tras cada demo. |
+| `SEC-22` | **Resuelto** | Protocolo regenerado: `endpointRefLookup` incluye `storeEvents` (`cuackdra_client/lib/src/protocol/client.dart:1250+`). |
+| `SEC-23` | **Sin cambios** | Resultado negativo se mantiene: no hay sinks HTML, `dart:html`, `url_launcher` ni redirecciones abiertas. |
+
+**Bloqueos reales para producción tras la remediación:** (1) entrega de email (`SEC-08`,
+depende de SMTP2GO), (2) rotación/purgado de secretos ya expuestos (`SEC-01`, `SEC-03`,
+`SEC-04`), (3) dominios y CSP/HSTS/rate limiting en el borde (`SEC-13`, `SEC-14`, `SEC-16`),
+y (4) el build web de release con `MOCK=false` enforceado en CI (`SEC-09`).
 
 ---
 
@@ -38,19 +78,20 @@ Evidencia verificada:
 Tres matices donde sí hay que poner atención (no rompen el diseño, pero son puntos donde una
 equivocación se convierte en agujero):
 
-1. **`MOCK` viene activado por defecto** (`lib/main.dart:34`). En una build con el flag por
-   defecto, la autenticación es 100 % local y "admin" deja de significar nada porque no hay
-   servidor. Ver `SEC-09`.
-2. **`admin.seed` y `admin.seedDemoUser` no exigen sesión**, solo que el `runMode` sea
-   `development` o `test`. Ver `SEC-10`.
-3. **La allowlist de admin es una lista de emails en configuración.** Si no está definida, el
-   guard responde "no eres admin" en lugar de "falta configurar `adminEmails`", que es el
-   diagnóstico engañoso más probable en un despliegue nuevo. Ver `SEC-12`.
+1. **`MOCK` ya no se activa por defecto en release/profile** (`lib/main.dart:89-95`): en debug
+   sigue siendo cómodo trabajar sin servidor, pero una build no-debug aborta si recibe
+   `MOCK=true`. Queda por enforcearlo en CI (`SEC-09`).
+2. **`admin.seed` y `admin.seedDemoUser` ya exigen sesión admin en `development`**; solo `test`
+   permite el seed sin sesión como fixture de integración (`SEC-10`).
+3. **La allowlist de admin distingue "sin configurar" de "sin permisos"**: responde
+   `adminNotConfigured` si falta `adminEmails`/`CUACK_ADMIN_EMAILS`, y `notAdmin` si el email no
+   está en la lista (`SEC-12`).
 
-**Conclusión de esta sección:** la lógica de permisos está bien diseñada y no hay vía de
-elevación de privilegios desde el cliente. Los problemas reales de seguridad están en el
-**manejo de secretos** (`SEC-01` a `SEC-04`), en el **valor por defecto de `MOCK`** (`SEC-09`) y
-en la **configuración de despliegue que queda pendiente** (`SEC-13`, `SEC-14`, `SEC-16`).
+**Conclusión de esta sección:** la lógica de permisos está bien diseñada, no hay vía de
+elevación de privilegios desde el cliente y los tres matices anteriores están mitigados en el
+código actual. Los problemas que aún bloquean producción son el **envío real de email**
+(`SEC-08`), la **rotación de secretos ya versionados** (`SEC-01`, `SEC-03`, `SEC-04`) y la
+**configuración operativa del borde** (`SEC-13`, `SEC-14`, `SEC-16`).
 
 ---
 
@@ -64,7 +105,10 @@ en la **configuración de despliegue que queda pendiente** (`SEC-13`, `SEC-14`, 
 | Bajo | 5 | `SEC-03`, `SEC-18`, `SEC-19`, `SEC-20`, `SEC-21` |
 | Info | 4 | `SEC-06`, `SEC-10`, `SEC-22`, `SEC-23` |
 
-Los cinco riesgos que atendería antes de exponer el sistema:
+> Esta tabla es el estado **original** de la auditoría. El estado actual está en la §0.
+
+Los cinco riesgos que atendí antes de exponer el sistema (estado original; resueltos salvo
+los tres que siguen abiertos, ver §0):
 
 1. `SEC-01` — la clave privada de firma JWT está versionada y la guía de release indica
    copiarla a producción.
@@ -490,6 +534,10 @@ Resultado negativo de la auditoría, recopilado para que nadie los "arregle" por
 ---
 
 ## 5. Por verificar y no verificable estáticamente
+
+> Actualizado 2026-12-18: los puntos 1 a 4 ya tienen mitigación de código o de pipeline
+> (§0); el 5 y el 6 siguen dependiendo del despliegue real, y el 7 y el 8 requieren un entorno
+> con S3 / repositorio publicado.
 
 ### Sospechas (requieren inspección adicional)
 

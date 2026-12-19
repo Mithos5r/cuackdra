@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cuackdra_ecommerce/presentation/home/section/widgets/home_section/home_section_horizontal_scroll.dart';
 import 'package:cuackdra_ecommerce/presentation/home/section/widgets/home_section/home_section_title.dart';
@@ -14,6 +14,7 @@ class NovedadesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (domain.novedades.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'home/home_content.dart';
@@ -8,31 +8,54 @@ import 'commons/widgets/cuackdra/bottom_nav_bar.dart';
 
 const _kTabFade = Duration(milliseconds: 200);
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainScreen({super.key, required this.navigationShell});
 
   @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  late final Set<int> _visited = {widget.navigationShell.currentIndex};
+
+  @override
+  void didUpdateWidget(covariant MainScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _visited.add(widget.navigationShell.currentIndex);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final current = navigationShell.currentIndex;
+    final current = widget.navigationShell.currentIndex;
+    _visited.add(current);
     final instant = MediaQuery.disableAnimationsOf(context);
+
+    Widget tab(int index, Widget child) {
+      return _Tab(
+        index: index,
+        active: current,
+        instant: instant,
+        child: _visited.contains(index) ? child : const SizedBox.shrink(),
+      );
+    }
 
     return Scaffold(
       body: Stack(
         children: [
-          _Tab(index: 0, active: current, instant: instant, child: const HomeContent()),
-          _Tab(index: 1, active: current, instant: instant, child: const SearchContent()),
-          _Tab(index: 2, active: current, instant: instant, child: const ProfileContent()),
+          tab(0, const HomeContent()),
+          tab(1, const SearchContent()),
+          tab(2, const ProfileContent()),
         ],
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: CuackdraBottomNavBar(
-          currentIndex: navigationShell.currentIndex,
-          onTap: (index) => navigationShell.goBranch(
+          currentIndex: widget.navigationShell.currentIndex,
+          onTap: (index) => widget.navigationShell.goBranch(
             index,
-            initialLocation: index == navigationShell.currentIndex,
+            initialLocation: index == widget.navigationShell.currentIndex,
           ),
         ),
       ),

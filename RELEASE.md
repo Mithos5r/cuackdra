@@ -11,6 +11,11 @@ todo lo que **depende de ti**, en orden, con comandos.
 > - Fotos de patos alojadas en el **storage del propio server** (`DatabaseCloudStorage`, en Postgres) → `https://<dominio>/serverpod_cloud_storage?method=file&path=…`.
 > - Consola de administración: **app Flutter web aparte** (`admin/`).
 > - Email de verificación: **SMTP2GO** (≤1000 registros, límite del plan free).
+>
+> **Estado 2026-12-18:** el código ya no filtra códigos en logs de producción y el bundle no
+> contiene credenciales demo, pero **el envío real de email sigue sin integrar**: el registro y
+> el reset por email no son utilizables hasta conectar el proveedor. Es un bloqueo de release,
+> no un detalle de configuración. Ver §4 y `docs/Security.md` §0 (`SEC-08`).
 
 ---
 
@@ -56,17 +61,27 @@ todo lo que **depende de ti**, en orden, con comandos.
 - [ ] Crear cuenta en https://www.smtp2go.com (plan free ≤1000 emails/mes).
 - [ ] Verificar el **dominio emisor** y añadir los registros **SPF** y **DKIM** que indique SMTP2GO en la DNS de **Cloudflare**.
 - [ ] Obtener credenciales: `host mail.smtp2go.com`, puerto `2525` o `587` (STARTTLS), `fromAddress` (p.ej. `no-reply@<dominio>`).
-- [ ] ⚠️ En este repo los códigos de verificación **hoy se hacen por log**, no por email: `cuackdra_server/lib/src/auth/initialize_cuack_auth.dart` usa callbacks `_sendRegistrationVerificationCode` / `_sendPasswordResetVerificationCode` que solo hacen `session.log`. Cuando tengas las credenciales, hay que conectar el envío real (SMTP2GO) — es tarea de código incluida en `DEMO_PLAN.md` F3.
+- [ ] ⚠️ **Bloqueo:** `cuackdra_server/lib/src/auth/initialize_cuack_auth.dart` todavía no envía
+  email. En producción solo escribe un aviso genérico (`[Cuackdra][Mailbox] Envío de email no
+  configurado`) para no filtrar códigos; en no-producción los códigos siguen en el log. Falta
+  integrar el cliente SMTP2GO con las credenciales anteriores y verificar SPF/DKIM. Hasta
+  entonces, registro y recuperación de contraseña por email no funcionan para el usuario final.
+- [ ] No publicar logs persistentes: `production.yaml` deja `sessionLogs.persistentEnabled`
+  desactivado; mantenerlo así o restringir el acceso a los logs.
 
 ### 5. Secrets de producción
 - [ ] `cuackdra_server/config/passwords.yaml` solo tiene `database` y `serviceSecret` para production. Faltan las claves que ya usa dev/test:
   - `emailSecretHashPepper` · `jwtRefreshTokenHashPepper` · `jwtHmacSha512PrivateKey`
-  - `googleClientSecret` (opcional para login Google; JSON completo con redirect_uris del dominio real).
-- [ ] Generarlas (longitud ≥32, base64): las puedes copiar del bloque `development` (valores en el fichero local, **no versionado**) o generar nuevas:
+  - `googleClientSecret` (opcional para login Google; JSON completo con `redirect_uris` del dominio real).
+  - `adminEmails` (allowlist de la consola; sin ella **nadie** es admin, fail-closed).
+  - `demoEmail` / `demoPassword` solo si se quiere sembrar la cuenta demo fuera de `test`.
+- [ ] **Generar valores nuevos con `openssl rand -base64 32` por entorno. Está prohibido copiar los del bloque `development`**: ya están en el historial de Git y son públicos para quien tenga el repo. Rotar también los passwords de Postgres y el `client_secret` de Google que aparecen ahí.
   ```bash
-  openssl rand -base64 32
+  openssl rand -base64 32   # ejecutar una vez por clave y por entorno
   ```
-- [ ] Inyectarlas al contenedor vía `SERVERPOD_PASSWORD_DATABASE` / `SERVERPOD_PASSWORD_SERVICE_SECRET` / `SERVERPOD_PASSWORD_EMAIL_SECRET_HASH_PEPPER` / `SERVERPOD_PASSWORD_JWT_REFRESH_TOKEN_HASH_PEPPER` / `SERVERPOD_PASSWORD_JWT_HMAC_SHA512_PRIVATE_KEY` / `SERVERPOD_PASSWORD_GOOGLE_CLIENT_SECRET`.
+- [ ] Inyectarlos al contenedor vía `SERVERPOD_PASSWORD_DATABASE` / `SERVERPOD_PASSWORD_SERVICE_SECRET` / `SERVERPOD_PASSWORD_EMAIL_SECRET_HASH_PEPPER` / `SERVERPOD_PASSWORD_JWT_REFRESH_TOKEN_HASH_PEPPER` / `SERVERPOD_PASSWORD_JWT_HMAC_SHA512_PRIVATE_KEY` / `SERVERPOD_PASSWORD_GOOGLE_CLIENT_SECRET` / `SERVERPOD_PASSWORD_ADMIN_EMAILS` / `SERVERPOD_PASSWORD_DEMO_EMAIL` / `SERVERPOD_PASSWORD_DEMO_PASSWORD`.
+- [ ] Mantener `passwords.yaml`, `.env` y `key.properties` fuera de Git. La CI genera secretos aleatorios efímeros; no reutilizar los de un entorno en otro.
+- [ ] Si el repositorio se ha publicado, purgar del historial las claves rotadas (`SEC-01`, `SEC-03`, `SEC-04`).
 
 ### 6. "Continuar con Google" en builds de Play
 - [ ] Registrar en Firebase Console (Proyecto `cuackdra` → Configuración del proyecto → tus apps → Android) el **SHA-1 del certificado de firma de _Play App Signing_** (Google maneja la key final; consultarlo en Play Console → App signing). Con la debug key solo funciona en dev.
@@ -91,14 +106,34 @@ todo lo que **depende de ti**, en orden, con comandos.
 flutter build appbundle --release
 # subir `build/app/outputs/bundle/release/app-release.aab` en Play Console (Internal testing → Create new release)
 
-# Web → NAS
-flutter build web --release --dart-define=SERVER_URL=https://<dominio> --dart-define=MOCK=false
+# Web → NAS (MOCK=false es obligatorio: release/profile aborta con MOCK=true)
+flutter build web --release \
+  --dart-define=SERVER_URL=https://<dominio> \
+  --dart-define=MOCK=false \
+  --dart-define=GOOGLE_SERVER_CLIENT_ID=<client_id_web>
 # publicar `build/web` en el contenedor estático (F3 de DEMO_PLAN.md)
+
+# Admin web → NAS (misma API, allowlist de emails)
+cd admin && flutter build web --release --dart-define=SERVER_URL=https://<dominio>
 
 # SHA-1 debug (solo referencia, para Firebase en dev)
 keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep SHA1
 ```
 
+### 9. Cuenta demo y flags de build
+- [ ] La cuenta demo **ya no está compilada en el cliente**: se inyecta con
+  `--dart-define=DEMO_EMAIL=... --dart-define=DEMO_PASSWORD=...` solo en builds de demostración.
+  Sin esos flags el botón "Invitado" en modo real muestra un error explicativo.
+- [ ] El servidor siembra esa cuenta con `passwords.yaml`/`CUACK_DEMO_*`; en `test` usa un par
+  fijo de fixture. **Rotar la contraseña demo antes de cada demo pública** y darla solo a los
+  asistentes; no reutilizar la que aparece en documentación antigua.
+- [ ] `MOCK` por defecto es `kDebugMode`; los builds release/profile abortan si se compilan con
+  `MOCK=true`. Verificar que el build publicado habla al servidor (`SERVER_URL` real).
+- [ ] La allowlist de admin debe contener los emails de quienes operarán la consola; sin ella
+  el panel responde `adminNotConfigured` (fail-closed).
+
 ## Notas de seguridad
-- `passwords.yaml` **no está versionado**; en producción llegar por env (`SERVERPOD_PASSWORD_*`). No subir el `.aab` firmado ni el keystore a git.
+- `passwords.yaml` **no está versionado**; en producción llegar por env (`SERVERPOD_PASSWORD_*`). No subir el `.aab` firmado ni el keystore a git. Copiar `cuackdra_server/.env.example` a `.env` (ignorado) y rellenar los passwords de Postgres antes de `docker compose up`.
 - Admin web: la app `admin/` no se distribuye (queda solo en el NAS) y usa la auth del server (allowlist de emails admin, ver `DEMO_PLAN.md` F1).
+- `allowedOrigins` en `production.yaml` sigue siendo un placeholder: sustituir por los dominios reales antes de publicar; terminar TLS/CSP/HSTS y rate limiting en Cloudflare.
+- Los orígenes permitidos y el dominio del web server deben coincidir con el `SERVER_URL` inyectado al build, o el navegador bloqueará las peticiones y el streaming.

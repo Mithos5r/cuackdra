@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/motion.dart';
 import '../../../../domain/pdp_domain.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -74,11 +76,11 @@ class _TabPill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: appMotionDuration(context, const Duration(milliseconds: 200)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.textPrimary : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
             color: selected ? AppColors.textPrimary : AppColors.warmBorder,
           ),
@@ -156,7 +158,7 @@ class _Cuidados extends StatelessWidget {
       children: [
         for (final tip in domain.careTips)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

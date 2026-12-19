@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../core/theme/app_tokens.dart';
+import '../../core/errors/app_error.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/motion.dart';
 import '../../core/utils/format.dart';
 import '../../data/repositories/app_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -37,6 +41,12 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
       GlobalKey<BillingAddressFormState>();
   final GlobalKey<PaymentMethodSelectorState> _paymentKey =
       GlobalKey<PaymentMethodSelectorState>();
+  final ScrollController _scrollController = ScrollController();
+
+  /// Clave única por intento de compra: un doble toque o un reintento tras un
+  /// timeout reutiliza la misma clave y el servidor devuelve el pedido ya
+  /// creado en lugar de duplicarlo.
+  final String _idempotencyKey = const Uuid().v4();
 
   String _receiverName = '';
   bool _loading = false;
@@ -48,20 +58,23 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
   }
 
   Future<void> _placeOrder(AppLocalizations l10n) async {
+    if (_loading) return;
     final shipping = _shippingKey.currentState?.validate(l10n);
     if (shipping == null) {
       _scrollToTop();
       return;
     }
     final billing = _billingKey.currentState;
-    final billingValid = billing?.validate() ?? true;
-    if (!billingValid) {
-      showSnackLocal(l10n.coBillingNameLabel);
+    final billingError = billing?.validate(l10n);
+    if (billingError != null) {
+      showSnackLocal(billingError);
+      _scrollToTop();
       return;
     }
     final payment = _paymentKey.currentState;
     if (payment == null || !payment.validate(l10n)) {
-      showSnackLocal(l10n.coPayCard);
+      showSnackLocal(l10n.coPayCardUnavailable);
+      _scrollToTop();
       return;
     }
 
@@ -76,25 +89,32 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
             postalCode: shipping.postalCode,
             city: shipping.city,
             phone: shipping.phone,
-            paymentMethod: payment.selectedMethod == PaymentMethod.transfer
-                ? 'transfer'
-                : 'card',
+            paymentMethod: 'transfer',
             billingSameAsShipping: billing?.sameAsShipping ?? true,
             billingName: billingData?.name,
             billingTaxId: billingData?.taxId,
             billingPostalCode: billingData?.postal,
             billingAddress: billingData?.address,
+            idempotencyKey: _idempotencyKey,
           );
       if (!mounted) return;
       // Pedido confirmado: se cierra el grupo de Autofill con guardado para que
-      // el sistema ofrezca recordar la dirección y la tarjeta.
+      // el sistema ofrezca recordar la dirección.
       TextInput.finishAutofillContext();
       _invalidateAfterOrder();
       context.pushReplacement(AppRoutes.checkoutConfirmation, extra: detail);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      showSnackLocal(l10n.coSubmitEmptyCart);
+      final message = switch (classifyAppError(error)) {
+        AppErrorKind.emptyCart => l10n.coSubmitEmptyCart,
+        AppErrorKind.network => l10n.errNetwork,
+        AppErrorKind.unauthorized => l10n.loginRequired,
+        AppErrorKind.validation => l10n.errValidation,
+        AppErrorKind.notFound => l10n.errNotFound,
+        _ => l10n.coSubmitError,
+      };
+      showSnackLocal(message);
     }
   }
 
@@ -138,8 +158,20 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
   }
 
   void _scrollToTop() {
-    // El validador pinta los errores en el primer campo; centra la vista si no
-    // hay scroll offsets de los forms (basta con el scaffold).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        0,
+        duration: appMotionDuration(context, const Duration(milliseconds: 250)),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void showSnackLocal(String message) {
@@ -173,7 +205,7 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.primaryFixed.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -187,7 +219,7 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
                       Text(
                         l10n.coItemsBadge(cart.itemCount),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: AppColors.onPrimaryContainer,
                         ),
@@ -211,7 +243,7 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
           if (cart.items.isEmpty) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Text(
                   l10n.coSubmitEmptyCart,
                   textAlign: TextAlign.center,
@@ -222,6 +254,7 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
             );
           }
           return SingleChildScrollView(
+            controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             child: AutofillGroup(
               onDisposeAction: AutofillContextAction.commit,
@@ -279,9 +312,7 @@ class _CheckoutContentState extends ConsumerState<CheckoutContent> {
       bottomNavigationBar: cart != null && cart.items.isNotEmpty
           ? CheckoutBottomBar(
               total: formatCents(cart.totalCents),
-              isTransfer:
-                  _paymentKey.currentState?.selectedMethod ==
-                  PaymentMethod.transfer,
+              isTransfer: true,
               loading: _loading,
               onPay: () => _placeOrder(l10n),
             )

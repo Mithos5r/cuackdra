@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/errors/app_error.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../data/repositories/app_repository.dart';
@@ -9,29 +11,46 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../cart/riverpod/cart_provider.dart';
 
 /// Banner "Nido platónico": añade toda la colección de favoritos al carrito.
-class NestBanner extends ConsumerWidget {
+class NestBanner extends ConsumerStatefulWidget {
   final List<Product> products;
 
   const NestBanner({super.key, required this.products});
 
-  Future<void> _addAllToBag(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<NestBanner> createState() => _NestBannerState();
+}
+
+class _NestBannerState extends ConsumerState<NestBanner> {
+  bool _adding = false;
+
+  Future<void> _addAllToBag() async {
+    if (_adding) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     final repository = ref.read(appRepositoryProvider);
+    setState(() => _adding = true);
     try {
-      for (final product in products) {
+      for (final product in widget.products) {
         await repository.addToCart(product.id, 1);
       }
-      ref.invalidate(cartViewProvider);
+      container.invalidate(cartViewProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
+    } catch (e) {
+      // Refresca el carrito para reflejar lo que sí se llegó a añadir.
+      container.invalidate(cartViewProvider);
+      messenger.showSnackBar(
+        SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+      );
+    } finally {
+      if (mounted) setState(() => _adding = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final products = widget.products;
     final count = products.length;
     final totalCents = products.fold<int>(
       0,
@@ -41,15 +60,15 @@ class NestBanner extends ConsumerWidget {
     final total = formatCents(totalCents);
 
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [AppColors.primaryContainer, AppColors.primaryFixed],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,7 +82,7 @@ class NestBanner extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
                   children: [
@@ -123,7 +142,7 @@ class NestBanner extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLowest,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
                   children: [
@@ -149,13 +168,19 @@ class NestBanner extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: () => _addAllToBag(context, ref),
+              onPressed: _adding ? null : _addAllToBag,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.onPrimaryContainer,
                 foregroundColor: AppColors.primaryContainer,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              icon: const Icon(Icons.shopping_bag_outlined),
+              icon: _adding
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.shopping_bag_outlined),
               label: Text(l10n.addAllToBag(total)),
             ),
           ),

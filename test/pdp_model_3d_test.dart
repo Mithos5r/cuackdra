@@ -2,9 +2,10 @@ import 'package:cuackdra_ecommerce/data/mock_data.dart';
 import 'package:cuackdra_ecommerce/domain/pdp_domain.dart';
 import 'package:cuackdra_ecommerce/domain/product.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
+import 'package:cuackdra_ecommerce/l10n/app_localizations_delegates.dart';
 import 'package:cuackdra_ecommerce/presentation/pdp/section/widgets/pdp_hero_sliver.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/cuackdra_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,7 +46,7 @@ Future<int> _mountHero(
       child: MaterialApp(
         // Los mismos delegates que main.dart: montar solo el de Material
         // deja el locale 'es' a medias y ensucia el test con warnings.
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: CustomScrollView(

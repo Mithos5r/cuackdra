@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../util/errors.dart';
 import 'news_editor_screen.dart';
 import 'orders_screen.dart';
 import 'products_screen.dart';
@@ -39,11 +40,14 @@ class _ShellScreenState extends State<ShellScreen> {
         // El stream muere si la sesión caduca o si la cuenta pierde los
         // permisos de staff: se avisa en vez de fallar en silencio.
         if (!mounted) return;
-        final message = error is cuackdra.ServerpodClientException
-            ? error.message
-            : 'Se perdió la conexión con los eventos en vivo: $error';
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Se perdió la conexión con los eventos en vivo. '
+              '${adminErrorMessage(error)}',
+            ),
+          ),
+        );
       },
     );
   }
@@ -86,7 +90,13 @@ class _ShellScreenState extends State<ShellScreen> {
           IconButton(
             tooltip: 'Salir',
             icon: const Icon(Icons.logout),
-            onPressed: () => widget.onLogout(),
+            onPressed: () async {
+              try {
+                await widget.onLogout();
+              } catch (_) {
+                // El fallo de red no debe dejar sesión local abierta.
+              }
+            },
           ),
         ],
       ),

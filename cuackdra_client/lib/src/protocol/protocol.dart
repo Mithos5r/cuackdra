@@ -21,17 +21,21 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'auth/pending_registration.dart' as _ioitm4ew;
 import 'cart/cart.dart' as _insii4vc;
 import 'cart/cart_item.dart' as _i21y2lxm;
 import 'cart/cart_item_view.dart' as _ibvkp5p4;
 import 'cart/cart_view.dart' as _iw34nn53;
 import 'catalog/care_tip.dart' as _iob2lx66;
+import 'catalog/care_tip_row.dart' as _iemj6g5w;
 import 'catalog/category.dart' as _i3vicioi;
 import 'catalog/product.dart' as _ixeznjic;
+import 'catalog/product_content.dart' as _i4zg1zv4;
 import 'catalog/product_detail.dart' as _i20ee3gj;
 import 'catalog/product_feature.dart' as _i2n8sxvl;
 import 'catalog/product_page.dart' as _ifn227yg;
 import 'catalog/product_spec.dart' as _iv3mb4gd;
+import 'catalog/product_spec_row.dart' as _ivb5ar3f;
 import 'catalog/review.dart' as _i4juua4c;
 import 'favorites/favorite.dart' as _iqtwqzrd;
 import 'greetings/greeting.dart' as _izw8z7ou;
@@ -54,17 +58,21 @@ import 'profile/server_user.dart' as _is257gdf;
 import 'shared/errors.dart' as _iz2s1ed8;
 import 'shared/store_update.dart' as _idjnwonv;
 import 'shared/store_update_kind.dart' as _iof9twu6;
+export 'auth/pending_registration.dart';
 export 'cart/cart.dart';
 export 'cart/cart_item.dart';
 export 'cart/cart_item_view.dart';
 export 'cart/cart_view.dart';
 export 'catalog/care_tip.dart';
+export 'catalog/care_tip_row.dart';
 export 'catalog/category.dart';
 export 'catalog/product.dart';
+export 'catalog/product_content.dart';
 export 'catalog/product_detail.dart';
 export 'catalog/product_feature.dart';
 export 'catalog/product_page.dart';
 export 'catalog/product_spec.dart';
+export 'catalog/product_spec_row.dart';
 export 'catalog/review.dart';
 export 'favorites/favorite.dart';
 export 'greetings/greeting.dart';
@@ -123,6 +131,9 @@ class Protocol extends _isc.SerializationManager {
       }
     }
 
+    if (t == _ioitm4ew.PendingRegistration) {
+      return _ioitm4ew.PendingRegistration.fromJson(data) as T;
+    }
     if (t == _insii4vc.Cart) {
       return _insii4vc.Cart.fromJson(data) as T;
     }
@@ -138,11 +149,17 @@ class Protocol extends _isc.SerializationManager {
     if (t == _iob2lx66.CareTip) {
       return _iob2lx66.CareTip.fromJson(data) as T;
     }
+    if (t == _iemj6g5w.CareTipRow) {
+      return _iemj6g5w.CareTipRow.fromJson(data) as T;
+    }
     if (t == _i3vicioi.Category) {
       return _i3vicioi.Category.fromJson(data) as T;
     }
     if (t == _ixeznjic.Product) {
       return _ixeznjic.Product.fromJson(data) as T;
+    }
+    if (t == _i4zg1zv4.ProductContent) {
+      return _i4zg1zv4.ProductContent.fromJson(data) as T;
     }
     if (t == _i20ee3gj.ProductDetail) {
       return _i20ee3gj.ProductDetail.fromJson(data) as T;
@@ -155,6 +172,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _iv3mb4gd.ProductSpec) {
       return _iv3mb4gd.ProductSpec.fromJson(data) as T;
+    }
+    if (t == _ivb5ar3f.ProductSpecRow) {
+      return _ivb5ar3f.ProductSpecRow.fromJson(data) as T;
     }
     if (t == _i4juua4c.Review) {
       return _i4juua4c.Review.fromJson(data) as T;
@@ -222,6 +242,12 @@ class Protocol extends _isc.SerializationManager {
     if (t == _iof9twu6.StoreUpdateKind) {
       return _iof9twu6.StoreUpdateKind.fromJson(data) as T;
     }
+    if (t == _isc.getType<_ioitm4ew.PendingRegistration?>()) {
+      return (data != null
+              ? _ioitm4ew.PendingRegistration.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _isc.getType<_insii4vc.Cart?>()) {
       return (data != null ? _insii4vc.Cart.fromJson(data) : null) as T;
     }
@@ -237,11 +263,18 @@ class Protocol extends _isc.SerializationManager {
     if (t == _isc.getType<_iob2lx66.CareTip?>()) {
       return (data != null ? _iob2lx66.CareTip.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_iemj6g5w.CareTipRow?>()) {
+      return (data != null ? _iemj6g5w.CareTipRow.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_i3vicioi.Category?>()) {
       return (data != null ? _i3vicioi.Category.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ixeznjic.Product?>()) {
       return (data != null ? _ixeznjic.Product.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i4zg1zv4.ProductContent?>()) {
+      return (data != null ? _i4zg1zv4.ProductContent.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i20ee3gj.ProductDetail?>()) {
       return (data != null ? _i20ee3gj.ProductDetail.fromJson(data) : null)
@@ -256,6 +289,10 @@ class Protocol extends _isc.SerializationManager {
     }
     if (t == _isc.getType<_iv3mb4gd.ProductSpec?>()) {
       return (data != null ? _iv3mb4gd.ProductSpec.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ivb5ar3f.ProductSpecRow?>()) {
+      return (data != null ? _ivb5ar3f.ProductSpecRow.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_i4juua4c.Review?>()) {
       return (data != null ? _i4juua4c.Review.fromJson(data) : null) as T;
@@ -339,6 +376,18 @@ class Protocol extends _isc.SerializationManager {
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
+    if (t == List<_ivb5ar3f.ProductSpecRow>) {
+      return (data as List)
+              .map((e) => deserialize<_ivb5ar3f.ProductSpecRow>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iemj6g5w.CareTipRow>) {
+      return (data as List)
+              .map((e) => deserialize<_iemj6g5w.CareTipRow>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_i2n8sxvl.ProductFeature>) {
       return (data as List)
               .map((e) => deserialize<_i2n8sxvl.ProductFeature>(e))
@@ -413,17 +462,21 @@ class Protocol extends _isc.SerializationManager {
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _ioitm4ew.PendingRegistration => 'PendingRegistration',
       _insii4vc.Cart => 'Cart',
       _i21y2lxm.CartItem => 'CartItem',
       _ibvkp5p4.CartItemView => 'CartItemView',
       _iw34nn53.CartView => 'CartView',
       _iob2lx66.CareTip => 'CareTip',
+      _iemj6g5w.CareTipRow => 'CareTipRow',
       _i3vicioi.Category => 'Category',
       _ixeznjic.Product => 'Product',
+      _i4zg1zv4.ProductContent => 'ProductContent',
       _i20ee3gj.ProductDetail => 'ProductDetail',
       _i2n8sxvl.ProductFeature => 'ProductFeature',
       _ifn227yg.ProductPage => 'ProductPage',
       _iv3mb4gd.ProductSpec => 'ProductSpec',
+      _ivb5ar3f.ProductSpecRow => 'ProductSpecRow',
       _i4juua4c.Review => 'Review',
       _iqtwqzrd.Favorite => 'Favorite',
       _izw8z7ou.Greeting => 'Greeting',
@@ -460,6 +513,8 @@ class Protocol extends _isc.SerializationManager {
     }
 
     switch (data) {
+      case _ioitm4ew.PendingRegistration():
+        return 'PendingRegistration';
       case _insii4vc.Cart():
         return 'Cart';
       case _i21y2lxm.CartItem():
@@ -470,10 +525,14 @@ class Protocol extends _isc.SerializationManager {
         return 'CartView';
       case _iob2lx66.CareTip():
         return 'CareTip';
+      case _iemj6g5w.CareTipRow():
+        return 'CareTipRow';
       case _i3vicioi.Category():
         return 'Category';
       case _ixeznjic.Product():
         return 'Product';
+      case _i4zg1zv4.ProductContent():
+        return 'ProductContent';
       case _i20ee3gj.ProductDetail():
         return 'ProductDetail';
       case _i2n8sxvl.ProductFeature():
@@ -482,6 +541,8 @@ class Protocol extends _isc.SerializationManager {
         return 'ProductPage';
       case _iv3mb4gd.ProductSpec():
         return 'ProductSpec';
+      case _ivb5ar3f.ProductSpecRow():
+        return 'ProductSpecRow';
       case _i4juua4c.Review():
         return 'Review';
       case _iqtwqzrd.Favorite():
@@ -548,6 +609,9 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'PendingRegistration') {
+      return deserialize<_ioitm4ew.PendingRegistration>(data['data']);
+    }
     if (dataClassName == 'Cart') {
       return deserialize<_insii4vc.Cart>(data['data']);
     }
@@ -563,11 +627,17 @@ class Protocol extends _isc.SerializationManager {
     if (dataClassName == 'CareTip') {
       return deserialize<_iob2lx66.CareTip>(data['data']);
     }
+    if (dataClassName == 'CareTipRow') {
+      return deserialize<_iemj6g5w.CareTipRow>(data['data']);
+    }
     if (dataClassName == 'Category') {
       return deserialize<_i3vicioi.Category>(data['data']);
     }
     if (dataClassName == 'Product') {
       return deserialize<_ixeznjic.Product>(data['data']);
+    }
+    if (dataClassName == 'ProductContent') {
+      return deserialize<_i4zg1zv4.ProductContent>(data['data']);
     }
     if (dataClassName == 'ProductDetail') {
       return deserialize<_i20ee3gj.ProductDetail>(data['data']);
@@ -580,6 +650,9 @@ class Protocol extends _isc.SerializationManager {
     }
     if (dataClassName == 'ProductSpec') {
       return deserialize<_iv3mb4gd.ProductSpec>(data['data']);
+    }
+    if (dataClassName == 'ProductSpecRow') {
+      return deserialize<_ivb5ar3f.ProductSpecRow>(data['data']);
     }
     if (dataClassName == 'Review') {
       return deserialize<_i4juua4c.Review>(data['data']);

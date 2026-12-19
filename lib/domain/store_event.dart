@@ -11,14 +11,7 @@ enum StoreEventKind {
 }
 
 /// Qué partes de la UI quedan obsoletas ante un [StoreEvent].
-enum StoreUpdateTarget {
-  home,
-  pdp,
-  favorites,
-  orders,
-  orderDetail,
-  profile,
-}
+enum StoreUpdateTarget { home, pdp, favorites, orders, orderDetail, profile }
 
 /// Cambio del almacén publicado por el servidor. Es el evento de dominio
 /// neutral (no depende del protocolo generado por Serverpod); el repositorio

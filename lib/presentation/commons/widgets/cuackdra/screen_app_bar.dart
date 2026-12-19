@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -28,10 +28,7 @@ class CuackdraAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.subtitle,
     this.subtitleColor,
     this.actions = const [],
-  }) : assert(
-         title != null || titleWidget != null,
-         'Proporciona title o titleWidget',
-       );
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -39,12 +36,13 @@ class CuackdraAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final effectiveTitle = titleWidget ?? Text(title!);
+    final effectiveTitle = titleWidget ?? Text(title ?? '');
 
     return AppBar(
       backgroundColor: AppColors.background,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new),
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: () => Navigator.of(context).maybePop(),
       ),
       title: Column(

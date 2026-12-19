@@ -1,7 +1,8 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/password_strength_meter.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/validated_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class RegisterTab extends StatelessWidget {
   final TextEditingController nameCtrl;
@@ -13,10 +14,12 @@ class RegisterTab extends StatelessWidget {
   final VoidCallback onObscurePass;
   final VoidCallback onObscureConfirm;
   final List<PasswordRequirement> requirements;
-  final bool repeatReady;
-  final bool ready;
+
+  /// Se evalúan dentro del `ListenableBuilder` para no reconstruir el
+  /// formulario completo en cada pulsación de teclado.
+  final bool Function() isReady;
+  final bool Function() isRepeatReady;
   final bool loading;
-  final VoidCallback onFieldChanged;
   final VoidCallback onSubmit;
   final VoidCallback onGuest;
   final VoidCallback onGoogle;
@@ -32,10 +35,9 @@ class RegisterTab extends StatelessWidget {
     required this.onObscurePass,
     required this.onObscureConfirm,
     required this.requirements,
-    required this.repeatReady,
-    required this.ready,
+    required this.isReady,
+    required this.isRepeatReady,
     required this.loading,
-    required this.onFieldChanged,
     required this.onSubmit,
     required this.onGuest,
     required this.onGoogle,
@@ -47,7 +49,7 @@ class RegisterTab extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
     );
 
     return ListView(
@@ -57,7 +59,7 @@ class RegisterTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -76,7 +78,7 @@ class RegisterTab extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(
                   Icons.person_add_outlined,
@@ -130,7 +132,7 @@ class RegisterTab extends StatelessWidget {
           children: [
             Expanded(child: Divider(color: cs.outline)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Text(
                 l.authOrEmail,
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -141,89 +143,106 @@ class RegisterTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // ── fields ─────────────────────────────────────────────
-        ValidatedField(
-          label: l.authCollectorName,
-          icon: Icons.badge_outlined,
-          controller: nameCtrl,
-          onChanged: (_) => onFieldChanged(),
-          autofillHints: const [AutofillHints.name],
-        ),
-        const SizedBox(height: 12),
-        ValidatedField(
-          label: l.email,
-          icon: Icons.mail_outline,
-          controller: emailCtrl,
-          onChanged: (_) => onFieldChanged(),
-          autofillHints: const [AutofillHints.email, AutofillHints.newUsername],
-        ),
-        const SizedBox(height: 12),
-        ValidatedField(
-          label: l.password,
-          icon: Icons.lock_outline,
-          obscure: obscurePass,
-          onObscureToggle: onObscurePass,
-          controller: passCtrl,
-          onChanged: (_) => onFieldChanged(),
-          autofillHints: const [AutofillHints.newPassword],
-        ),
-
-        // ── strength meter ─────────────────────────────────────
-        const SizedBox(height: 8),
-        PasswordStrengthMeter(
-          password: passCtrl.text,
-          title: l.strengthTitle,
-          emptyLabel: l.strengthEmpty,
-          weakLabel: l.strengthWeak,
-          mediumLabel: l.strengthMedium,
-          strongLabel: l.strengthStrongRegister,
-          requirements: requirements,
-        ),
-        const SizedBox(height: 12),
-
-        // ── confirm ─────────────────────────────────────────────
-        ValidatedField(
-          label: l.authRepeatPassword,
-          icon: Icons.lock_outline,
-          obscure: obscureConfirm,
-          onObscureToggle: onObscureConfirm,
-          controller: confirmCtrl,
-          onChanged: (_) => onFieldChanged(),
-          // Fuera del grupo de Autofill: el gestor no debe rellenar aquí.
-          autofillHints: const [],
-          textInputAction: TextInputAction.done,
-          onSubmitted: ready && !loading ? (_) => onSubmit() : null,
-          status: confirmCtrl.text.isNotEmpty
-              ? (repeatReady ? FieldStatus.valid : FieldStatus.invalid)
-              : FieldStatus.pristine,
-          badgeText: repeatReady ? l.matchBadge : null,
-          errorText: confirmCtrl.text.isNotEmpty && !repeatReady
-              ? l.cpMatchFeedbackKo
-              : null,
-        ),
-        const SizedBox(height: 24),
-
-        // ── submit ─────────────────────────────────────────────
-        SizedBox(
-          height: 48,
-          child: FilledButton(
-            onPressed: ready ? onSubmit : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.primaryContainer,
-              foregroundColor: cs.onPrimaryContainer,
-              shape: shape,
-            ),
-            child: loading
-                ? SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: cs.onPrimaryContainer,
+        // ── fields + strength + submit: solo se reconstruyen al escribir ──
+        ListenableBuilder(
+          listenable: Listenable.merge([
+            nameCtrl,
+            emailCtrl,
+            passCtrl,
+            confirmCtrl,
+          ]),
+          builder: (context, _) {
+            final repeatReady = isRepeatReady();
+            final ready = isReady() && !loading;
+            final confirmHasText = confirmCtrl.text.isNotEmpty;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ValidatedField(
+                  label: l.authCollectorName,
+                  icon: Icons.badge_outlined,
+                  controller: nameCtrl,
+                  onChanged: (_) {},
+                  autofillHints: const [AutofillHints.name],
+                ),
+                const SizedBox(height: 12),
+                ValidatedField(
+                  label: l.email,
+                  icon: Icons.mail_outline,
+                  controller: emailCtrl,
+                  onChanged: (_) {},
+                  autofillHints: const [
+                    AutofillHints.email,
+                    AutofillHints.newUsername,
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ValidatedField(
+                  label: l.password,
+                  icon: Icons.lock_outline,
+                  obscure: obscurePass,
+                  onObscureToggle: onObscurePass,
+                  controller: passCtrl,
+                  onChanged: (_) {},
+                  autofillHints: const [AutofillHints.newPassword],
+                ),
+                const SizedBox(height: 8),
+                PasswordStrengthMeter(
+                  password: passCtrl.text,
+                  title: l.strengthTitle,
+                  emptyLabel: l.strengthEmpty,
+                  weakLabel: l.strengthWeak,
+                  mediumLabel: l.strengthMedium,
+                  strongLabel: l.strengthStrongRegister,
+                  requirements: requirements,
+                ),
+                const SizedBox(height: 12),
+                ValidatedField(
+                  label: l.authRepeatPassword,
+                  icon: Icons.lock_outline,
+                  obscure: obscureConfirm,
+                  onObscureToggle: onObscureConfirm,
+                  controller: confirmCtrl,
+                  onChanged: (_) {},
+                  // Fuera del grupo de Autofill: el gestor no debe rellenar aquí.
+                  autofillHints: const [],
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: ready ? (_) => onSubmit() : null,
+                  status: confirmHasText
+                      ? (repeatReady
+                          ? FieldStatus.valid
+                          : FieldStatus.invalid)
+                      : FieldStatus.pristine,
+                  badgeText: repeatReady ? l.matchBadge : null,
+                  errorText: confirmHasText && !repeatReady
+                      ? l.cpMatchFeedbackKo
+                      : null,
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: ready ? onSubmit : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cs.primaryContainer,
+                      foregroundColor: cs.onPrimaryContainer,
+                      shape: shape,
                     ),
-                  )
-                : Text(l.registerSubmit),
-          ),
+                    child: loading
+                        ? SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: cs.onPrimaryContainer,
+                            ),
+                          )
+                        : Text(l.registerSubmit),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
 

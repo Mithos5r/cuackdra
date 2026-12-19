@@ -5,10 +5,10 @@ import 'package:cuackdra_admin/src/converters/glb_to_fsceneb.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('convierte el pato del repo y produce un .fsceneb', () {
+  test('convierte el pato del repo y produce un .fsceneb', () async {
     final glb = File('../assets/models/flutter_duck.glb').readAsBytesSync();
 
-    final result = convertGlbToFsceneb(glb);
+    final result = await convertGlbToFsceneb(glb);
 
     // ignore: avoid_print
     print('origen:  ${result.sourceSizeLabel}');
@@ -33,12 +33,12 @@ void main() {
     );
   });
 
-  test('avisa cuando el convertido no cabe, diciendo los dos tamaños', () {
+  test('avisa cuando el convertido no cabe, diciendo los dos tamaños', () async {
     // Medido sobre assets/models/flutter_duck.glb: 4.83 MB -> 8.59 MB, así que
     // un modelo de ejemplo del repo no entra en los 4 MB. La conversión agranda
     // el archivo y el admin tiene que explicarlo en vez de dejar que el
     // servidor rechace la subida.
-    final result = convertGlbToFsceneb(
+    final result = await convertGlbToFsceneb(
       File('../assets/models/flutter_duck.glb').readAsBytesSync(),
     );
 

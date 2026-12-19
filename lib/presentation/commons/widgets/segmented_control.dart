@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/motion.dart';
 
 /// Control segmentado estilo "píldora" (V3): contenedor `surface-container-low`
 /// con la opción activa en `surface-container-lowest` + sombra.
@@ -16,18 +18,21 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.labels,
     required this.value,
     required this.onChanged,
-  }) : assert(
-         values.length == labels.length,
-         'values y labels deben coincidir',
-       );
+  });
 
   @override
   Widget build(BuildContext context) {
+    if (values.length != labels.length) {
+      throw FlutterError(
+        'SegmentedControl: values (${values.length}) y labels '
+        '(${labels.length}) deben coincidir.',
+      );
+    }
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpacing.xs),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: AppColors.surfaceContainer),
       ),
       child: Row(
@@ -63,18 +68,18 @@ class _SegmentedItem<T> extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: appMotionDuration(context, const Duration(milliseconds: 180)),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         decoration: BoxDecoration(
           color: selected
               ? AppColors.surfaceContainerLowest
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           boxShadow: selected
               ? const [
                   BoxShadow(
-                    color: Color(0x141E293B),
+                    color: AppColors.shadowMedium,
                     blurRadius: 6,
                     offset: Offset(0, 2),
                   ),

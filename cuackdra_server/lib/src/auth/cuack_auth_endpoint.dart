@@ -1,6 +1,13 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
+
+import '../generated/protocol.dart'
+    show CuackServerException, PendingRegistration;
+import '../shared/rate_limit.dart';
 
 /// Wraps the Email IDP methods to provide a stable, Cuackdra-specific API for
 /// registration, login, email verification, and password reset flows.
@@ -11,22 +18,82 @@ class CuackAuthEndpoint extends Endpoint {
   // Registration
   // ---------------------------------------------------------------------------
 
+  static final Random _random = Random.secure();
+
+  /// Genera un token opaco aleatorio (32 bytes, base64url) que el cliente
+  /// conserva entre los pasos del registro. La contraseña nunca sale del
+  /// servidor.
+  String _newOpaqueToken() {
+    final bytes = List<int>.generate(32, (_) => _random.nextInt(256));
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  Future<PendingRegistration> _pendingByToken(
+    Session session,
+    String token,
+  ) async {
+    if (token.isEmpty || token.length > 128) {
+      throw CuackServerException(code: 'invalidRegistrationToken');
+    }
+    final pending = await PendingRegistration.db.findFirstRow(
+      session,
+      where: (t) => t.token.equals(token),
+    );
+    if (pending == null) {
+      throw CuackServerException(code: 'invalidRegistrationToken');
+    }
+    return pending;
+  }
+
   /// Step 1: creates a pending account request and triggers the verification
   /// email. Returns an opaque token the client must keep for the next steps.
+  /// The password is stored only server-side, never inside the token.
   Future<String> register(
     Session session, {
     required String email,
     required String password,
     required String name,
   }) async {
+    await enforceRateLimit(
+      session,
+      source: 'auth_register',
+      key: rateLimitClientKey(session),
+      maxAttempts: 10,
+      window: const Duration(hours: 1),
+    );
+    final cleanedEmail = email.trim();
+    final cleanedName = name.trim();
+    if (cleanedEmail.isEmpty ||
+        cleanedEmail.length > 254 ||
+        cleanedName.isEmpty ||
+        cleanedName.length > 120) {
+      throw CuackServerException(code: 'invalidRegistration');
+    }
     final accountRequestId = await _emailIdp.startRegistration(
       session,
-      email: email,
+      email: cleanedEmail,
     );
-    // Encode accountRequestId + password so the client can pass them back.
-    // NOTE: the password travels encoded (not encrypted). In production use a
-    // secure server-side store or an intermediary transaction.
-    return '$accountRequestId:$password';
+
+    // Limpieza oportunista de solicitudes caducadas (>24h).
+    await PendingRegistration.db.deleteWhere(
+      session,
+      where: (t) => t.createdAt < DateTime.now().subtract(const Duration(hours: 24)),
+      noReturn: true,
+    );
+
+    final token = _newOpaqueToken();
+    await PendingRegistration.db.insertRow(
+      session,
+      PendingRegistration(
+        token: token,
+        accountRequestId: accountRequestId,
+        email: cleanedEmail,
+        password: password,
+        name: cleanedName,
+        createdAt: DateTime.now(),
+      ),
+    );
+    return token;
   }
 
   /// Step 2: verifies the email code. Returns a [registrationToken] the client
@@ -36,28 +103,52 @@ class CuackAuthEndpoint extends Endpoint {
     required String registerToken,
     required String code,
   }) async {
-    final parts = registerToken.split(':');
-    final accountRequestId = UuidValue.fromString(parts[0]);
+    final pending = await _pendingByToken(session, registerToken);
     return await _emailIdp.verifyRegistrationCode(
       session,
-      accountRequestId: accountRequestId,
-      verificationCode: code,
+      accountRequestId: pending.accountRequestId,
+      verificationCode: code.trim(),
     );
   }
 
-  /// Step 3: completes the registration with the password and the token
-  /// returned by [verifyRegistrationCode].
+  /// Step 3: completes the registration with the password stored server-side
+  /// and the token returned by [verifyRegistrationCode].
   Future<void> completeRegistration(
     Session session, {
     required String registerToken,
     required String verificationToken,
   }) async {
-    final parts = registerToken.split(':');
-    final password = parts[1];
+    final pending = await _pendingByToken(session, registerToken);
     await _emailIdp.finishRegistration(
       session,
       registrationToken: verificationToken,
-      password: password,
+      password: pending.password,
+    );
+    await PendingRegistration.db.deleteRow(session, pending);
+  }
+
+  /// Reenvía el código de verificación para la solicitud [registerToken],
+  /// creando una nueva account request en el Email IDP y manteniendo el token
+  /// opaco del cliente.
+  Future<void> resendRegistrationCode(
+    Session session, {
+    required String registerToken,
+  }) async {
+    await enforceRateLimit(
+      session,
+      source: 'auth_resend_code',
+      key: rateLimitClientKey(session),
+      maxAttempts: 5,
+      window: const Duration(minutes: 15),
+    );
+    final pending = await _pendingByToken(session, registerToken);
+    final accountRequestId = await _emailIdp.startRegistration(
+      session,
+      email: pending.email,
+    );
+    await PendingRegistration.db.updateRow(
+      session,
+      pending.copyWith(accountRequestId: accountRequestId, createdAt: DateTime.now()),
     );
   }
 

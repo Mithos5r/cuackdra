@@ -1,0 +1,7 @@
+# Una fila de especificación, tal como la edita el admin. Sin `id` ni
+# `productId`: al guardar se reescriben todas las filas del pato, así que
+# conservar los ids anteriores no aporta nada.
+class: ProductSpecRow
+fields:
+  label: String
+  value: String

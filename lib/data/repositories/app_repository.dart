@@ -52,6 +52,10 @@ abstract interface class AppRepository {
     required String code,
   });
 
+  /// Reenvía el código de verificación de un registro pendiente usando el
+  /// token opaco del paso 1 (la contraseña no se conserva en el cliente).
+  Future<void> resendRegistrationCode({required String registerToken});
+
   Future<void> signOut();
 
   Future<HomeContentDomain> getHomeContent();
@@ -73,10 +77,6 @@ abstract interface class AppRepository {
   Future<void> addFavorite(String productId);
 
   Future<void> removeFavorite(String productId);
-
-  /// Alterna el favorito de un producto y devuelve el nuevo estado
-  /// (`true` = ahora es favorito).
-  Future<bool> toggleFavorite(String productId);
 
   /// Productos completos de la lista de favoritos.
   Future<List<Product>> getFavoriteProducts();
@@ -132,6 +132,7 @@ abstract interface class AppRepository {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   });
 
   /// Inicia un flujo de reset de contraseña: envía (o logea) el código y

@@ -15,15 +15,13 @@ class HomeSectionHorizontalScroll extends StatelessWidget {
       builder: (context, constraints) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(width: 16),
-                ...children(constraints, (constraints.maxWidth * 0.55)),
-                const SizedBox(width: 16),
-              ],
-            ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(width: 16),
+              ...children(constraints, (constraints.maxWidth * 0.55)),
+              const SizedBox(width: 16),
+            ],
           ),
         );
       },

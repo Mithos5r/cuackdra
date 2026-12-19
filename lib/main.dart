@@ -1,44 +1,221 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/motion.dart';
 import 'data/repositories/app_repository.dart';
 import 'data/repositories/remote/remote_repository.dart';
 import 'firebase_options.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/app_localizations_delegates.dart';
 import 'presentation/cart/riverpod/cart_provider.dart';
 import 'presentation/commons/providers/favorites_provider.dart';
 import 'presentation/commons/providers/store_events_sync_provider.dart';
 import 'presentation/orders/riverpod/orders_provider.dart';
 import 'presentation/profile/riverpod/profile_provider.dart';
 
-const _googleServerClientId = String.fromEnvironment(
-  'GOOGLE_SERVER_CLIENT_ID',
-  defaultValue: '1002867516457-23nve1o9de3n68f6sj0cb7q7v9fe8d04.apps.googleusercontent.com',
-);
+const _googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  final signIn = GoogleSignIn.instance;
-  if (kIsWeb) {
-    await signIn.initialize(clientId: _googleServerClientId);
-  } else {
-    await signIn.initialize(serverClientId: _googleServerClientId);
+  runZonedGuarded(() => runApp(const CuackdraBootstrap()), (error, stack) {
+    developer.log(
+      'Unhandled error in Cuackdra',
+      name: 'cuackdra.bootstrap',
+      error: error,
+      stackTrace: stack,
+    );
+  });
+}
+
+/// Raíz de la aplicación: inicializa Firebase, Google Sign-In y el repositorio
+/// antes de montar [CuackdraApp]. Cualquier fallo se muestra con un botón de
+/// reintento en lugar de dejar una pantalla blanca permanentemente.
+class CuackdraBootstrap extends StatefulWidget {
+  const CuackdraBootstrap({super.key});
+
+  @override
+  State<CuackdraBootstrap> createState() => _CuackdraBootstrapState();
+}
+
+class _CuackdraBootstrapState extends State<CuackdraBootstrap> {
+  List<Override>? _overrides;
+  Object? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _bootstrap();
   }
 
-  const useMocks = bool.fromEnvironment('MOCK', defaultValue: true);
-  final overrides = <Override>[];
-  if (!useMocks) {
+  Future<void> _bootstrap() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    try {
+      final overrides = await _initializeServices();
+      if (!mounted) return;
+      setState(() {
+        _overrides = overrides;
+        _loading = false;
+      });
+    } catch (error, stack) {
+      developer.log(
+        'Bootstrap failed',
+        name: 'cuackdra.bootstrap',
+        error: error,
+        stackTrace: stack,
+      );
+      if (!mounted) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<List<Override>> _initializeServices() async {
+    // En release los mocks están prohibidos: una build sin configurar debe
+    // hablar con el servidor real, no arrancar con datos y auth falsos.
+    const useMocks = bool.fromEnvironment('MOCK', defaultValue: kDebugMode);
+    if (!kDebugMode && useMocks) {
+      throw StateError(
+        'MOCK=true no está permitido en builds release/profile. '
+        'Compila con --dart-define=MOCK=false.',
+      );
+    }
+
+    final overrides = <Override>[];
+    if (useMocks) return overrides;
+
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+    final signIn = GoogleSignIn.instance;
+    if (kIsWeb) {
+      if (_googleServerClientId.isEmpty) {
+        throw StateError(
+          'Falta --dart-define=GOOGLE_SERVER_CLIENT_ID=<client_id> para '
+          'inicializar Google Sign-In en web.',
+        );
+      }
+      await signIn.initialize(clientId: _googleServerClientId);
+    } else {
+      await signIn.initialize(
+        serverClientId: _googleServerClientId.isEmpty
+            ? null
+            : _googleServerClientId,
+      );
+    }
+
     final repository = await RemoteAppRepository.initialize();
     overrides.add(appRepositoryProvider.overrideWithValue(repository));
+    return overrides;
   }
 
-  runApp(CuackdraApp(overrides: overrides));
+  @override
+  Widget build(BuildContext context) {
+    final overrides = _overrides;
+    if (overrides != null) return CuackdraApp(overrides: overrides);
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      locale: const Locale('es'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      home: _loading
+          ? const _BootstrapLoadingScreen()
+          : _BootstrapErrorScreen(error: _error, onRetry: _bootstrap),
+    );
+  }
+}
+
+class _BootstrapLoadingScreen extends StatelessWidget {
+  const _BootstrapLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('🦆', style: TextStyle(fontSize: 56)),
+            SizedBox(height: 16),
+            CircularProgressIndicator(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BootstrapErrorScreen extends StatelessWidget {
+  const _BootstrapErrorScreen({required this.error, required this.onRetry});
+
+  final Object? error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.cloud_off, size: 56),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.bootstrapErrorTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.bootstrapErrorBody,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (kDebugMode && error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    '$error',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l10n.retry),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class CuackdraApp extends StatelessWidget {
@@ -71,8 +248,10 @@ class _CuackdraAppView extends ConsumerWidget {
       routerConfig: AppRouter.router,
       locale: const Locale('es'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      builder: (context, child) => _CartFabLayer(child: child!),
+      localizationsDelegates: appLocalizationsDelegates,
+      builder: (context, child) => _RealtimeConnectionBanner(
+        child: _CartFabLayer(child: child!),
+      ),
     );
   }
 }
@@ -151,6 +330,64 @@ class _CartFabLayerState extends State<_CartFabLayer> {
     return Overlay(
       key: _overlayKey,
       initialEntries: [OverlayEntry(builder: (_) => widget.child)],
+    );
+  }
+}
+
+/// Muestra una franja discreta cuando se pierde la conexión en tiempo real con
+/// el almacén, para que el usuario sepa que los datos pueden quedar obsoletos
+/// mientras la app reintenta reconectar sola.
+class _RealtimeConnectionBanner extends ConsumerWidget {
+  final Widget child;
+
+  const _RealtimeConnectionBanner({required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connection = ref.watch(storeEventsSyncProvider);
+    final showBanner = connection == StoreEventsConnection.disconnected;
+    return Column(
+      children: [
+        Expanded(child: child),
+        AnimatedSize(
+          duration: appMotionDuration(context, const Duration(milliseconds: 180)),
+          curve: Curves.easeOut,
+          child: showBanner
+              ? Material(
+                  color: const Color(0xFF8A4B00),
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.wifi_off_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Sin conexión en tiempo real. Reintentando…',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 }

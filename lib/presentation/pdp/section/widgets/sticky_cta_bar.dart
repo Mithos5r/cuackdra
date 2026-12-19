@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -7,8 +8,8 @@ import '../../../../l10n/app_localizations.dart';
 /// Barra de acciones inferior del PDP (Añadir / Comprar).
 class StickyCtaBar extends StatelessWidget {
   final String total;
-  final VoidCallback onAdd;
-  final VoidCallback onBuy;
+  final VoidCallback? onAdd;
+  final VoidCallback? onBuy;
 
   const StickyCtaBar({
     super.key,
@@ -38,7 +39,7 @@ class StickyCtaBar extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.textPrimary,
                     side: const BorderSide(color: AppColors.warmBorder),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   ),
                   child: Text(l10n.add),
                 ),
@@ -51,7 +52,7 @@ class StickyCtaBar extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primaryContainer,
                     foregroundColor: AppColors.textPrimary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   ),
                   child: Text(l10n.buyNowWithPrice(total)),
                 ),

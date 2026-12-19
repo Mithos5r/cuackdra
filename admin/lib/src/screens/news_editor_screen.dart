@@ -1,7 +1,8 @@
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 import '../util/formatters.dart';
 import '../widgets/news_form.dart';
 
@@ -24,6 +25,7 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
   bool _loading = true;
   bool _saving = false;
   Object? _error;
+  int _generation = 0;
 
   List<cuackdra.NewsArticle> get _visible =>
       _news.where((n) => n.published).toList(growable: false);
@@ -31,9 +33,14 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
   List<cuackdra.NewsArticle> get _hidden =>
       _news.where((n) => !n.published).toList(growable: false);
 
+  List<int> get _visibleIds => [
+    for (final n in _visible)
+      if (n.id != null) n.id!,
+  ];
+
   bool get _isDirty {
-    final current = _visible.map((n) => n.id).toList(growable: false);
-    if (current.length != _savedOrder.length) return false;
+    final current = _visibleIds;
+    if (current.length != _savedOrder.length) return true;
     for (var i = 0; i < current.length; i++) {
       if (current[i] != _savedOrder[i]) return true;
     }
@@ -54,13 +61,15 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final news = await widget.client.curation.listNews();
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _news = news;
         _savedOrder = [
@@ -70,7 +79,7 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = e;
         _loading = false;
@@ -87,14 +96,19 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
   }
 
   Future<void> _saveOrder() async {
+    final ids = _visibleIds;
+    if (ids.length != _visible.length) {
+      _showError('No se pudo guardar el orden', StateError(
+        'Hay cuacktias visibles sin identificador.',
+      ));
+      return;
+    }
     setState(() => _saving = true);
     try {
-      await widget.client.curation.setNewsOrder(
-        _visible.map((n) => n.id!).toList(growable: false),
-      );
+      await widget.client.curation.setNewsOrder(ids);
       if (!mounted) return;
       setState(() {
-        _savedOrder = _visible.map((n) => n.id!).toList(growable: false);
+        _savedOrder = ids;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Orden de cuacktias guardado.')),
@@ -107,12 +121,20 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
   }
 
   Future<void> _toggleVisibility(cuackdra.NewsArticle article) async {
+    final id = article.id;
+    if (id == null) {
+      _showError('No se pudo cambiar la visibilidad', StateError(
+        'La cuacktia no tiene identificador.',
+      ));
+      return;
+    }
     try {
       await widget.client.curation.setNewsVisibility(
-        article.id!,
+        id,
         visible: !article.published,
       );
-      _load();
+      if (!mounted) return;
+      await _load();
     } catch (e) {
       _showError('No se pudo cambiar la visibilidad', e);
     }
@@ -136,10 +158,18 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (!mounted || confirmed != true) return;
+    final id = article.id;
+    if (id == null) {
+      _showError('No se pudo borrar', StateError(
+        'La cuacktia no tiene identificador.',
+      ));
+      return;
+    }
     try {
-      await widget.client.curation.deleteNews(article.id!);
-      _load();
+      await widget.client.curation.deleteNews(id);
+      if (!mounted) return;
+      await _load();
     } catch (e) {
       _showError('No se pudo borrar', e);
     }
@@ -151,13 +181,15 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
         builder: (_) => NewsFormScreen(client: widget.client, article: article),
       ),
     );
+    if (!mounted) return;
     if (saved != null) _load();
   }
 
   void _showError(String prefix, Object e) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$prefix: $e')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$prefix. ${adminErrorMessage(e)}')),
+    );
   }
 
   @override
@@ -208,7 +240,9 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Text('No se pudieron cargar las noticias: $_error'),
+            child: Text(
+              'No se pudieron cargar las noticias. ${adminErrorMessage(_error)}',
+            ),
           ),
         Expanded(
           child: _loading
@@ -236,7 +270,7 @@ class _NewsEditorScreenState extends State<NewsEditorScreen> {
                   itemBuilder: (context, index) {
                     final article = _news[index];
                     return _NewsRow(
-                      key: ValueKey(article.id),
+                      key: ValueKey(article.id ?? article.title),
                       article: article,
                       // Solo las visibles participan en el arrastre: las
                       // ocultas se listan aparte, al final.

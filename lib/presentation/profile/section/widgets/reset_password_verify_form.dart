@@ -1,5 +1,6 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class ResetPasswordVerifyForm extends StatelessWidget {
   final TextEditingController codeController;
@@ -78,7 +79,7 @@ class ResetPasswordVerifyForm extends StatelessWidget {
             child: ElevatedButton(
               onPressed: loading ? null : submit,
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               ),
               child: loading
                   ? const SizedBox(

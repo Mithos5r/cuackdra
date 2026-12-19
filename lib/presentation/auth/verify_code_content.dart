@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cuackdra_ecommerce/core/errors/app_error.dart';
 import 'package:cuackdra_ecommerce/core/router/app_router.dart';
 import 'package:cuackdra_ecommerce/data/repositories/app_repository.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
@@ -7,11 +8,12 @@ import 'package:cuackdra_ecommerce/presentation/auth/section/widgets/verify_coun
 import 'package:cuackdra_ecommerce/presentation/auth/section/widgets/verify_email_card.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/cuackdra/screen_app_bar.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/otp_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
 import 'riverpod/auth_provider.dart' show AuthMode;
 import 'riverpod/verify_code_provider.dart';
 
@@ -64,55 +66,79 @@ class _VerifyCodeContentState extends ConsumerState<VerifyCodeContent> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final pending = ref.read(pendingRegistrationProvider);
     final code = _otpCode;
     if (code.length < _codeLength || pending == null) return;
-    ref.read(verifyCodeProvider.notifier).setLoading(true);
-    ref
-        .read(appRepositoryProvider)
-        .finishRegistration(registerToken: pending.registerToken, code: code)
-        .then((_) {
-          ref.read(verifyCodeProvider.notifier).markSuccess();
-        })
-        .catchError((_) {
-          ref.read(verifyCodeProvider.notifier).setError();
-        })
-        .whenComplete(() {
-          if (mounted) ref.read(verifyCodeProvider.notifier).setLoading(false);
-        });
+    if (ref.read(verifyCodeProvider).loading) return;
+    final notifier = ref.read(verifyCodeProvider.notifier);
+    notifier.setLoading(true);
+    try {
+      final ok = await ref
+          .read(appRepositoryProvider)
+          .finishRegistration(registerToken: pending.registerToken, code: code);
+      if (!mounted) return;
+      if (ok) {
+        notifier.markSuccess();
+      } else {
+        notifier.setError('server');
+      }
+    } catch (error) {
+      if (!mounted) return;
+      final kind = classifyAppError(error);
+      switch (kind) {
+        case AppErrorKind.invalidCode:
+          notifier.setError('invalid');
+        case AppErrorKind.unauthorized:
+          notifier.setError('expired');
+        case AppErrorKind.network:
+          notifier.setError('network');
+        case AppErrorKind.tooManyAttempts:
+          notifier.setError('tooManyAttempts');
+        default:
+          notifier.setError('server');
+      }
+    } finally {
+      if (mounted) notifier.setLoading(false);
+    }
   }
 
   Future<void> _resend() async {
     final pending = ref.read(pendingRegistrationProvider);
     if (pending == null) return;
-    ref.read(verifyCodeProvider.notifier).setLoading(true);
+    if (ref.read(verifyCodeProvider).loading) return;
+    final notifier = ref.read(verifyCodeProvider.notifier);
+    notifier.setLoading(true);
     try {
-      final token = await ref
+      await ref
           .read(appRepositoryProvider)
-          .register(
-            email: pending.email,
-            password: pending.password,
-            name: pending.name,
-          );
-      ref
-          .read(pendingRegistrationProvider.notifier)
-          .state = PendingRegistration(
-        email: pending.email,
-        password: pending.password,
-        name: pending.name,
-        registerToken: token,
-      );
-      // Al reenviar, el token queda guardado en pending — el usuario al
-      // hacer submit se usa el mismo pending.
+          .resendRegistrationCode(registerToken: pending.registerToken);
+      if (!mounted) return;
       _otpCtrl.clear();
       _otpCode = '';
-      if (mounted) setState(() {});
+      setState(() {});
       _startTimer();
-    } catch (_) {
-      // silenciar — el usuario puede reintentar
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).verifyResendSuccess),
+          ),
+        );
+    } catch (error) {
+      if (!mounted) return;
+      // Permitir reintentar sin esperar al countdown agotado.
+      _timer?.cancel();
+      setState(() => _secondsLeft = 0);
+      final l = AppLocalizations.of(context);
+      final message = classifyAppError(error) == AppErrorKind.network
+          ? l.errNetwork
+          : l.verifyResendError;
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(message)));
     } finally {
-      if (mounted) ref.read(verifyCodeProvider.notifier).setLoading(false);
+      if (mounted) notifier.setLoading(false);
     }
   }
 
@@ -131,10 +157,18 @@ class _VerifyCodeContentState extends ConsumerState<VerifyCodeContent> {
     final state = ref.watch(verifyCodeProvider);
 
     ref.listen<VerifyCodeState>(verifyCodeProvider, (prev, cur) {
+      if (!mounted) return;
       if (cur.error != null) {
+        final message = switch (cur.error) {
+          'network' => l.errNetwork,
+          'tooManyAttempts' => l.errTooManyAttempts,
+          'invalid' => l.verifyCodeInvalid,
+          'expired' => l.verifyCodeExpired,
+          _ => l.errServer,
+        };
         ScaffoldMessenger.of(context)
           ..clearSnackBars()
-          ..showSnackBar(SnackBar(content: Text(l.verifyCodeInvalid)));
+          ..showSnackBar(SnackBar(content: Text(message)));
         ref.read(verifyCodeProvider.notifier).clearError();
       }
       if (cur.phase == VerifyCodePhase.success) {
@@ -150,7 +184,7 @@ class _VerifyCodeContentState extends ConsumerState<VerifyCodeContent> {
     });
 
     final btnShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
     );
 
     final codeComplete = _otpCode.length >= _codeLength;
@@ -159,7 +193,7 @@ class _VerifyCodeContentState extends ConsumerState<VerifyCodeContent> {
     return Scaffold(
       appBar: CuackdraAppBar(title: l.verifyTitle, subtitle: l.clubCuackdra),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 8),
         children: [
           const SizedBox(height: 12),
 

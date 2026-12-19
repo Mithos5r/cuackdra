@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -59,11 +60,18 @@ class ShippingAddressFormState extends State<ShippingAddressForm> {
   /// No pisa el contenido si el usuario ya ha empezado a escribir.
   void prefill(ShippingFormData data) {
     if (_nameCtrl.text.isNotEmpty || _addressCtrl.text.isNotEmpty) return;
-    _nameCtrl.text = data.receiverName;
-    _addressCtrl.text = data.address;
-    _postalCtrl.text = data.postalCode;
-    _cityCtrl.text = data.city;
-    _phoneCtrl.text = data.phone;
+    setState(() {
+      _nameCtrl.text = data.receiverName;
+      _addressCtrl.text = data.address;
+      _postalCtrl.text = data.postalCode;
+      _cityCtrl.text = data.city;
+      _phoneCtrl.text = data.phone;
+      _nameError = null;
+      _addressError = null;
+      _postalError = null;
+      _cityError = null;
+      _phoneError = null;
+    });
     widget.onReceiverNameChanged?.call(data.receiverName);
   }
 
@@ -139,9 +147,9 @@ class ShippingAddressFormState extends State<ShippingAddressForm> {
         border: Border.all(
           color: AppColors.outlineVariant.withValues(alpha: 0.3),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -267,7 +275,7 @@ class ShippingAddressFormState extends State<ShippingAddressForm> {
                   subtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -275,17 +283,17 @@ class ShippingAddressFormState extends State<ShippingAddressForm> {
           ),
           if (badge != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
               decoration: BoxDecoration(
                 color: AppColors.secondaryFixed,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Text(
                 badge,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: AppColors.onSecondaryFixed,
                   fontWeight: FontWeight.w800,
-                  fontSize: 10,
+                  fontSize: 12,
                 ),
               ),
             ),
@@ -340,26 +348,26 @@ class ShippingAddressFormState extends State<ShippingAddressForm> {
             filled: true,
             fillColor: AppColors.surfaceContainerLowest,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: BorderSide(color: AppColors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: BorderSide(color: AppColors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: const BorderSide(
                 color: AppColors.primary,
                 width: 1.4,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: const BorderSide(color: AppColors.error, width: 1.4),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: const BorderSide(color: AppColors.error, width: 1.6),
             ),
             errorText: error,

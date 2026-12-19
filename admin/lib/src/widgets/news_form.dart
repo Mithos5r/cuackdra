@@ -1,7 +1,8 @@
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 import '../util/formatters.dart';
 import 'image_upload_field.dart';
 
@@ -69,17 +70,12 @@ class _NewsFormScreenState extends State<NewsFormScreen> {
           : await widget.client.curation.updateNews(article);
       if (!mounted) return;
       Navigator.of(context).pop(saved);
-    } on cuackdra.ServerpodClientException catch (e) {
-      if (!mounted) return;
-      setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo guardar: ${e.message}')),
-      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo guardar. ${adminErrorMessage(e)}')),
+      );
     }
   }
 
@@ -90,7 +86,7 @@ class _NewsFormScreenState extends State<NewsFormScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     setState(() {
       _date = DateTime(
         picked.year,

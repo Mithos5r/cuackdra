@@ -2,7 +2,8 @@ import 'package:cuackdra_ecommerce/core/theme/app_colors.dart';
 import 'package:cuackdra_ecommerce/core/theme/app_theme.dart';
 import 'package:cuackdra_ecommerce/domain/profile_domain.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 /// Tarjeta de progreso del rango Cuackdra (V3): barra de progreso + texto de
 /// puntos acumulados y cuántos faltan para el siguiente rango.
@@ -28,10 +29,10 @@ class LoyaltyProgressCard extends StatelessWidget {
     final remaining = cuacksTarget - cuacks;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.warmBorder),
         boxShadow: AppTheme.cardShadow,
       ),

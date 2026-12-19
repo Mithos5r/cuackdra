@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../domain/cart_domain.dart';
@@ -23,9 +24,9 @@ class CheckoutOrderSummaryWidget extends StatelessWidget {
         border: Border.all(
           color: AppColors.outlineVariant.withValues(alpha: 0.3),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -122,15 +123,15 @@ class CheckoutOrderSummaryWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Image.network(
                 p.imageUrl,
                 width: 44,
@@ -161,7 +162,7 @@ class CheckoutOrderSummaryWidget extends StatelessWidget {
                   Text(
                     l10n.coItemLineMeta(item.quantity, p.series),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),

@@ -1,0 +1,13 @@
+class: PendingRegistration
+table: pending_registration
+fields:
+  token: String
+  accountRequestId: UuidValue
+  email: String
+  password: String
+  name: String
+  createdAt: DateTime
+indexes:
+  pending_registration_token_unique_idx:
+    fields: token
+    unique: true

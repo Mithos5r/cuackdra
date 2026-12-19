@@ -1,5 +1,6 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class ChangePasswordHeroCard extends StatelessWidget {
   const ChangePasswordHeroCard({super.key});
@@ -13,7 +14,7 @@ class ChangePasswordHeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -32,7 +33,7 @@ class ChangePasswordHeroCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: cs.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(Icons.lock_outline, color: cs.primary, size: 22),
           ),

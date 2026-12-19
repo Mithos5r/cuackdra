@@ -28,8 +28,12 @@ Future<void> requireAdmin(Session session) async {
   final authUserId = session.authenticated!.authUserId;
   final profile = await AuthServices.instance.userProfiles
       .maybeFindUserProfileByUserId(session, authUserId);
+  final allowlist = adminEmails(session);
+  if (allowlist.isEmpty) {
+    throw CuackServerException(code: 'adminNotConfigured');
+  }
   final email = profile?.email?.toLowerCase();
-  if (email == null || !adminEmails(session).contains(email)) {
+  if (email == null || !allowlist.contains(email)) {
     throw CuackServerException(code: 'notAdmin');
   }
 }

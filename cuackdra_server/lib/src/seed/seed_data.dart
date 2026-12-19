@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:serverpod/serverpod.dart' hide Order;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
@@ -798,13 +800,42 @@ Future<int> seedCatalog(Session session) async {
   });
 }
 
-/// Creates or updates the demo user (duck@maspato.es) with invented data:
-/// profile, favorites, cart items and sample orders. Idempotent.
+/// Credenciales de la cuenta demo. En producción/desarrollo se leen de
+/// `config/passwords.yaml` (`demoEmail` / `demoPassword`) o de las variables
+/// `CUACK_DEMO_EMAIL` / `CUACK_DEMO_PASSWORD`. Solo el modo `test` usa las
+/// credenciales de fixture conocidas por la suite de integración.
+({String email, String password}) _demoCredentials(Session session) {
+  const testEmail = 'duck@maspato.es';
+  const testPassword = 'CuackDemo!2026';
+
+  final configuredEmail =
+      session.serverpod.getPassword('demoEmail') ??
+      Platform.environment['CUACK_DEMO_EMAIL'];
+  final configuredPassword =
+      session.serverpod.getPassword('demoPassword') ??
+      Platform.environment['CUACK_DEMO_PASSWORD'];
+
+  final email = configuredEmail?.trim().isNotEmpty == true
+      ? configuredEmail!.trim()
+      : (session.server.runMode == 'test' ? testEmail : null);
+  final password = configuredPassword?.isNotEmpty == true
+      ? configuredPassword!
+      : (session.server.runMode == 'test' ? testPassword : null);
+
+  if (email == null || password == null) {
+    throw CuackServerException(code: 'demoNotConfigured');
+  }
+  return (email: email, password: password);
+}
+
+/// Creates or updates the demo user (by default `duck@maspato.es` in test
+/// mode) with invented data: profile, favorites, cart items and sample
+/// orders. Idempotent.
 ///
 /// Intended for development only (guarded in `AdminEndpoint`).
 Future<int> seedDemoUserData(Session session) async {
-  const demoEmail = 'duck@maspato.es';
-  const demoPassword = 'CuackDemo!2026';
+  final demoEmail = _demoCredentials(session).email;
+  final demoPassword = _demoCredentials(session).password;
   const demoFullName = 'Cuack de Maspato';
   const demoUserName = 'cuackdemo';
 

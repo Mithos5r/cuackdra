@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/router/app_router.dart';
@@ -27,13 +28,16 @@ class ProductCardWide extends StatelessWidget {
   Widget build(BuildContext context) {
     final tint = ProductTint.parse(product.tintColorHex);
 
-    return GestureDetector(
-      onTap: () => context.push(AppRoutes.product(product.id)),
+    return Semantics(
+      button: true,
+      label: product.name,
+      child: GestureDetector(
+        onTap: () => context.push(AppRoutes.product(product.id)),
       child: Container(
         width: width,
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(color: AppColors.warmBorder),
           boxShadow: AppTheme.cardShadow,
         ),
@@ -52,7 +56,7 @@ class ProductCardWide extends StatelessWidget {
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     child: CuackdraImage(product.imageUrl, fit: BoxFit.contain),
                   ),
                 ),
@@ -125,6 +129,7 @@ class ProductCardWide extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
 
   # Pin exactos y sin `^` a propósito (ver lib/src/scene_loader.dart y el
   # converter del admin): ambos consumen APIs internas de flutter_scene

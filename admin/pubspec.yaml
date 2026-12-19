@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
   # Backend: consume el client generado (cuackdra_client) + los endpoints
   # staff de la F1.
@@ -36,6 +38,10 @@ dependencies:
 
   # Selección de archivos para la subida de fotos (funciona en web).
   file_selector: ^1.0.3
+
+  # API de DOM para el Web Worker que convierte .glb sin bloquear la vista
+  # (glb_worker_entry.dart / glb_worker_client.dart).
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

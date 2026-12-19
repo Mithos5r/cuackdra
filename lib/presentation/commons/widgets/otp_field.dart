@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// Controlador opcional para el [OtpField]: permite limpiarlo desde fuera.
@@ -71,13 +72,20 @@ class _OtpFieldState extends State<OtpField> {
     for (final c in _controllers) {
       c.clear();
     }
-    _focusNodes.first.requestFocus();
+    if (_focusNodes.isNotEmpty) {
+      _focusNodes.first.requestFocus();
+    }
     widget.onChanged('');
   }
 
   void _emit() => widget.onChanged(code);
 
   void _onDigitChanged(int index, String raw) {
+    if (_controllers.isEmpty ||
+        index < 0 ||
+        index >= _controllers.length) {
+      return;
+    }
     if (raw.length > 1) {
       final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
       for (var i = 0; i < digits.length && index + i < widget.length; i++) {
@@ -160,9 +168,7 @@ class _DigitBox extends StatelessWidget {
             : 1,
         textAlign: TextAlign.center,
         keyboardType: TextInputType.number,
-        textInputAction: isLast
-            ? TextInputAction.done
-            : TextInputAction.next,
+        textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
         autofillHints: isFirst && field.widget.enableAutofill
             ? const [AutofillHints.oneTimeCode]
             : null,
@@ -174,13 +180,13 @@ class _DigitBox extends StatelessWidget {
           fillColor: AppColors.surfaceContainerLowest,
           contentPadding: EdgeInsets.zero,
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             borderSide: BorderSide(
               color: AppColors.outlineVariant.withValues(alpha: 0.45),
             ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             borderSide: BorderSide(color: AppColors.primary, width: 1.6),
           ),
         ),

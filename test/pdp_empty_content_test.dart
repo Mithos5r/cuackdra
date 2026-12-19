@@ -1,8 +1,9 @@
 import 'package:cuackdra_ecommerce/domain/pdp_domain.dart';
 import 'package:cuackdra_ecommerce/domain/product.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
+import 'package:cuackdra_ecommerce/l10n/app_localizations_delegates.dart';
 import 'package:cuackdra_ecommerce/presentation/pdp/section/product_info_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -46,7 +47,7 @@ void main() {
   Future<void> pumpPdp(WidgetTester tester, PdpContentDomain domain) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: ProviderScope(
           child: Scaffold(

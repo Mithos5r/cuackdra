@@ -18,8 +18,15 @@ Future<void> addToCartProduct(
   String productId,
   int quantity,
 ) async {
-  await ref.read(appRepositoryProvider).addToCart(productId, quantity);
-  ref.invalidate(cartViewProvider);
+  // El contenedor se captura antes del await para poder invalidar aunque el
+  // widget que inició la acción ya no esté montado.
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final repository = ref.read(appRepositoryProvider);
+  try {
+    await repository.addToCart(productId, quantity);
+  } finally {
+    container.invalidate(cartViewProvider);
+  }
 }
 
 Future<void> updateCartItemQuantity(
@@ -27,18 +34,31 @@ Future<void> updateCartItemQuantity(
   int cartItemId,
   int quantity,
 ) async {
-  await ref
-      .read(appRepositoryProvider)
-      .updateCartItemQuantity(cartItemId, quantity);
-  ref.invalidate(cartViewProvider);
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final repository = ref.read(appRepositoryProvider);
+  try {
+    await repository.updateCartItemQuantity(cartItemId, quantity);
+  } finally {
+    container.invalidate(cartViewProvider);
+  }
 }
 
 Future<void> removeCartItem(WidgetRef ref, int cartItemId) async {
-  await ref.read(appRepositoryProvider).removeCartItem(cartItemId);
-  ref.invalidate(cartViewProvider);
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final repository = ref.read(appRepositoryProvider);
+  try {
+    await repository.removeCartItem(cartItemId);
+  } finally {
+    container.invalidate(cartViewProvider);
+  }
 }
 
 Future<void> clearCart(WidgetRef ref) async {
-  await ref.read(appRepositoryProvider).clearCart();
-  ref.invalidate(cartViewProvider);
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final repository = ref.read(appRepositoryProvider);
+  try {
+    await repository.clearCart();
+  } finally {
+    container.invalidate(cartViewProvider);
+  }
 }

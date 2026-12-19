@@ -19,6 +19,8 @@ import 'package:cuackdra_server/src/generated/catalog/category.dart'
     as _ij4xr0v3;
 import 'package:cuackdra_server/src/generated/catalog/product.dart'
     as _igdnb3fw;
+import 'package:cuackdra_server/src/generated/catalog/product_content.dart'
+    as _i092zver;
 import 'package:cuackdra_server/src/generated/catalog/product_detail.dart'
     as _igq6zh9o;
 import 'package:cuackdra_server/src/generated/catalog/product_page.dart'
@@ -729,6 +731,72 @@ class _StaffEndpoint {
     });
   }
 
+  _ida.Future<_i092zver.ProductContent> getProductContent(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int productId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'staff',
+            method: 'getProductContent',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'staff',
+          methodName: 'getProductContent',
+          parameters: _ist.testObjectToJson({'productId': productId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i092zver.ProductContent>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> saveProductContent(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int productId,
+    required _i092zver.ProductContent content,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'staff',
+            method: 'saveProductContent',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'staff',
+          methodName: 'saveProductContent',
+          parameters: _ist.testObjectToJson({
+            'productId': productId,
+            'content': content,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_igdnb3fw.Product> createProduct(
     _ist.TestSessionBuilder sessionBuilder,
     _igdnb3fw.Product product,
@@ -1133,6 +1201,37 @@ class _CuackAuthEndpoint {
             'registerToken': registerToken,
             'verificationToken': verificationToken,
           }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> resendRegistrationCode(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required String registerToken,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'cuackAuth',
+            method: 'resendRegistrationCode',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'cuackAuth',
+          methodName: 'resendRegistrationCode',
+          parameters: _ist.testObjectToJson({'registerToken': registerToken}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -2081,22 +2180,26 @@ class _FavoritesEndpoint {
     });
   }
 
-  _ida.Future<bool> toggle(
+  _ida.Future<bool> setFavorite(
     _ist.TestSessionBuilder sessionBuilder,
     int productId,
+    bool favorite,
   ) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
           (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
             endpoint: 'favorites',
-            method: 'toggle',
+            method: 'setFavorite',
           );
       try {
         var _localCallContext = await _endpointDispatch.getMethodCallContext(
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'favorites',
-          methodName: 'toggle',
-          parameters: _ist.testObjectToJson({'productId': productId}),
+          methodName: 'setFavorite',
+          parameters: _ist.testObjectToJson({
+            'productId': productId,
+            'favorite': favorite,
+          }),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -2219,6 +2322,7 @@ class _OrderEndpoint {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -2243,6 +2347,7 @@ class _OrderEndpoint {
             'billingTaxId': billingTaxId,
             'billingPostalCode': billingPostalCode,
             'billingAddress': billingAddress,
+            'idempotencyKey': idempotencyKey,
           }),
           serializationManager: _serializationManager,
         );

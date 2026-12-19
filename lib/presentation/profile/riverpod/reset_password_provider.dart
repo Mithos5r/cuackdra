@@ -7,7 +7,7 @@ enum ResetStep { request, verify, done }
 class ResetPasswordState {
   final ResetStep step;
   final String? resetTokenId;
-  final String? error;
+  final Object? error;
   final bool loading;
 
   const ResetPasswordState({
@@ -20,7 +20,7 @@ class ResetPasswordState {
   ResetPasswordState copyWith({
     ResetStep? step,
     String? resetTokenId,
-    String? error,
+    Object? error,
     bool? loading,
   }) {
     return ResetPasswordState(
@@ -47,7 +47,7 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
         loading: false,
       );
     } catch (e) {
-      state = state.copyWith(loading: false, error: e.toString());
+      state = state.copyWith(loading: false, error: e);
     }
   }
 
@@ -67,7 +67,7 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
       await _repo.resetPassword(token: finishToken, newPassword: newPassword);
       state = state.copyWith(step: ResetStep.done, loading: false);
     } catch (e) {
-      state = state.copyWith(loading: false, error: e.toString());
+      state = state.copyWith(loading: false, error: e);
     }
   }
 

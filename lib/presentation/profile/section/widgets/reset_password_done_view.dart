@@ -1,5 +1,6 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class ResetPasswordDoneView extends StatelessWidget {
   final VoidCallback onBack;
@@ -29,7 +30,7 @@ class ResetPasswordDoneView extends StatelessWidget {
           child: OutlinedButton(
             onPressed: onBack,
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             ),
             child: Text(l10n.backToProfile),
           ),

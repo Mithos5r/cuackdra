@@ -1,5 +1,6 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class ProfileActions extends StatelessWidget {
   final VoidCallback onSave;
@@ -29,7 +30,7 @@ class ProfileActions extends StatelessWidget {
               backgroundColor: cs.primaryContainer,
               foregroundColor: cs.onPrimaryContainer,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
             ),
             child: Text(l.pdSaveChanges),
@@ -45,7 +46,7 @@ class ProfileActions extends StatelessWidget {
               foregroundColor: cs.error,
               side: BorderSide.none,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
             ),
             child: Text(l.pdLogoutPond),

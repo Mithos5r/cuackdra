@@ -10,6 +10,15 @@ void _sendRegistrationVerificationCode(
   required String verificationCode,
   required Transaction? transaction,
 }) {
+  if (session.server.runMode == 'production') {
+    // SEC-08: nunca escribir códigos de verificación en los logs de producción.
+    // Falta integrar el envío real por email (SMTP2GO); hasta entonces este
+    // aviso deja constancia sin filtrar el código.
+    session.log(
+      '[Cuackdra][Mailbox] Envío de email no configurado (registro).',
+    );
+    return;
+  }
   session.log(
     '[Cuackdra][Mailbox] Código de registro para $email: $verificationCode',
   );
@@ -22,6 +31,12 @@ void _sendPasswordResetVerificationCode(
   required String verificationCode,
   required Transaction? transaction,
 }) {
+  if (session.server.runMode == 'production') {
+    session.log(
+      '[Cuackdra][Mailbox] Envío de email no configurado (reset).',
+    );
+    return;
+  }
   session.log(
     '[Cuackdra][Mailbox] Código de reset para $email: $verificationCode',
   );

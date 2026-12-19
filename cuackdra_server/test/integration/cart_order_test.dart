@@ -21,6 +21,15 @@ void main() {
       Future<TestSessionBuilder> authenticatedSession() async {
         final setupSession = sessionBuilder.build();
         final user = await const AuthUsers().create(setupSession);
+        await AuthServices.instance.userProfiles.createUserProfile(
+          setupSession,
+          user.id,
+          UserProfileData(
+            email: 'order-${const Uuid().v4()}@cuackdra.test',
+            fullName: 'Order Test',
+            userName: 'ordertest',
+          ),
+        );
         return sessionBuilder.copyWith(
           authentication: AuthenticationOverride.authenticationInfo(
             user.id.toString(),

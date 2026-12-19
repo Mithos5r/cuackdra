@@ -1,7 +1,8 @@
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 import '../util/formatters.dart';
 
 /// Las tres listas de patos que el panel puede curar, con el slug que usa
@@ -71,6 +72,7 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
   bool _loading = true;
   bool _saving = false;
   Object? _error;
+  int _generation = 0;
 
   bool get _isDirty {
     final current = _selected.map((p) => p.id).toList(growable: false);
@@ -108,6 +110,8 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    final generation = ++_generation;
     setState(() {
       _loading = true;
       _error = null;
@@ -119,7 +123,7 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
         for (final p in products)
           if (p.id != null) p.id!: p,
       };
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _catalog = products;
         _savedIds = ids;
@@ -130,7 +134,7 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _error = e;
         _loading = false;
@@ -187,14 +191,19 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
     setState(() => _saving = true);
     try {
       final top = await widget.client.curation.topSellers(limit: 12);
-      final byId = {for (final p in _catalog) p.id: p};
+      final byId = {
+        for (final p in _catalog)
+          if (p.id != null) p.id!: p,
+      };
+      if (!mounted) return;
       setState(() {
         _selected = [
           for (final entry in top)
-            if (byId[entry.product.id!] != null) byId[entry.product.id!]!,
+            if (entry.product.id != null &&
+                byId[entry.product.id] != null)
+              byId[entry.product.id]!,
         ];
       });
-      if (!mounted) return;
       if (top.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No hay ventas registradas todavía.')),
@@ -208,15 +217,16 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
   }
 
   Future<void> _save() async {
+    final ids = [
+      for (final p in _selected)
+        if (p.id != null) p.id!,
+    ];
     setState(() => _saving = true);
     try {
-      await widget.client.curation.setShelf(
-        widget.shelf.slug,
-        _selected.map((p) => p.id!).toList(growable: false),
-      );
+      await widget.client.curation.setShelf(widget.shelf.slug, ids);
       if (!mounted) return;
       setState(() {
-        _savedIds = _selected.map((p) => p.id!).toList(growable: false);
+        _savedIds = ids;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('${widget.shelf.title} guardada.')),
@@ -230,8 +240,9 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
 
   void _showError(String prefix, Object e) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$prefix: $e')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$prefix. ${adminErrorMessage(e)}')),
+    );
   }
 
   @override
@@ -328,7 +339,9 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('No se pudo cargar la lista: $_error'),
+            Text(
+              'No se pudo cargar la lista. ${adminErrorMessage(_error)}',
+            ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _load,
@@ -374,7 +387,10 @@ class _ShelfEditorScreenState extends State<ShelfEditorScreen> {
                 child: _ProductPickList(
                   client: widget.client,
                   products: _filteredCatalog,
-                  selectedIds: {for (final p in _selected) p.id!},
+                  selectedIds: {
+                    for (final p in _selected)
+                      if (p.id != null) p.id!,
+                  },
                   onAdd: _add,
                   emptyLabel: _query.isEmpty
                       ? 'No hay patos en el catálogo.'

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// Requisito individual del medidor de fortaleza: [label] se mostrará junto a
@@ -71,10 +72,10 @@ class PasswordStrengthMeter extends StatelessWidget {
         ?.copyWith(color: labelColor, fontWeight: FontWeight.w800);
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +104,7 @@ class PasswordStrengthMeter extends StatelessWidget {
                     height: 6,
                     decoration: BoxDecoration(
                       color: barColors[i],
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                 ),

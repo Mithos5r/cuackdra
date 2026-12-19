@@ -7,7 +7,8 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: cuackdra
-      POSTGRES_PASSWORD: "<REDACTED_SECRET_VALUE>"
+      # Copia .env.example a .env (ignorado por git) y define la contraseña.
+      POSTGRES_PASSWORD: "${CUACK_DEV_DB_PASSWORD:?Define CUACK_DEV_DB_PASSWORD en .env}"
     volumes:
       - cuackdra_data:/var/lib/postgresql/data
 
@@ -20,7 +21,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: cuackdra_test
-      POSTGRES_PASSWORD: "<REDACTED_SECRET_VALUE>"
+      POSTGRES_PASSWORD: "${CUACK_TEST_DB_PASSWORD:?Define CUACK_TEST_DB_PASSWORD en .env}"
     volumes:
       - cuackdra_test_data:/var/lib/postgresql/data
 

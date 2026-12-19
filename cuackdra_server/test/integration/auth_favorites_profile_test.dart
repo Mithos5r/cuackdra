@@ -51,6 +51,80 @@ void main() {
           );
         });
 
+        test('register token is opaque and resend keeps it valid', () async {
+          final email = 'user-${const Uuid().v4()}@cuackdra.test';
+          final registerToken = await endpoints.cuackAuth.register(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+            name: 'Opaque User',
+          );
+          expect(registerToken, isNotEmpty);
+          expect(registerToken.contains(':'), isFalse);
+          expect(registerToken.contains(testPassword), isFalse);
+          expect(registerToken.contains('@'), isFalse);
+
+          // La contraseña se guarda solo en el servidor.
+          final pending = await proto.PendingRegistration.db.findFirstRow(
+            sessionBuilder.build(),
+            where: (t) => t.token.equals(registerToken),
+          );
+          expect(pending, isNotNull);
+          expect(pending!.password, testPassword);
+
+          await endpoints.cuackAuth.resendRegistrationCode(
+            sessionBuilder,
+            registerToken: registerToken,
+          );
+          final verificationToken = await endpoints.cuackAuth
+              .verifyRegistrationCode(
+                sessionBuilder,
+                registerToken: registerToken,
+                code: '12345678',
+              );
+          await endpoints.cuackAuth.completeRegistration(
+            sessionBuilder,
+            registerToken: registerToken,
+            verificationToken: verificationToken,
+          );
+          await endpoints.cuackAuth.login(
+            sessionBuilder,
+            email: email,
+            password: testPassword,
+          );
+        });
+
+        test('tampered register tokens fail cleanly', () async {
+          await expectLater(
+            endpoints.cuackAuth.verifyRegistrationCode(
+              sessionBuilder,
+              registerToken: 'not-a-real-token',
+              code: '12345678',
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'invalidRegistrationToken',
+              ),
+            ),
+          );
+          await expectLater(
+            endpoints.cuackAuth.completeRegistration(
+              sessionBuilder,
+              registerToken: 'a:b:c',
+              verificationToken: 'whatever',
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'invalidRegistrationToken',
+              ),
+            ),
+          );
+        });
+
         test('login fails with wrong credentials', () async {
           final wrongPassword = await () async {
             try {
@@ -101,8 +175,8 @@ void main() {
           );
 
           // Product IDs exist after the seed (1..18).
-          expect(await endpoints.favorites.toggle(sessionA, 5), isTrue);
-          expect(await endpoints.favorites.toggle(sessionA, 7), isTrue);
+          expect(await endpoints.favorites.setFavorite(sessionA, 5, true), isTrue);
+          expect(await endpoints.favorites.setFavorite(sessionA, 7, true), isTrue);
           expect(
             await endpoints.favorites.getIds(sessionA),
             orderedEquals([5, 7]),
@@ -110,14 +184,28 @@ void main() {
 
           // User B starts empty and is unaffected by A.
           expect(await endpoints.favorites.getIds(sessionB), isEmpty);
-          expect(await endpoints.favorites.toggle(sessionB, 7), isTrue);
+          expect(await endpoints.favorites.setFavorite(sessionB, 7, true), isTrue);
           expect(
             await endpoints.favorites.getIds(sessionB),
             orderedEquals([7]),
           );
 
-          // Toggling off removes the favorite.
-          expect(await endpoints.favorites.toggle(sessionA, 5), isFalse);
+          // Removing a favorite keeps the rest.
+          expect(await endpoints.favorites.setFavorite(sessionA, 5, false), isFalse);
+          expect(
+            await endpoints.favorites.getIds(sessionA),
+            orderedEquals([7]),
+          );
+
+          // setFavorite is idempotent and keeps the requested state.
+          expect(await endpoints.favorites.setFavorite(sessionA, 9, true), isTrue);
+          expect(await endpoints.favorites.setFavorite(sessionA, 9, true), isTrue);
+          expect(
+            await endpoints.favorites.getIds(sessionA),
+            orderedEquals([7, 9]),
+          );
+          expect(await endpoints.favorites.setFavorite(sessionA, 9, false), isFalse);
+          expect(await endpoints.favorites.setFavorite(sessionA, 9, false), isFalse);
           expect(
             await endpoints.favorites.getIds(sessionA),
             orderedEquals([7]),
@@ -247,6 +335,15 @@ void main() {
         test('authenticated get returns default values', () async {
           final setupSession = sessionBuilder.build();
           final user = await const AuthUsers().create(setupSession);
+          await AuthServices.instance.userProfiles.createUserProfile(
+            setupSession,
+            user.id,
+            UserProfileData(
+              email: 'profile-${const Uuid().v4()}@cuackdra.test',
+              fullName: 'Profile Test',
+              userName: 'profiletest',
+            ),
+          );
           final session = sessionBuilder.copyWith(
             authentication: AuthenticationOverride.authenticationInfo(
               user.id.toString(),

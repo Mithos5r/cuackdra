@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
+import '../../core/errors/app_error.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -9,18 +11,28 @@ import '../../domain/product.dart';
 import '../../l10n/app_localizations.dart';
 import '../cart/riverpod/cart_provider.dart';
 import '../commons/widgets/error_state.dart';
+import '../commons/widgets/skeleton.dart';
 import 'riverpod/pdp_provider.dart';
 import 'section/product_info_section.dart';
 import 'section/viewer_3d_section.dart';
 import 'section/widgets/pdp_hero_sliver.dart';
 import 'section/widgets/sticky_cta_bar.dart';
 
-class PdpContent extends ConsumerWidget {
+class PdpContent extends ConsumerStatefulWidget {
   final String productId;
 
   const PdpContent({super.key, required this.productId});
 
-  void _openViewer(BuildContext context, Product product) {
+  @override
+  ConsumerState<PdpContent> createState() => _PdpContentState();
+}
+
+class _PdpContentState extends ConsumerState<PdpContent> {
+  bool _busy = false;
+
+  String get productId => widget.productId;
+
+  void _openViewer(Product product) {
     final model = product.model;
     // Sin modelo no se abre el visor. El hero tampoco es pulsable en ese caso,
     // así que esto solo salta si algún otro camino llega aquí; y no hay un
@@ -48,12 +60,12 @@ class PdpContent extends ConsumerWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   color: AppColors.warmBorder,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
               ),
               const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: Row(
                   children: [
                     Text(
@@ -82,40 +94,38 @@ class PdpContent extends ConsumerWidget {
     );
   }
 
-  Future<void> _onAddToCart(BuildContext context, WidgetRef ref) async {
+  Future<bool> _addToCart() async {
+    if (_busy) return false;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final quantity = ref.read(pdpQuantityProvider(productId));
+    setState(() => _busy = true);
     try {
-      await addToCartProduct(
-        ref,
-        productId,
-        ref.read(pdpQuantityProvider(productId)),
-      );
+      await addToCartProduct(ref, productId, quantity);
       messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
+      return true;
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+      );
+      return false;
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _onBuyNow(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await addToCartProduct(
-        ref,
-        productId,
-        ref.read(pdpQuantityProvider(productId)),
-      );
-      messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
-      if (!context.mounted) return;
-      context.push(AppRoutes.cart);
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
-    }
+  Future<void> _onAddToCart() async {
+    await _addToCart();
+  }
+
+  Future<void> _onBuyNow() async {
+    final ok = await _addToCart();
+    if (!ok || !mounted) return;
+    context.push(AppRoutes.cart);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final asyncDomain = ref.watch(pdpProductProvider(productId));
     final quantity = ref.watch(pdpQuantityProvider(productId));
@@ -126,9 +136,10 @@ class PdpContent extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: asyncDomain.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => ErrorState(
+        loading: () => const SkeletonPdp(),
+        error: (_, error) => ErrorState(
           onRetry: () => ref.invalidate(pdpProductProvider(productId)),
+          message: errorMessageFor(l10n, error),
         ),
         data: (value) => value == null
             ? Center(
@@ -157,7 +168,7 @@ class PdpContent extends ConsumerWidget {
                   ),
                   PdpHeroSliver(
                     domain: value,
-                    onOpenViewer: () => _openViewer(context, value.product),
+                    onOpenViewer: () => _openViewer(value.product),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 16)),
                   SliverToBoxAdapter(child: ProductInfoSection(domain: value)),
@@ -167,8 +178,8 @@ class PdpContent extends ConsumerWidget {
       bottomNavigationBar: domain != null
           ? StickyCtaBar(
               total: formatPrice(domain.product.price * quantity),
-              onAdd: () => _onAddToCart(context, ref),
-              onBuy: () => _onBuyNow(context, ref),
+              onAdd: _busy ? null : _onAddToCart,
+              onBuy: _busy ? null : _onBuyNow,
             )
           : (isLoading ? null : const SizedBox.shrink()),
     );

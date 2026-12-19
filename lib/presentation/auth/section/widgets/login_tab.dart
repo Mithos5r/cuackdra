@@ -1,14 +1,17 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/validated_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class LoginTab extends StatelessWidget {
   final TextEditingController emailCtrl;
   final TextEditingController passCtrl;
   final bool obscure;
   final VoidCallback onObscure;
-  final ValueChanged<String> onFieldChanged;
-  final bool ready;
+
+  /// Se evalúa dentro del `ListenableBuilder` para no reconstruir la pantalla
+  /// completa en cada pulsación de teclado.
+  final bool Function() isReady;
   final bool loading;
   final VoidCallback onSubmit;
   final VoidCallback onGuest;
@@ -20,8 +23,7 @@ class LoginTab extends StatelessWidget {
     required this.passCtrl,
     required this.obscure,
     required this.onObscure,
-    required this.onFieldChanged,
-    required this.ready,
+    required this.isReady,
     required this.loading,
     required this.onSubmit,
     required this.onGuest,
@@ -34,7 +36,7 @@ class LoginTab extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
     );
 
     return ListView(
@@ -44,7 +46,7 @@ class LoginTab extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -63,7 +65,7 @@ class LoginTab extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Icon(Icons.login, color: cs.primary, size: 22),
               ),
@@ -113,7 +115,7 @@ class LoginTab extends StatelessWidget {
           children: [
             Expanded(child: Divider(color: cs.outline)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Text(
                 l.authOrEmail,
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -124,49 +126,61 @@ class LoginTab extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // ── fields ─────────────────────────────────────────────
-        ValidatedField(
-          label: l.email,
-          icon: Icons.mail_outline,
-          controller: emailCtrl,
-          onChanged: onFieldChanged,
-          autofillHints: const [AutofillHints.email, AutofillHints.username],
-        ),
-        const SizedBox(height: 12),
-        ValidatedField(
-          label: l.password,
-          icon: Icons.lock_outline,
-          obscure: obscure,
-          onObscureToggle: onObscure,
-          controller: passCtrl,
-          onChanged: onFieldChanged,
-          autofillHints: const [AutofillHints.password],
-          textInputAction: TextInputAction.done,
-          onSubmitted: ready && !loading ? (_) => onSubmit() : null,
-        ),
-        const SizedBox(height: 24),
-
-        // ── submit ─────────────────────────────────────────────
-        SizedBox(
-          height: 48,
-          child: FilledButton(
-            onPressed: ready ? onSubmit : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: cs.primaryContainer,
-              foregroundColor: cs.onPrimaryContainer,
-              shape: shape,
-            ),
-            child: loading
-                ? SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: cs.onPrimaryContainer,
+        // ── fields + submit: solo se reconstruyen al escribir ───
+        ListenableBuilder(
+          listenable: Listenable.merge([emailCtrl, passCtrl]),
+          builder: (context, _) {
+            final ready = isReady() && !loading;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ValidatedField(
+                  label: l.email,
+                  icon: Icons.mail_outline,
+                  controller: emailCtrl,
+                  onChanged: (_) {},
+                  autofillHints: const [
+                    AutofillHints.email,
+                    AutofillHints.username,
+                  ],
+                ),
+                const SizedBox(height: 12),
+                ValidatedField(
+                  label: l.password,
+                  icon: Icons.lock_outline,
+                  obscure: obscure,
+                  onObscureToggle: onObscure,
+                  controller: passCtrl,
+                  onChanged: (_) {},
+                  autofillHints: const [AutofillHints.password],
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: ready ? (_) => onSubmit() : null,
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: ready ? onSubmit : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cs.primaryContainer,
+                      foregroundColor: cs.onPrimaryContainer,
+                      shape: shape,
                     ),
-                  )
-                : Text(l.loginSubmit),
-          ),
+                    child: loading
+                        ? SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: cs.onPrimaryContainer,
+                            ),
+                          )
+                        : Text(l.loginSubmit),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 16),
 

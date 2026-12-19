@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -53,52 +53,38 @@ void main() {
       );
     }
 
-    Future<void> fillCard(WidgetTester tester) async {
-      final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(
-        find.widgetWithText(TextField, '4532 •••• •••• 8921'),
-        200,
-        scrollable: scrollable,
-      );
+    Future<void> payWithTransfer(WidgetTester tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('es'));
+      final payButton = find.text(l10n.coConfirmTransfer);
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, '4532 •••• •••• 8921'),
-        '4532658741238962',
-      );
-      await tester.enterText(find.widgetWithText(TextField, 'MM/AA'), '09/28');
-      await tester.enterText(find.widgetWithText(TextField, '123'), '123');
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Nombre como aparece en la tarjeta'),
-        'Lucas Duckman',
-      );
+      await tester.tap(payButton, warnIfMissed: false);
+      await tester.pumpAndSettle();
     }
 
-    testWidgets('carrito → checkout → pago → confirmación', (tester) async {
+    testWidgets('carrito → checkout → transferencia → confirmación', (
+      tester,
+    ) async {
       final repo = await pumpSignedInApp(tester);
 
       final l10n = await AppLocalizations.delegate.load(const Locale('es'));
       expect(find.text(l10n.coAppBarTitle), findsOneWidget);
       expect(find.text('1. Dirección de Entrega'), findsOneWidget);
+      // No se piden datos de tarjeta que no se van a cobrar.
+      expect(find.text('Número de Tarjeta'), findsNothing);
+      expect(find.text(l10n.coCardNumberLabel), findsNothing);
 
       await fillShipping(tester);
-
-      await fillCard(tester);
-      await tester.pumpAndSettle();
-
-      final payButton = find.textContaining('Pagar con Tarjeta');
-      await tester.ensureVisible(payButton);
-      await tester.tap(payButton, warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await payWithTransfer(tester);
 
       expect(find.text(l10n.coSuccessTitle), findsOneWidget);
-      expect(find.text(l10n.coPaymentCardSuccess), findsOneWidget);
+      expect(find.text(l10n.coPaymentTransferTitle), findsOneWidget);
 
       final orders = await repo.getOrderList();
       expect(orders, hasLength(5));
       final placed = orders.first;
       expect(placed.receiverName, 'Lucas');
       expect(placed.shippingCity, 'Neuquén');
-      expect(placed.paymentMethod, 'card');
+      expect(placed.paymentMethod, 'transfer');
 
       final detail = await repo.getOrderDetail(placed.id);
       expect(detail?.shippingInfo?.address, 'R. S. Peña 2023 9º');
@@ -112,20 +98,11 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(const Locale('es'));
 
       await fillShipping(tester);
-
-      final tab = find.text(l10n.coPayTransfer);
-      final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(tab, 200, scrollable: scrollable);
-      await tester.pumpAndSettle();
-      await tester.tap(tab);
       await tester.pumpAndSettle();
 
+      // El método de transferencia con su IBAN ya está visible sin cambiar tab.
       expect(find.text(l10n.coConceptPending), findsOneWidget);
-
-      final payButton = find.text(l10n.coConfirmTransfer);
-      await tester.ensureVisible(payButton);
-      await tester.tap(payButton, warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await payWithTransfer(tester);
 
       expect(find.text(l10n.coSuccessTitle), findsOneWidget);
       expect(find.text(l10n.coPaymentTransferTitle), findsOneWidget);
@@ -145,16 +122,13 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(const Locale('es'));
 
       await fillShipping(tester);
-      await fillCard(tester);
-      await tester.pumpAndSettle();
-
-      final payButton = find.textContaining('Pagar con Tarjeta');
-      await tester.ensureVisible(payButton);
-      await tester.tap(payButton, warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await payWithTransfer(tester);
       expect(find.text(l10n.coSuccessTitle), findsOneWidget);
 
-      await tester.tap(find.text(l10n.coViewOrders));
+      final viewOrders = find.text(l10n.coViewOrders);
+      await tester.ensureVisible(viewOrders);
+      await tester.pumpAndSettle();
+      await tester.tap(viewOrders);
       await tester.pumpAndSettle();
       expect(find.text(l10n.myOrders), findsWidgets);
 

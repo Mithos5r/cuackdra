@@ -248,12 +248,11 @@ void main() {
       final products = await repo.getFavoriteProducts();
       expect(products.map((p) => p.id).toSet(), {'5', '7'});
 
-      final toggled = await repo.toggleFavorite('5');
-      expect(toggled, isFalse);
+      await repo.removeFavorite('5');
       expect(await repo.getFavoriteIds(), {'7'});
       expect((await repo.getFavoriteProducts()).map((p) => p.id), ['7']);
 
-      await repo.toggleFavorite('5');
+      await repo.addFavorite('5');
       expect(await repo.getFavoriteIds(), {'5', '7'});
     });
   });

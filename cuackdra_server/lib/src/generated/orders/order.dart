@@ -36,6 +36,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.billingTaxId,
     this.billingPostalCode,
     this.billingAddress,
+    this.idempotencyKey,
   });
 
   factory Order({
@@ -57,6 +58,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) = _OrderImpl;
 
   factory Order.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -91,6 +93,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       billingTaxId: jsonSerialization['billingTaxId'] as String?,
       billingPostalCode: jsonSerialization['billingPostalCode'] as String?,
       billingAddress: jsonSerialization['billingAddress'] as String?,
+      idempotencyKey: jsonSerialization['idempotencyKey'] as String?,
     );
   }
 
@@ -135,6 +138,8 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   String? billingAddress;
 
+  String? idempotencyKey;
+
   @override
   _is.Table<int?> get table => t;
 
@@ -160,6 +165,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -183,6 +189,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (billingTaxId != null) 'billingTaxId': billingTaxId,
       if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
       if (billingAddress != null) 'billingAddress': billingAddress,
+      if (idempotencyKey != null) 'idempotencyKey': idempotencyKey,
     };
   }
 
@@ -208,6 +215,7 @@ abstract class Order implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (billingTaxId != null) 'billingTaxId': billingTaxId,
       if (billingPostalCode != null) 'billingPostalCode': billingPostalCode,
       if (billingAddress != null) 'billingAddress': billingAddress,
+      if (idempotencyKey != null) 'idempotencyKey': idempotencyKey,
     };
   }
 
@@ -261,6 +269,7 @@ class _OrderImpl extends Order {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) : super._(
          id: id,
          serverUserId: serverUserId,
@@ -280,6 +289,7 @@ class _OrderImpl extends Order {
          billingTaxId: billingTaxId,
          billingPostalCode: billingPostalCode,
          billingAddress: billingAddress,
+         idempotencyKey: idempotencyKey,
        );
 
   /// Returns a shallow copy of this [Order]
@@ -305,6 +315,7 @@ class _OrderImpl extends Order {
     Object? billingTaxId = _Undefined,
     Object? billingPostalCode = _Undefined,
     Object? billingAddress = _Undefined,
+    Object? idempotencyKey = _Undefined,
   }) {
     return Order(
       id: id is int? ? id : this.id,
@@ -340,6 +351,9 @@ class _OrderImpl extends Order {
       billingAddress: billingAddress is String?
           ? billingAddress
           : this.billingAddress,
+      idempotencyKey: idempotencyKey is String?
+          ? idempotencyKey
+          : this.idempotencyKey,
     );
   }
 }
@@ -439,6 +453,12 @@ class OrderUpdateTable extends _is.UpdateTable<OrderTable> {
         table.billingAddress,
         value,
       );
+
+  _is.ColumnValue<String, String> idempotencyKey(String? value) =>
+      _is.ColumnValue(
+        table.idempotencyKey,
+        value,
+      );
 }
 
 class OrderTable extends _is.Table<int?> {
@@ -509,6 +529,10 @@ class OrderTable extends _is.Table<int?> {
       'billingAddress',
       this,
     );
+    idempotencyKey = _is.ColumnString(
+      'idempotencyKey',
+      this,
+    );
   }
 
   late final OrderUpdateTable updateTable;
@@ -547,6 +571,8 @@ class OrderTable extends _is.Table<int?> {
 
   late final _is.ColumnString billingAddress;
 
+  late final _is.ColumnString idempotencyKey;
+
   _i2j7teto.ServerUserTable get serverUser {
     if (_serverUser != null) return _serverUser!;
     _serverUser = _is.createRelationTable(
@@ -579,6 +605,7 @@ class OrderTable extends _is.Table<int?> {
     billingTaxId,
     billingPostalCode,
     billingAddress,
+    idempotencyKey,
   ];
 
   @override

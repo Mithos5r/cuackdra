@@ -1,0 +1,5 @@
+# Una fila de cuidado, tal como la edita el admin. Sin `id` ni `productId`, por
+# el mismo motivo que en `ProductSpecRow`.
+class: CareTipRow
+fields:
+  tip: String

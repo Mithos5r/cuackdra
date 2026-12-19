@@ -1,15 +1,29 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/session_required_exception.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Mensaje "adecuado" para un error de carga: si la sesión expiró pide iniciar
-/// sesión, en cualquier otro caso apunta a la conexión.
+/// Mensaje "adecuado" para un error de carga: distingue sesión expirada,
+/// problemas de red y el resto de fallos para no culpabilizar siempre a la
+/// conexión.
 String errorMessageFor(AppLocalizations l10n, Object? error) {
-  return error is SessionRequiredException
-      ? l10n.loginRequired
-      : l10n.errorLoadingContent;
+  if (error is SessionRequiredException) return l10n.loginRequired;
+  if (error == null) return l10n.errorLoadingContent;
+  switch (classifyAppError(error)) {
+    case AppErrorKind.network:
+      return l10n.errNetwork;
+    case AppErrorKind.unauthorized:
+      return l10n.loginRequired;
+    case AppErrorKind.notFound:
+      return l10n.errNotFound;
+    case AppErrorKind.validation:
+      return l10n.errValidation;
+    default:
+      return l10n.errorLoadingContent;
+  }
 }
 
 /// Estado de error con botón de reintento. Patrón único para las vistas que
@@ -26,7 +40,7 @@ class ErrorState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

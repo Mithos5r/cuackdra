@@ -1,12 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/router/app_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/product.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../commons/widgets/error_state.dart';
+import '../../../commons/widgets/skeleton.dart';
 import '../../riverpod/favorites_provider.dart';
-import 'empty_state.dart';
+import '../../../commons/widgets/empty_state.dart';
 import 'favorite_card.dart';
 import 'filter_chips.dart';
 import 'nest_banner.dart';
@@ -27,7 +32,7 @@ class FavoritesBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     if (productsAsync.isLoading && !productsAsync.hasValue) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonGrid();
     }
     if (productsAsync.hasError && !productsAsync.hasValue) {
       return ErrorState(
@@ -76,10 +81,21 @@ class FavoritesBody extends ConsumerWidget {
           ),
         ),
         if (filtered.isEmpty)
-          SliverToBoxAdapter(child: FavoritesEmptyState(l10n: l10n))
+          SliverToBoxAdapter(
+            child: EmptyState(
+              icon: Icons.favorite_border,
+              title: l10n.noFavoritesTitle,
+              subtitle: l10n.noFavoritesSubtitle,
+              action: FilledButton.icon(
+                onPressed: () => GoRouter.of(context).go(AppRoutes.search),
+                icon: const Icon(Icons.search),
+                label: Text(l10n.discoverDucks),
+              ),
+            ),
+          )
         else
           SliverPadding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,

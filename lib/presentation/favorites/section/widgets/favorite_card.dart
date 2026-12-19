@@ -1,8 +1,10 @@
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/cuackdra/favorite_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/errors/app_error.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/format.dart';
@@ -23,8 +25,10 @@ class FavoriteCard extends ConsumerWidget {
     try {
       await addToCartProduct(ref, product.id, 1);
       messenger.showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.errorLoadingContent)));
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+      );
     }
   }
 
@@ -33,12 +37,15 @@ class FavoriteCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final stockBadge = product.badges.isNotEmpty ? product.badges.first : null;
 
-    return GestureDetector(
-      onTap: () => context.push(AppRoutes.product(product.id)),
+    return Semantics(
+      button: true,
+      label: product.name,
+      child: GestureDetector(
+        onTap: () => context.push(AppRoutes.product(product.id)),
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.warmBorder),
         ),
         child: Column(
@@ -49,10 +56,10 @@ class FavoriteCard extends ConsumerWidget {
                 fit: StackFit.expand,
                 children: [
                   Container(
-                    margin: const EdgeInsets.all(4),
+                    margin: const EdgeInsets.all(AppSpacing.xs),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: CuackdraImage(product.imageUrl),
@@ -127,7 +134,7 @@ class FavoriteCard extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.cuackYellow,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                         child: Text(
                           l10n.cuacksPlus(product.cuackPoints),
@@ -147,7 +154,7 @@ class FavoriteCard extends ConsumerWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.primaryContainer,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
                           ),
                           child: Text(
                             l10n.addPlus,
@@ -167,6 +174,7 @@ class FavoriteCard extends ConsumerWidget {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -179,10 +187,10 @@ class _StockBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.mintContainer,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,

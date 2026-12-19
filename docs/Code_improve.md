@@ -3,9 +3,13 @@
 Revisión estática del repositorio `<REPO_ROOT>`
 (storefront `lib/`, panel de administración `admin/`, servidor Serverpod `cuackdra_server/`).
 
-- **Fecha:** 2026-09-27
-- **Método:** lectura de código y búsquedas. No se ejecutó la app en modo remoto ni se
+- **Fecha de la auditoría:** 2026-09-27.
+- **Estado de remediación verificado:** 2026-12-18 (sección 0). El resto del documento se
+  conserva como registro histórico; **la sección 0 manda sobre el estado actual**.
+- **Método original:** lectura de código y búsquedas. No se ejecutó la app en modo remoto ni se
   midieron latencias. No se modificó ningún archivo.
+- **Método de la remediación:** lectura del código resultante y ejecución de las baterías
+  locales indicadas abajo. Los cambios siguen **sin commitear**.
 - **Organización:** la **Parte A** recoge bugs silenciosos, es decir, fallos que no aparecen en
   un test verde porque el error se traga o el estado se degrada sin avisar. La **Parte B**
   recoge mejoras que el usuario nota: esqueletos de carga, pantallas de servidor caído,
@@ -22,7 +26,77 @@ aportan una consecuencia de código distinta, y se referencia el documento canó
 
 ---
 
+## 0. Estado de remediación (2026-12-18)
+
+Batería verificada en el árbol de trabajo:
+
+| Paquete | Comando | Resultado |
+| --- | --- | --- |
+| raíz | `flutter analyze --no-pub` · `flutter test` | sin errores ni warnings, 135 infos (todas `deprecated_member_use`, ver fase 4) · **84/84** |
+| `admin/` | `flutter analyze --no-pub` · `flutter test` | sin errores ni warnings, 18 infos de deprecación · **50/50** |
+| `cuackdra_server/` | `dart analyze --fatal-infos` · `dart test --exclude-tags integration` | sin issues · **17/17** |
+| `cuackdra_viewer/` | `dart analyze` · `flutter test` | 1 info de deprecación · **18/18** |
+| integración | `SERVERPOD_DATABASE_HOST=192.168.1.100 dart test --tags integration` | **97/97** |
+| builds web | `flutter build web --release` de raíz con `MOCK=false` y de `admin/` | ambos OK |
+
+**Resueltos y verificados:**
+
+- `CODE-A-01`, `A-02`, `A-03`, `A-04`, `A-05`: bootstrap con `runZonedGuarded` y pantalla de
+  error reintentable; `classifyAppError` separa red/servidor/credenciales/límite; guest y Google
+  esperan y muestran error; checkout distingue `emptyCart` de fallos de red.
+- `CODE-A-06`: `idempotencyKey` UUID por intento en el cliente, validación y búsqueda previa
+  en `order_endpoint.dart`, e índice único `(serverUserId, idempotencyKey)` en
+  `order.spy.yaml`; la carrera de la restricción única se convierte en el pedido existente.
+- `CODE-A-07`, `A-08`: historial paginado en `orders_provider.dart` (hasta 20 páginas de 50) y
+  `ordersTabProvider` conserva `AsyncError/Loading` al filtrar.
+- `CODE-A-10`, `B-02`: `CuackServerException` con `code` estable en el servidor;
+  `appErrorUserMessage`/`adminErrorMessage` traducen los códigos en ambas apps.
+- `CODE-A-13`, `A-14`, `A-15`: favoritos y carrito sin `requireValue` tras `await`, con guarda
+  `_busy`, invalidación en `finally` y snackbars de error.
+- `CODE-A-16`: `orders_screen.dart` usa generation counter y limpia paginación al recargar.
+- `CODE-A-19`, `A-20`: verificación y reenvío de códigos esperan, clasifican errores y permiten
+  reintentar (countdown reset).
+- `CODE-A-21`, `A-30`, `A-31`: sign-out con `await` y `mounted`; controllers en `State` y
+  dispuestos; `OtpField` tolera longitudes vacías.
+- `CODE-A-23`, `A-24`, `A-26` (carrito/favoritos), `A-27`, `A-28`, `A-32` a `A-37`, `A-40`:
+  validaciones de servidor (dirección, precios, imágenes, `LIKE` escapado, rating con criterio
+  secundario, allowlist admin, cache busting), `ProductTint` y prefill con guardas.
+- `CODE-A-38`: `setNewsOrder` rechaza ids ocultos y reordena en transacción.
+- `CODE-A-42`: `resolveServerAsset` vive en `cuackdra_client` y se reexporta en app y admin.
+- `CODE-B-03`: checkout solo ofrece transferencia; no se piden datos de tarjeta que se descartan.
+- `CODE-B-09`, `B-14`, `B-25`, `B-26`: búsqueda con idle/vacío/error, sin fetch con query vacía;
+  `MainScreen` no monta pestañas no visitadas.
+- `CODE-B-15`, `B-17`, `B-19`, `B-20`, `B-21`, `B-22`, `B-23`, `B-24`, `B-27`, `B-28`,
+  `B-29`, `B-30`: recomendaciones con estados diferenciados; skeletons con `liveRegion`;
+  tipografía/contraste y tokens `AppSpacing`/`AppRadius`; colores raw en `AppColors`;
+  `appMotionDuration` aplicado también al router y al scroll; `ListView.builder` en carrito y
+  detalle de pedido; `memCacheWidth/Height`; `ListenableBuilder` en los tres formularios; sin
+  `IntrinsicHeight`.
+- `CODE-B-16`: pantallas de productos y pedidos del panel conservan datos al recargar, spinner
+  solo en la primera carga, overlay de progreso y botón "Reintentar".
+
+**Abiertos o parciales:**
+
+| ID | Estado | Detalle |
+| --- | --- | --- |
+| `CODE-A-09` | parcial | El servidor ya no fabrica un perfil, pero algunos campos siguen con defaults (`Cuack Fan`, `''`) y la meta de Cuacks está fija. |
+| `CODE-A-11` | resuelto | `store_events_sync_provider.dart` resuscribe con backoff exponencial ante error/`onDone` y la app muestra un banner discreto de “sin conexión en tiempo real”. |
+| `CODE-A-12` | resuelto | La app usa `setFavorite`/add-remove idempotente; se eliminó el endpoint `toggle` (server+cliente generado) y sus usos. |
+| `CODE-A-17`, `A-18` | parcial | Guardas `_busy` y snackbars, sin reversión optimista real en cambios de estado ni en add-from-order. |
+| `CODE-A-22` | resuelto | `news_form.dart` comprueba `mounted` tras `showDatePicker` antes de `setState`. |
+| `CODE-A-26` | resuelto | `remote_repository.dart` usa `int.tryParse` en `addToCart` (consistente con el resto). |
+| `CODE-A-29` | parcial | `SegmentedControl` ya lanza `FlutterError` en vez de `assert`; revisar el resto de `assert(` de UI. |
+| `CODE-A-41` | parcial | Distingue denegación (`notAdmin`/`adminNotConfigured`/`authRequired`/401/403) de error transitorio y muestra mensaje honesto/reintentable; en transitorio sigue cerrando la sesión local para que el `AuthGate` no entre a consola sin verificación (obliga a reintentar login). |
+| `CODE-B-01`, `B-04`, `B-05`, `B-06`, `B-07`, `B-08`, `B-10`, `B-11`, `B-12`, `B-13` | parcial | Hay skeletons, `EmptyState`/`ErrorState` compartidos, `Semantics`, tooltips y objetivos de 44 px, pero la cobertura no es exhaustiva en todas las pantallas ni causas de error. |
+| `CODE-B-02` | parcial | Códigos tipados y traducidos, sin middleware global de errores en el servidor ni política centralizada de reintento en mutaciones. |
+
+Prioridad de cierre: `CODE-A-41` (quitar la expulsión en error transitorio manteniendo coherencia con `AuthGate`) → `CODE-A-17`/`A-18` → cobertura completa de accesibilidad y error/retry (`Parte B`).
+
+---
+
 ## 1. Top 10 por impacto en lo que nota el usuario
+
+> Estado actual de estos diez hallazgos: ver §0. `CODE-A-11` y `CODE-A-12` ya se corrigieron; `CODE-B-03` se resolvió retirando el formulario de tarjeta; el resto está corregido o mitigado salvo los parciales listados en §0.
 
 | # | Hallazgo | Severidad | Qué nota el usuario |
 | --- | --- | --- | --- |
@@ -1144,6 +1218,9 @@ Dos problemas estructurales concretos:
 ---
 
 ## 6. Hoja de ruta de mejora
+
+> Ejecutada el 2026-12-18; el estado real de cada fila está en la §0. Esta tabla se conserva
+> como plan original y estimación de esfuerzo.
 
 Esfuerzo: **S** menos de 1 h · **M** 1-3 h · **L** más de 3 h.
 

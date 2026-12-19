@@ -1,5 +1,6 @@
 import 'package:cuackdra_server/src/auth/initialize_cuack_auth.dart';
-import 'package:cuackdra_server/src/generated/protocol.dart';
+import 'package:cuackdra_server/src/shared/rate_limit.dart';
+import 'package:cuackdra_server/src/generated/protocol.dart' as proto;
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 import 'package:test/test.dart';
@@ -40,7 +41,7 @@ void main() {
       }
 
       String codeOf(Object? e) {
-        if (e is CuackServerException) return e.code;
+        if (e is proto.CuackServerException) return e.code;
         return '(no CuackServerException)';
       }
 
@@ -142,6 +143,33 @@ void main() {
             sessionBuilder,
             email: email,
             password: newPassword,
+          );
+        });
+      });
+
+      group('rate limiting', () {
+        test('database limiter rejects attempts beyond the window', () async {
+          final key = 'test-${const Uuid().v4()}';
+          Future<void> attempt() => enforceRateLimit(
+            sessionBuilder.build(),
+            source: 'integration_test',
+            key: key,
+            maxAttempts: 2,
+            window: const Duration(minutes: 5),
+            enforceInTest: true,
+          );
+
+          await attempt();
+          await attempt();
+          await expectLater(
+            attempt(),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'tooManyRequests',
+              ),
+            ),
           );
         });
       });

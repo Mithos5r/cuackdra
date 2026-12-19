@@ -13,6 +13,10 @@ library;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+// Implementación compartida con la app; se reexporta para no tocar las
+// importaciones históricas del panel.
+export 'package:cuackdra_client/cuackdra_client.dart' show resolveServerAsset;
+
 /// Tamaño recomendado para la foto principal de un pato.
 ///
 /// La app la muestra en tarjetas de 140 px de alto y en la PDP a 320 px con
@@ -128,19 +132,6 @@ const kMaxImageUploadBytes = kMaxBinaryUploadBytes;
 /// Extensions accepted for a product image, matching the server allowlist.
 const kImageUploadExtensions = {'jpg', 'jpeg', 'png', 'webp', 'gif'};
 
-/// Resolves [value] against [serverBaseUrl] when it is a relative path.
-///
-/// Absolute values (http/https URLs, CDN URLs, `data:` URIs and
-/// protocol-relative `//host/path` values) are returned untouched.
-String resolveServerAsset(String value, String serverBaseUrl) {
-  if (value.isEmpty) return value;
-  if (value.startsWith('//')) return value;
-  final uri = Uri.tryParse(value);
-  if (uri != null && uri.hasScheme) return value;
-  final base = Uri.tryParse(serverBaseUrl);
-  if (base == null || !base.hasScheme) return value;
-  return base.resolve(value).toString();
-}
 
 /// Returns the error message for an upload candidate, or `null` when it is
 /// valid. Kept pure so it can be tested without a file picker.

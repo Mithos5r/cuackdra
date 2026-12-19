@@ -30,7 +30,7 @@ webServer:
 
 # This is the database setup for your test server.
 database:
-  host: 192.168.1.100
+  host: localhost # Override with DATABASE_HOST in CI/local networks
   port: 7190
   name: cuackdra_test
   user: postgres
@@ -39,7 +39,7 @@ database:
 
 
 sessionLogs:
-  persistentEnabled: true
+  persistentEnabled: false
   consoleEnabled: true
 # consoleLogFormat: json # Defaults to "json", options are "text" or "json"
 

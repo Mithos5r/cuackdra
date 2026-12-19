@@ -13,6 +13,8 @@
 import 'dart:typed_data' as _idt;
 import 'package:cuackdra_server/src/generated/catalog/product.dart'
     as _igdnb3fw;
+import 'package:cuackdra_server/src/generated/catalog/product_content.dart'
+    as _i092zver;
 import 'package:cuackdra_server/src/generated/home/news_article.dart'
     as _ihc7d5mr;
 import 'package:cuackdra_server/src/generated/orders/order_status.dart'
@@ -418,6 +420,50 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
                   .listCategories(session),
         ),
+        'getProductContent': _is.MethodConnector(
+          name: 'getProductContent',
+          params: {
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .getProductContent(
+                    session,
+                    productId: params['productId'],
+                  ),
+        ),
+        'saveProductContent': _is.MethodConnector(
+          name: 'saveProductContent',
+          params: {
+            'productId': _is.ParameterDescription(
+              name: 'productId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'content': _is.ParameterDescription(
+              name: 'content',
+              type: _is.getType<_i092zver.ProductContent>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['staff'] as _i3j3qj51.StaffEndpoint)
+                  .saveProductContent(
+                    session,
+                    productId: params['productId'],
+                    content: params['content'],
+                  ),
+        ),
         'createProduct': _is.MethodConnector(
           name: 'createProduct',
           params: {
@@ -716,6 +762,25 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     registerToken: params['registerToken'],
                     verificationToken: params['verificationToken'],
+                  ),
+        ),
+        'resendRegistrationCode': _is.MethodConnector(
+          name: 'resendRegistrationCode',
+          params: {
+            'registerToken': _is.ParameterDescription(
+              name: 'registerToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['cuackAuth'] as _i0zsmlb2.CuackAuthEndpoint)
+                  .resendRegistrationCode(
+                    session,
+                    registerToken: params['registerToken'],
                   ),
         ),
         'login': _is.MethodConnector(
@@ -1341,12 +1406,17 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['favorites'] as _iur6orel.FavoritesEndpoint)
                   .getIds(session),
         ),
-        'toggle': _is.MethodConnector(
-          name: 'toggle',
+        'setFavorite': _is.MethodConnector(
+          name: 'setFavorite',
           params: {
             'productId': _is.ParameterDescription(
               name: 'productId',
               type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'favorite': _is.ParameterDescription(
+              name: 'favorite',
+              type: _is.getType<bool>(),
               nullable: false,
             ),
           },
@@ -1355,9 +1425,10 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['favorites'] as _iur6orel.FavoritesEndpoint)
-                  .toggle(
+                  .setFavorite(
                     session,
                     params['productId'],
+                    params['favorite'],
                   ),
         ),
       },
@@ -1465,6 +1536,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'idempotencyKey': _is.ParameterDescription(
+              name: 'idempotencyKey',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -1483,6 +1559,7 @@ class Endpoints extends _is.EndpointDispatch {
                 billingTaxId: params['billingTaxId'],
                 billingPostalCode: params['billingPostalCode'],
                 billingAddress: params['billingAddress'],
+                idempotencyKey: params['idempotencyKey'],
               ),
         ),
         'get': _is.MethodConnector(

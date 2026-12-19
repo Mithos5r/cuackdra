@@ -1,7 +1,8 @@
 import 'package:cuackdra_ecommerce/core/theme/app_colors.dart';
 import 'package:cuackdra_ecommerce/core/theme/app_theme.dart';
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/app_tokens.dart';
 
 class PreferencesCard extends StatelessWidget {
   final bool notifOn;
@@ -22,10 +23,10 @@ class PreferencesCard extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.warmBorder),
         boxShadow: AppTheme.cardShadow,
       ),

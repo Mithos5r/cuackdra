@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -19,15 +20,22 @@ class BillingAddressForm extends StatefulWidget {
 
 class BillingAddressFormState extends State<BillingAddressForm> {
   bool _sameAsShipping = true;
+  bool _userEdited = false;
   final _nameCtrl = TextEditingController();
   final _taxIdCtrl = TextEditingController();
   final _postalCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
 
+  String? _nameError;
+  String? _taxIdError;
+  String? _postalError;
+  String? _addressError;
+
   bool get sameAsShipping => _sameAsShipping;
 
   /// Rellena la facturación con los datos del último pedido. Si el pedido
-  /// anterior usaba una dirección distinta al envío, activa los campos.
+  /// anterior usaba una dirección distinta al envío, activa los campos. No
+  /// pisa lo que el usuario ya haya escrito o cambiado.
   void prefill({
     required String name,
     required String taxId,
@@ -35,13 +43,18 @@ class BillingAddressFormState extends State<BillingAddressForm> {
     required String address,
     required bool separate,
   }) {
-    _nameCtrl.text = name;
-    _taxIdCtrl.text = taxId;
-    _postalCtrl.text = postalCode;
-    _addressCtrl.text = address;
-    if (_sameAsShipping != separate) {
-      setState(() => _sameAsShipping = !separate);
-    }
+    if (_userEdited) return;
+    setState(() {
+      _nameCtrl.text = name;
+      _taxIdCtrl.text = taxId;
+      _postalCtrl.text = postalCode;
+      _addressCtrl.text = address;
+      _sameAsShipping = !separate;
+      _nameError = null;
+      _taxIdError = null;
+      _postalError = null;
+      _addressError = null;
+    });
   }
 
   /// Datos de facturación separados (vacios si se usa la misma dirección).
@@ -55,14 +68,25 @@ class BillingAddressFormState extends State<BillingAddressForm> {
           address: _addressCtrl.text.trim(),
         );
 
-  /// Devuelve `true` si no hay campos de facturación, o si los campos son
-  /// válidos cuando se usa dirección de facturación separada.
-  bool validate() {
-    if (_sameAsShipping) return true;
-    final valid =
-        _nameCtrl.text.trim().isNotEmpty && _taxIdCtrl.text.trim().isNotEmpty;
-    if (!valid) setState(() {});
-    return valid;
+  /// Valida los cuatro campos cuando la facturación es separada. Devuelve el
+  /// primer mensaje de error o `null` si todo es válido.
+  String? validate(AppLocalizations l10n) {
+    if (_sameAsShipping) return null;
+    final name = _nameCtrl.text.trim();
+    final taxId = _taxIdCtrl.text.trim();
+    final postal = _postalCtrl.text.trim();
+    final address = _addressCtrl.text.trim();
+    String? error;
+    setState(() {
+      _nameError = name.isEmpty ? l10n.coBillingNameRequired : null;
+      _taxIdError = taxId.isEmpty ? l10n.coBillingTaxIdRequired : null;
+      _postalError = (postal.length < 4 || !RegExp(r'^\d+$').hasMatch(postal))
+          ? l10n.coBillingPostalInvalid
+          : null;
+      _addressError = address.isEmpty ? l10n.coBillingAddressRequired : null;
+      error = _nameError ?? _taxIdError ?? _postalError ?? _addressError;
+    });
+    return error;
   }
 
   @override
@@ -83,9 +107,9 @@ class BillingAddressFormState extends State<BillingAddressForm> {
         border: Border.all(
           color: AppColors.outlineVariant.withValues(alpha: 0.3),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -102,7 +126,12 @@ class BillingAddressFormState extends State<BillingAddressForm> {
               l10n.coBillingNameLabel,
               l10n.coBillingNameHint,
               Icons.badge_outlined,
+              error: _nameError,
               autofillHints: const [AutofillHints.name],
+              onChanged: () {
+                _userEdited = true;
+                if (_nameError != null) setState(() => _nameError = null);
+              },
             ),
             const SizedBox(height: 12),
             Row(
@@ -114,6 +143,13 @@ class BillingAddressFormState extends State<BillingAddressForm> {
                     l10n.coBillingTaxIdLabel,
                     l10n.coBillingTaxIdHint,
                     Icons.verified_user_outlined,
+                    error: _taxIdError,
+                    onChanged: () {
+                      _userEdited = true;
+                      if (_taxIdError != null) {
+                        setState(() => _taxIdError = null);
+                      }
+                    },
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -124,9 +160,16 @@ class BillingAddressFormState extends State<BillingAddressForm> {
                     l10n.coBillingPostalLabel,
                     l10n.coBillingPostalHint,
                     Icons.markunread_mailbox_outlined,
+                    error: _postalError,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     autofillHints: const [AutofillHints.postalCode],
+                    onChanged: () {
+                      _userEdited = true;
+                      if (_postalError != null) {
+                        setState(() => _postalError = null);
+                      }
+                    },
                   ),
                 ),
               ],
@@ -138,7 +181,12 @@ class BillingAddressFormState extends State<BillingAddressForm> {
               l10n.coBillingAddressLabel,
               l10n.coBillingAddressHint,
               Icons.location_city_outlined,
+              error: _addressError,
               autofillHints: const [AutofillHints.streetAddressLine1],
+              onChanged: () {
+                _userEdited = true;
+                if (_addressError != null) setState(() => _addressError = null);
+              },
             ),
           ],
         ],
@@ -183,7 +231,7 @@ class BillingAddressFormState extends State<BillingAddressForm> {
                   l10n.coBillingSubtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.onSurfaceVariant,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -196,18 +244,24 @@ class BillingAddressFormState extends State<BillingAddressForm> {
 
   Widget _toggleRow(BuildContext context, AppLocalizations l10n) {
     return GestureDetector(
-      onTap: () => setState(() => _sameAsShipping = !_sameAsShipping),
+      onTap: () {
+        _userEdited = true;
+        setState(() => _sameAsShipping = !_sameAsShipping);
+      },
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
           children: [
             Checkbox(
               value: _sameAsShipping,
-              onChanged: (v) => setState(() => _sameAsShipping = v ?? true),
+              onChanged: (v) {
+                _userEdited = true;
+                setState(() => _sameAsShipping = v ?? true);
+              },
               activeColor: AppColors.primary,
               visualDensity: VisualDensity.compact,
             ),
@@ -225,7 +279,7 @@ class BillingAddressFormState extends State<BillingAddressForm> {
                     l10n.coSameAddressHint(widget.receiverName ?? ''),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.onSurfaceVariant,
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -245,9 +299,11 @@ class BillingAddressFormState extends State<BillingAddressForm> {
     String label,
     String hint,
     IconData icon, {
+    String? error,
     TextInputType? keyboardType,
     List<TextInputFormatter>? inputFormatters,
     Iterable<String>? autofillHints,
+    VoidCallback? onChanged,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,6 +321,7 @@ class BillingAddressFormState extends State<BillingAddressForm> {
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           autofillHints: autofillHints,
+          onChanged: onChanged == null ? null : (_) => onChanged(),
           textInputAction: TextInputAction.next,
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: AppColors.onSurface),
@@ -282,20 +339,23 @@ class BillingAddressFormState extends State<BillingAddressForm> {
             filled: true,
             fillColor: AppColors.surfaceContainerLowest,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: BorderSide(color: AppColors.outlineVariant),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: BorderSide(color: AppColors.outlineVariant),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               borderSide: const BorderSide(
                 color: AppColors.primary,
                 width: 1.4,
               ),
             ),
+            errorText: error,
+            errorStyle: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: AppColors.error, fontWeight: FontWeight.w600),
           ),
         ),
       ],

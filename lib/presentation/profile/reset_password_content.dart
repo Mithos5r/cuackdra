@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
+import '../../core/errors/app_error.dart';
 import '../../l10n/app_localizations.dart';
 import '../commons/widgets/cuackdra/screen_app_bar.dart';
 import 'riverpod/reset_password_provider.dart';
@@ -40,9 +42,11 @@ class _ResetPasswordContentState extends ConsumerState<ResetPasswordContent> {
     final notifier = ref.read(resetPasswordProvider.notifier);
 
     ref.listen<ResetPasswordState>(resetPasswordProvider, (prev, next) {
+      if (!mounted) return;
       if (next.error != null) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(next.error!)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(appErrorUserMessage(l10n, next.error))),
+        );
         notifier.clearError();
       }
       if (prev?.step != ResetStep.done && next.step == ResetStep.done) {
@@ -55,7 +59,7 @@ class _ResetPasswordContentState extends ConsumerState<ResetPasswordContent> {
     return Scaffold(
       appBar: CuackdraAppBar(title: l10n.forgotPassword),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         children: [
           const SizedBox(height: 16),
           if (state.step == ResetStep.request)

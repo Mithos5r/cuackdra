@@ -13,12 +13,16 @@ class ProfileEndpoint extends Endpoint {
 
     final userProfile = await AuthServices.instance.userProfiles
         .maybeFindUserProfileByUserId(session, authUserId);
+    if (userProfile == null) {
+      throw CuackServerException(code: 'profileNotFound');
+    }
 
     final activeCount = await Order.db.count(
       session,
       where: (t) =>
           t.serverUserId.equals(user.id) &
-          ~t.status.equals(OrderStatus.delivered),
+          ~t.status.equals(OrderStatus.delivered) &
+          ~t.status.equals(OrderStatus.cancelled),
     );
     final inTransit = await Order.db.count(
       session,
@@ -44,13 +48,13 @@ class ProfileEndpoint extends Endpoint {
 
     return Profile(
       user: ProfileUser(
-        name: userProfile?.userName ?? 'Cuack Fan',
-        email: userProfile?.email ?? '',
+        name: userProfile.userName ?? userProfile.fullName ?? 'Cuack Fan',
+        email: userProfile.email ?? '',
         level: user.level,
         levelLabel: user.levelLabel,
         ducksInHome: user.ducksInHome,
         cuacksClub: user.cuacksClub,
-        avatarUrl: userProfile?.imageUrl?.toString(),
+        avatarUrl: userProfile.imageUrl?.toString(),
         ordersMade: user.ordersMade,
       ),
       loyalty: LoyaltySummary(

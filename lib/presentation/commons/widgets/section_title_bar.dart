@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// Encabezado de sección con barra vertical de color + título (V3).
@@ -18,7 +19,7 @@ class SectionBarTitle extends StatelessWidget {
           height: 20,
           decoration: BoxDecoration(
             color: barColor ?? AppColors.primaryContainer,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
         ),
         const SizedBox(width: 8),

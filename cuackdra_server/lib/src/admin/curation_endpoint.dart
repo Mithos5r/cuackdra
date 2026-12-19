@@ -187,7 +187,21 @@ class CurationEndpoint extends Endpoint {
     if (existing == null) {
       throw CuackServerException(code: 'newsNotFound');
     }
-    final updated = await NewsArticle.db.updateRow(session, article);
+    // Se actualizan solo las columnas editables sobre la fila existente para
+    // no revertir cambios concurrentes de visibilidad u otras columnas que el
+    // formulario no envía.
+    final updated = await NewsArticle.db.updateRow(
+      session,
+      existing.copyWith(
+        title: article.title,
+        excerpt: article.excerpt,
+        category: article.category,
+        imageUrl: article.imageUrl,
+        date: article.date,
+        published: article.published,
+        position: article.position,
+      ),
+    );
     await _notifyHomeContentChanged(session);
     return updated;
   }
@@ -214,35 +228,44 @@ class CurationEndpoint extends Endpoint {
     for (final id in ids) {
       if (seen.add(id)) uniqueIds.add(id);
     }
-    if (uniqueIds.isNotEmpty) {
-      final known = await NewsArticle.db.find(
-        session,
-        where: (t) => t.id.inSet(uniqueIds.toSet()),
-      );
-      if (known.length != uniqueIds.length) {
+    if (uniqueIds.isEmpty) {
+      throw CuackServerException(code: 'newsOrderEmpty');
+    }
+
+    final all = await NewsArticle.db.find(
+      session,
+      orderByList: (t) => [t.position.asc(), t.date.desc()],
+    );
+    final byId = <int, NewsArticle>{
+      for (final article in all)
+        if (article.id != null) article.id!: article,
+    };
+    for (final id in uniqueIds) {
+      final article = byId[id];
+      if (article == null) {
         throw CuackServerException(code: 'newsNotFound');
+      }
+      // El panel solo reordena las noticias visibles: un id oculto indica un
+      // estado obsoleto y se rechaza en vez de consumir una posición.
+      if (!article.published) {
+        throw CuackServerException(code: 'newsHiddenNotOrderable');
       }
     }
 
+    final ordered = [
+      for (final id in uniqueIds) byId[id]!,
+      for (final article in all)
+        if (article.published && !seen.contains(article.id))
+          article,
+    ];
+
     await session.db.transaction((tx) async {
-      // Se reparten posiciones nuevas a todo lo visible para que el orden sea
-      // contiguo y no dependa de huecos del histórico.
-      final visible = await NewsArticle.db.find(
-        session,
-        where: (t) => t.published.equals(true),
-        transaction: tx,
-      );
-      final nextPosition = <int, int>{
-        for (var i = 0; i < uniqueIds.length; i++) uniqueIds[i]: i,
-      };
-      var tail = uniqueIds.length;
-      for (final article in visible) {
-        final id = article.id;
-        if (id == null) continue;
-        final position = nextPosition[id] ?? tail++;
+      for (var i = 0; i < ordered.length; i++) {
+        final article = ordered[i];
+        if (article.position == i) continue;
         await NewsArticle.db.updateRow(
           session,
-          article.copyWith(position: position),
+          article.copyWith(position: i),
           transaction: tx,
         );
       }

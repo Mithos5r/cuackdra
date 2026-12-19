@@ -1,11 +1,10 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:serverpod/serverpod.dart' hide Order;
-import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart';
 
 import '../catalog/model_storage.dart';
 import '../generated/protocol.dart';
+import '../shared/admin_guard.dart';
 import '../shared/store_channels.dart';
 
 /// Staff endpoints for the admin web console. Every method requires a
@@ -25,7 +24,7 @@ class StaffEndpoint extends Endpoint {
     String? categoryId,
     String? sort,
   }) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
 
     if (page < 0 || pageSize <= 0 || pageSize > 100) {
       throw CuackServerException(code: 'invalidPagination');
@@ -40,7 +39,13 @@ class StaffEndpoint extends Endpoint {
         where: (t) => t.slug.equals(categoryId),
       );
       if (category == null) {
-        where = (t) => t.published.equals(false);
+        return ProductPage(
+          items: const [],
+          totalCount: 0,
+          page: page,
+          pageSize: pageSize,
+          hasMore: false,
+        );
       } else {
         final categoryIdValue = category.id!;
         where = (t) => includeUnpublished
@@ -69,13 +74,146 @@ class StaffEndpoint extends Endpoint {
 
   /// Returns every product category (needed by the admin product form).
   Future<List<Category>> listCategories(Session session) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
     return Category.db.find(session, orderByList: (t) => [t.id.asc()]);
+  }
+
+  /// Returns the specs and care tips of a product, for the admin form to edit.
+  ///
+  /// Both lists come back as plain rows instead of table objects because the
+  /// form rewrites them wholesale: the ids of the previous rows are not needed,
+  /// and asking the admin to keep them would mean diffing two lists to find out
+  /// which row is new.
+  Future<ProductContent> getProductContent(
+    Session session, {
+    required int productId,
+  }) async {
+    await requireAdmin(session);
+
+    final product = await Product.db.findById(session, productId);
+    if (product == null) {
+      throw CuackServerException(code: 'productNotFound');
+    }
+
+    final specs = await ProductSpec.db.find(
+      session,
+      where: (t) => t.productId.equals(productId),
+      orderByList: (t) => [t.id.asc()],
+    );
+    final careTips = await CareTip.db.find(
+      session,
+      where: (t) => t.productId.equals(productId),
+      orderByList: (t) => [t.id.asc()],
+    );
+
+    return ProductContent(
+      product: product,
+      specs: specs
+          .map((s) => ProductSpecRow(label: s.label, value: s.value))
+          .toList(growable: false),
+      careTips: careTips
+          .map((c) => CareTipRow(tip: c.tip))
+          .toList(growable: false),
+    );
+  }
+
+  /// Replaces the specs and care tips of a product with [content].
+  ///
+  /// Both lists are required and neither may be empty nor hold blank entries: a
+  /// product without them leaves the PDP with two empty sections, so the form
+  /// asks for both before saving and the server rejects the half-filled cases
+  /// that could arrive from another client. Rows are deleted and rewritten
+  /// rather than diffed, so the saved order is the order the admin typed.
+  Future<void> saveProductContent(
+    Session session, {
+    required int productId,
+    required ProductContent content,
+  }) async {
+    await requireAdmin(session);
+
+    final product = await Product.db.findById(session, productId);
+    if (product == null) {
+      throw CuackServerException(code: 'productNotFound');
+    }
+
+    _validateContent(content);
+
+    await session.db.transaction((tx) async {
+      await ProductSpec.db.deleteWhere(
+        session,
+        where: (t) => t.productId.equals(productId),
+        transaction: tx,
+      );
+      for (final spec in content.specs) {
+        await ProductSpec.db.insertRow(
+          session,
+          ProductSpec(
+            label: spec.label.trim(),
+            value: spec.value.trim(),
+            productId: productId,
+          ),
+          transaction: tx,
+        );
+      }
+
+      await CareTip.db.deleteWhere(
+        session,
+        where: (t) => t.productId.equals(productId),
+        transaction: tx,
+      );
+      for (final tip in content.careTips) {
+        await CareTip.db.insertRow(
+          session,
+          CareTip(tip: tip.tip.trim(), productId: productId),
+          transaction: tx,
+        );
+      }
+    });
+
+    await _publishCatalogChanged(session, productId);
+  }
+
+  static const int _maxContentRows = 30;
+  static const int _maxSpecLabelLength = 60;
+  static const int _maxSpecValueLength = 200;
+  static const int _maxCareTipLength = 200;
+
+  /// Rejects content the PDP could not render or that would bloat the row:
+  /// no specs, no care tips, empty/whitespace rows, too many rows or strings
+  /// longer than the admin form allows.
+  void _validateContent(ProductContent content) {
+    if (content.specs.isEmpty) {
+      throw CuackServerException(code: 'specsRequired');
+    }
+    if (content.specs.length > _maxContentRows) {
+      throw CuackServerException(code: 'tooManySpecs');
+    }
+    if (content.specs.any(
+      (s) =>
+          s.label.trim().isEmpty ||
+          s.value.trim().isEmpty ||
+          s.label.trim().length > _maxSpecLabelLength ||
+          s.value.trim().length > _maxSpecValueLength,
+    )) {
+      throw CuackServerException(code: 'specsInvalid');
+    }
+    if (content.careTips.isEmpty) {
+      throw CuackServerException(code: 'careTipsRequired');
+    }
+    if (content.careTips.length > _maxContentRows) {
+      throw CuackServerException(code: 'tooManyCareTips');
+    }
+    if (content.careTips.any(
+      (c) => c.tip.trim().isEmpty || c.tip.trim().length > _maxCareTipLength,
+    )) {
+      throw CuackServerException(code: 'careTipsInvalid');
+    }
   }
 
   /// Creates a new product row and returns it with its assigned [Product.id].
   Future<Product> createProduct(Session session, Product product) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
+    _validateProduct(product);
 
     final saved = await Product.db.insertRow(
       session,
@@ -101,7 +239,7 @@ class StaffEndpoint extends Endpoint {
   /// Updates an existing product row (identified by [Product.id]) and returns
   /// the updated row.
   Future<Product> updateProduct(Session session, Product product) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
     final id = product.id;
     if (id == null) {
       throw CuackServerException(code: 'productNotFound');
@@ -110,7 +248,36 @@ class StaffEndpoint extends Endpoint {
     if (existing == null) {
       throw CuackServerException(code: 'productNotFound');
     }
-    final updated = await Product.db.updateRow(session, product);
+    _validateProduct(product);
+    // Se conservan los campos que gestiona la subida de modelo (no vienen del
+    // formulario) para no pisarlos si otro admin acaba de subir uno.
+    final updated = await Product.db.updateRow(
+      session,
+      Product(
+        id: existing.id,
+        name: product.name.trim(),
+        descriptionShort: product.descriptionShort.trim(),
+        descriptionFull: product.descriptionFull.trim(),
+        series: product.series.trim(),
+        priceCents: product.priceCents,
+        originalPriceCents: product.originalPriceCents,
+        ratingScore: product.ratingScore,
+        reviewCount: product.reviewCount,
+        cuackPoints: product.cuackPoints,
+        imageUrl: product.imageUrl.trim(),
+        gallery: List<String>.from(product.gallery),
+        badges: List<String>.from(product.badges),
+        modelUrl: existing.modelUrl,
+        modelBytes: existing.modelBytes,
+        modelAutoRotate: existing.modelAutoRotate,
+        tintColorHex: product.tintColorHex,
+        serialNumber: product.serialNumber,
+        totalEdition: product.totalEdition,
+        published: product.published,
+        categoryId: product.categoryId,
+        category: product.category,
+      ),
+    );
     await session.messages.postMessage(
       StoreChannels.catalog,
       StoreUpdate(
@@ -128,15 +295,57 @@ class StaffEndpoint extends Endpoint {
     return updated;
   }
 
+  /// Valida los campos editables del producto en el servidor: el formulario
+  /// del panel no es la única frontera de confianza.
+  void _validateProduct(Product product) {
+    final name = product.name.trim();
+    final short = product.descriptionShort.trim();
+    final full = product.descriptionFull.trim();
+    final series = product.series.trim();
+    if (name.isEmpty ||
+        name.length > 120 ||
+        short.isEmpty ||
+        short.length > 300 ||
+        full.isEmpty ||
+        full.length > 5000 ||
+        series.isEmpty ||
+        series.length > 100) {
+      throw CuackServerException(code: 'invalidProduct');
+    }
+    if (product.priceCents < 0 || product.priceCents > 100000000) {
+      throw CuackServerException(code: 'invalidPrice');
+    }
+    if (product.originalPriceCents != null &&
+        (product.originalPriceCents! < 0 ||
+            product.originalPriceCents! > 100000000)) {
+      throw CuackServerException(code: 'invalidPrice');
+    }
+    if (product.reviewCount < 0 ||
+        product.cuackPoints < 0 ||
+        product.cuackPoints > 100000 ||
+        product.ratingScore < 0 ||
+        product.ratingScore > 5) {
+      throw CuackServerException(code: 'invalidProduct');
+    }
+    if (product.gallery.length > 20 ||
+        product.gallery.any((g) => g.length > 500) ||
+        product.imageUrl.length > 500 ||
+        product.badges.length > 20 ||
+        product.badges.any((b) => b.length > 60)) {
+      throw CuackServerException(code: 'invalidProduct');
+    }
+  }
+
   /// Soft-deletes a product (`published=false`) so historical order items keep
   /// their foreign key references intact.
   Future<void> deleteProduct(Session session, int id) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
     final product = await Product.db.findById(session, id);
     if (product == null) {
       throw CuackServerException(code: 'productNotFound');
     }
     await Product.db.updateRow(session, product.copyWith(published: false));
+    await _publishCatalogChanged(session, id);
   }
 
   /// Uploads a product image to the public cloud storage under
@@ -154,21 +363,43 @@ class StaffEndpoint extends Endpoint {
   /// config, so it stays correct behind a proxy or in a deployed environment.
   /// With a real cloud bucket instead of the database-backed default, the
   /// provider URL is returned, since only the provider can serve it.
+  static const int _maxImageUploadBytes = 8 * 1024 * 1024;
+
   Future<String> uploadProductImage(
     Session session,
     ByteData bytes,
     String extension, {
     String? productId,
   }) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
 
     final ext = extension.toLowerCase().replaceFirst('.', '');
     final contentType = _imageContentTypes[ext];
-    if (contentType == null) {
+    if (contentType == null ||
+        bytes.lengthInBytes == 0 ||
+        bytes.lengthInBytes > _maxImageUploadBytes) {
       throw CuackServerException(code: 'invalidImage');
     }
-    if (bytes.lengthInBytes == 0) {
+
+    final payload = bytes.buffer.asUint8List(
+      bytes.offsetInBytes,
+      bytes.lengthInBytes,
+    );
+    if (!_matchesImageMagic(payload, ext)) {
       throw CuackServerException(code: 'invalidImage');
+    }
+
+    int? parsedProductId;
+    Product? product;
+    if (productId != null && productId.trim().isNotEmpty) {
+      parsedProductId = int.tryParse(productId.trim());
+      if (parsedProductId == null) {
+        throw CuackServerException(code: 'productNotFound');
+      }
+      product = await Product.db.findById(session, parsedProductId);
+      if (product == null) {
+        throw CuackServerException(code: 'productNotFound');
+      }
     }
 
     final path = 'images/${const Uuid().v4()}.$ext';
@@ -179,21 +410,86 @@ class StaffEndpoint extends Endpoint {
       options: StoreFileOptions(
         metadata: FileMetadata(
           contentType: contentType,
-          // The path contains a fresh UUID, so the bytes behind it never
-          // change: they can be cached forever.
-          cacheControl: 'public, max-age=31536000, immutable',
+          cacheControl: 'public, max-age=86400',
         ),
       ),
     );
 
+    String url;
     if (session.server.serverpod.storage['public'] is! DatabaseCloudStorage) {
-      final url = await session.storage.publicDownloadUrl(
+      url = (await session.storage.publicDownloadUrl(
         storageId: 'public',
         path: path,
-      );
-      return url.toString();
+      )).toString();
+    } else {
+      url = _publicImagesUrl(session, path);
     }
-    return _publicImagesUrl(session, path);
+
+    if (product != null) {
+      final previousUrl = product.imageUrl;
+      final updated = await Product.db.updateRow(
+        session,
+        product.copyWith(imageUrl: url),
+      );
+      if (previousUrl.isNotEmpty && previousUrl != url) {
+        await _deleteStoredImage(session, previousUrl);
+      }
+      await _publishCatalogChanged(session, updated.id!);
+    }
+    return url;
+  }
+
+  /// Comprueba la cabecera real del archivo contra la extensión declarada y
+  /// el tipo MIME con el que se servirá.
+  bool _matchesImageMagic(List<int> bytes, String ext) {
+    bool startsWith(List<int> magic) {
+      if (bytes.length < magic.length) return false;
+      for (var i = 0; i < magic.length; i++) {
+        if (bytes[i] != magic[i]) return false;
+      }
+      return true;
+    }
+
+    switch (ext) {
+      case 'png':
+        return startsWith([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+      case 'jpg':
+      case 'jpeg':
+        return startsWith([0xFF, 0xD8, 0xFF]);
+      case 'gif':
+        return startsWith([0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) ||
+            startsWith([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]);
+      case 'webp':
+        return bytes.length >= 12 &&
+            startsWith([0x52, 0x49, 0x46, 0x46]) &&
+            bytes[8] == 0x57 &&
+            bytes[9] == 0x45 &&
+            bytes[10] == 0x42 &&
+            bytes[11] == 0x50;
+      default:
+        return false;
+    }
+  }
+
+  /// Borra una imagen anterior del storage público si es una subida propia
+  /// (`images/<uuid>.<ext>`), ignorando si ya no existe.
+  Future<void> _deleteStoredImage(Session session, String previousUrl) async {
+    String? storagePath;
+    if (previousUrl.startsWith('images/')) {
+      storagePath = previousUrl;
+    } else {
+      final uri = Uri.tryParse(previousUrl);
+      final path = uri?.path ?? '';
+      if (path.startsWith('/images/')) {
+        storagePath = path.substring(1);
+      }
+    }
+    if (storagePath == null || !storagePath.startsWith('images/')) return;
+    try {
+      await session.storage.deleteFile(storageId: 'public', path: storagePath);
+    } on CloudStorageFileNotFoundException {
+      // Ya no existe: la fila apunta a la nueva.
+    }
   }
 
   /// Uploads the 3D model of a product and returns the path it is served at.
@@ -211,7 +507,7 @@ class StaffEndpoint extends Endpoint {
     required int productId,
     bool? autoRotate,
   }) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
 
     final product = await Product.db.findById(session, productId);
     if (product == null) {
@@ -277,7 +573,7 @@ class StaffEndpoint extends Endpoint {
     Session session, {
     required int productId,
   }) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
 
     final product = await Product.db.findById(session, productId);
     if (product == null) {
@@ -377,7 +673,7 @@ class StaffEndpoint extends Endpoint {
     int orderId,
     OrderStatus status,
   ) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
     final order = await Order.db.findById(session, orderId);
     if (order == null) {
       throw CuackServerException(code: 'orderNotFound');
@@ -402,7 +698,7 @@ class StaffEndpoint extends Endpoint {
   /// Returns the full detail (with items) of any order in the store, or `null`
   /// if it does not exist.
   Future<OrderDetail?> getOrderDetailAdmin(Session session, int id) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
     final order = await Order.db.findById(session, id);
     if (order == null) return null;
 
@@ -446,7 +742,7 @@ class StaffEndpoint extends Endpoint {
     required int page,
     required int pageSize,
   }) async {
-    await _requireAdmin(session);
+    await requireAdmin(session);
 
     if (page < 0 || pageSize <= 0 || pageSize > 100) {
       throw CuackServerException(code: 'invalidPagination');
@@ -505,37 +801,6 @@ class StaffEndpoint extends Endpoint {
     );
   }
 
-  /// Returns the list of admin emails from the `adminEmails` password, falling
-  /// back to the `CUACK_ADMIN_EMAILS` environment variable. Both are CSV.
-  List<String> _adminEmails(Session session) {
-    final raw =
-        session.serverpod.getPassword('adminEmails') ??
-        Platform.environment['CUACK_ADMIN_EMAILS'];
-    if (raw == null || raw.trim().isEmpty) return const [];
-    return raw
-        .split(',')
-        .map((e) => e.trim().toLowerCase())
-        .where((e) => e.isNotEmpty)
-        .toSet()
-        .toList();
-  }
-
-  /// Guards a staff call: requires a signed-in user whose profile email is in
-  /// the admin allowlist. Throws [CuackServerException] otherwise.
-  Future<void> _requireAdmin(Session session) async {
-    if (!session.isUserSignedIn) {
-      throw CuackServerException(code: 'authRequired');
-    }
-
-    final authUserId = session.authenticated!.authUserId;
-    final profile = await AuthServices.instance.userProfiles
-        .maybeFindUserProfileByUserId(session, authUserId);
-    final email = profile?.email?.toLowerCase();
-    if (email == null || !_adminEmails(session).contains(email)) {
-      throw CuackServerException(code: 'notAdmin');
-    }
-  }
-
   OrderView _view(
     Order order, {
     required int itemCount,
@@ -560,11 +825,11 @@ class StaffEndpoint extends Endpoint {
 OrderByListBuilder<ProductTable> _orderBy(String? sort) {
   switch (sort) {
     case 'rating':
-      return (t) => [t.ratingScore.desc()];
+      return (t) => [t.ratingScore.desc(), t.id.asc()];
     case 'priceAsc':
-      return (t) => [t.priceCents.asc()];
+      return (t) => [t.priceCents.asc(), t.id.asc()];
     case 'priceDesc':
-      return (t) => [t.priceCents.desc()];
+      return (t) => [t.priceCents.desc(), t.id.asc()];
     default:
       return (t) => [t.id.desc()];
   }

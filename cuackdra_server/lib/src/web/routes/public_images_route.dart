@@ -56,10 +56,12 @@ class PublicImagesRoute extends Route {
         path: storagePath,
       );
       final headers = Headers.build((mutableHeaders) {
-        // Every upload lands on a fresh UUID, so the bytes never change.
+        // Las subidas nuevas usan UUID y no cambian, pero una imagen puede
+        // reemplazarse en el panel: no se cachea de forma inmutable de por vida.
         mutableHeaders['Cache-Control'] = [
-          stat.cacheControl ?? 'public, max-age=31536000, immutable',
+          stat.cacheControl ?? 'public, max-age=86400',
         ];
+        mutableHeaders['X-Content-Type-Options'] = ['nosniff'];
       });
       return Response.ok(
         body: Body.fromData(

@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../cart/riverpod/cart_provider.dart';
 import '../../commons/widgets/cuackdra/patobot_bubble.dart';
+import '../../commons/widgets/error_state.dart';
 import '../riverpod/profile_provider.dart';
 import 'widgets/nav_tile.dart';
 
@@ -19,32 +22,19 @@ class UnauthenticatedSection extends ConsumerWidget {
     final domain = ref.watch(profileContentProvider);
 
     return domain.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.cloud_off, color: AppColors.textMuted, size: 48),
-              const SizedBox(height: 12),
-              Text(l10n.errorLoadingContent, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => ref.invalidate(profileContentProvider),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryContainer,
-                  foregroundColor: AppColors.textPrimary,
-                ),
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.retry),
-              ),
-            ],
-          ),
+      loading: () => Center(
+        child: Semantics(
+          label: l10n.loadingContent,
+          liveRegion: true,
+          child: const CircularProgressIndicator(),
         ),
       ),
+      error: (_, error) => ErrorState(
+        onRetry: () => ref.invalidate(profileContentProvider),
+        message: errorMessageFor(l10n, error),
+      ),
       data: (content) => ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           const SizedBox(height: 8),
           Container(
@@ -63,10 +53,10 @@ class UnauthenticatedSection extends ConsumerWidget {
           const SizedBox(height: 12),
           Center(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.secondaryContainer,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Text(
                 l10n.clubCuackBadge,
@@ -98,7 +88,7 @@ class UnauthenticatedSection extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => context.push(AppRoutes.auth),
             style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             ),
             child: Text(l10n.loginRegister),
           ),
@@ -106,11 +96,20 @@ class UnauthenticatedSection extends ConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => signInAsGuest(ref),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await signInAsGuest(ref);
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+                  );
+                }
+              },
               icon: const Icon(Icons.emoji_nature_outlined, size: 22),
               label: Text(l10n.continueAsGuest),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               ),
             ),
           ),

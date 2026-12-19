@@ -1,10 +1,12 @@
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart'
     hide UserProfile;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
-    show EmailAccountLoginException, EmailAccountLoginExceptionReason;
+    show EmailAccountLoginException;
+
+import '../util/errors.dart';
 
 class _AdminAccessDenied implements Exception {
   const _AdminAccessDenied();
@@ -55,25 +57,17 @@ class _LoginScreenState extends State<LoginScreen> {
       TextInput.finishAutofillContext();
       // Una vez autenticada, _AuthGate (ValueListenableBuilder) navega a la
       // consola de forma reactiva.
-    } on EmailAccountLoginException catch (e) {
-      setState(() {
-        _error = switch (e.reason) {
-          EmailAccountLoginExceptionReason.invalidCredentials =>
-            'Email o contraseña incorrectos',
-          EmailAccountLoginExceptionReason.tooManyAttempts =>
-            'Demasiados intentos fallidos. Prueba más tarde.',
-          _ => 'No se pudo iniciar sesión: ${e.reason.name}',
-        };
-      });
-    } on cuackdra.ServerpodClientException catch (e) {
-      setState(() {
-        _error = e.message;
-      });
     } on _AdminAccessDenied {
       // _verifyAdminAccess ya dejó el mensaje en _error y cerró la sesión.
-    } catch (e) {
+    } on EmailAccountLoginException catch (e) {
+      if (!mounted) return;
       setState(() {
-        _error = 'No se pudo conectar con el servidor: $e';
+        _error = adminErrorMessage(e);
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = adminErrorMessage(e);
       });
     } finally {
       if (mounted) {
@@ -90,21 +84,40 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _verifyAdminAccess() async {
     try {
       await widget.client.staff.listCategories();
-    } on cuackdra.ServerpodClientException catch (e) {
-      await widget.client.auth.signOutDevice();
-      setState(() {
-        _error = e.message.contains('notAdmin')
-            ? 'Tu cuenta no tiene permisos de administración'
-            : e.message;
-      });
-      throw _AdminAccessDenied();
     } catch (e) {
-      await widget.client.auth.signOutDevice();
-      setState(() {
-        _error = 'No se pudo verificar el acceso de administrador: $e';
-      });
-      throw _AdminAccessDenied();
+      final isDenial = _isAdminDenial(e);
+      // En errores transitorios (red/500) no confundimos con "sin permisos":
+      // cerramos la sesión local para que el gate no entre a la consola con la
+      // verificación pendiente, pero mostramos un mensaje honesto y reintentable.
+      try {
+        await widget.client.auth.signOutDevice();
+      } catch (_) {
+        // `signOutDevice` limpia la sesión local en `finally`; si además falla
+        // la llamada al server no debe tapar el mensaje real del error.
+      }
+      if (mounted) {
+        setState(() {
+          _error = isDenial
+              ? adminErrorMessage(e)
+              : 'No se pudo verificar el acceso de administrador. '
+                    '${adminErrorMessage(e)}';
+        });
+      }
+      throw const _AdminAccessDenied();
     }
+  }
+
+  bool _isAdminDenial(Object error) {
+    if (error is cuackdra.CuackServerException) {
+      return error.code == 'notAdmin' ||
+          error.code == 'adminNotConfigured' ||
+          error.code == 'authRequired';
+    }
+    if (error is cuackdra.ServerpodClientHttpException) {
+      final status = error.statusCode;
+      return status == 401 || status == 403;
+    }
+    return false;
   }
 
   @override
@@ -177,7 +190,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         }
                         return null;
                       },
-                      onFieldSubmitted: (_) => _submit(),
+                      onFieldSubmitted: (_) {
+                        if (!_submitting) _submit();
+                      },
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 16),

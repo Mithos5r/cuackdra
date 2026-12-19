@@ -6,11 +6,12 @@ import 'package:cuackdra_ecommerce/presentation/change_password/section/widgets/
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/cuackdra/screen_app_bar.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/password_strength_meter.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/validated_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
 import 'riverpod/change_password_provider.dart';
 
 class ChangePasswordContent extends ConsumerStatefulWidget {
@@ -137,7 +138,7 @@ class _ChangePasswordContentState extends ConsumerState<ChangePasswordContent> {
     }
 
     final filledBtnShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
     );
 
     return Scaffold(
@@ -155,65 +156,78 @@ class _ChangePasswordContentState extends ConsumerState<ChangePasswordContent> {
           // ── form ──────────────────────────────────────────────────
           AutofillGroup(
             onDisposeAction: AutofillContextAction.cancel,
-            child: Column(
-              children: [
-                ValidatedField(
-                  label: l.cpCurrentPassword,
-                  icon: Icons.lock_outline,
-                  obscure: _obscureCurrent,
-                  onObscureToggle: () =>
-                      setState(() => _obscureCurrent = !_obscureCurrent),
-                  controller: _currentCtrl,
-                  onChanged: (_) => setState(() {}),
-                  autofillHints: const [AutofillHints.password],
-                ),
-                const SizedBox(height: 20),
-                ValidatedField(
-                  label: l.cpNewPassword,
-                  icon: Icons.lock_reset,
-                  obscure: _obscureNew,
-                  onObscureToggle: () =>
-                      setState(() => _obscureNew = !_obscureNew),
-                  controller: _newCtrl,
-                  onChanged: (_) => setState(() {}),
-                  autofillHints: const [AutofillHints.newPassword],
-                ),
-                const SizedBox(height: 12),
-                PasswordStrengthMeter(
-                  password: _newCtrl.text,
-                  title: l.strengthTitle,
-                  emptyLabel: l.strengthEmpty,
-                  weakLabel: l.strengthWeak,
-                  mediumLabel: l.strengthMedium,
-                  strongLabel: l.strengthStrongRecommended,
-                  requirements: _requirements,
-                ),
-                const SizedBox(height: 24),
-                ValidatedField(
-                  label: l.cpRepeatPassword,
-                  icon: Icons.lock_outline,
-                  obscure: _obscureRepeat,
-                  onObscureToggle: () =>
-                      setState(() => _obscureRepeat = !_obscureRepeat),
-                  controller: _repeatCtrl,
-                  onChanged: (_) => setState(() {}),
-                  // Fuera del grupo de Autofill: el gestor no debe rellenar
-                  // aquí.
-                  autofillHints: const [],
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _submit(),
-                  status: _hasNewContent
-                      ? (_repeatMatches
-                            ? FieldStatus.valid
-                            : FieldStatus.invalid)
-                      : FieldStatus.pristine,
-                  badgeText: _repeatMatches ? l.matchBadge : null,
-                  errorText: _hasNewContent && !_repeatMatches
-                      ? l.cpMatchFeedbackKo
-                      : null,
-                ),
-                const SizedBox(height: 32),
-              ],
+            // Cada carácter reconstruye solo el formulario, no la pantalla
+            // completa: los controllers notifican a este builder.
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                _currentCtrl,
+                _newCtrl,
+                _repeatCtrl,
+              ]),
+              builder: (context, _) {
+                final hasNewContent = _hasNewContent;
+                final repeatMatches = _repeatMatches;
+                return Column(
+                  children: [
+                    ValidatedField(
+                      label: l.cpCurrentPassword,
+                      icon: Icons.lock_outline,
+                      obscure: _obscureCurrent,
+                      onObscureToggle: () =>
+                          setState(() => _obscureCurrent = !_obscureCurrent),
+                      controller: _currentCtrl,
+                      onChanged: (_) {},
+                      autofillHints: const [AutofillHints.password],
+                    ),
+                    const SizedBox(height: 20),
+                    ValidatedField(
+                      label: l.cpNewPassword,
+                      icon: Icons.lock_reset,
+                      obscure: _obscureNew,
+                      onObscureToggle: () =>
+                          setState(() => _obscureNew = !_obscureNew),
+                      controller: _newCtrl,
+                      onChanged: (_) {},
+                      autofillHints: const [AutofillHints.newPassword],
+                    ),
+                    const SizedBox(height: 12),
+                    PasswordStrengthMeter(
+                      password: _newCtrl.text,
+                      title: l.strengthTitle,
+                      emptyLabel: l.strengthEmpty,
+                      weakLabel: l.strengthWeak,
+                      mediumLabel: l.strengthMedium,
+                      strongLabel: l.strengthStrongRecommended,
+                      requirements: _requirements,
+                    ),
+                    const SizedBox(height: 24),
+                    ValidatedField(
+                      label: l.cpRepeatPassword,
+                      icon: Icons.lock_outline,
+                      obscure: _obscureRepeat,
+                      onObscureToggle: () =>
+                          setState(() => _obscureRepeat = !_obscureRepeat),
+                      controller: _repeatCtrl,
+                      onChanged: (_) {},
+                      // Fuera del grupo de Autofill: el gestor no debe rellenar
+                      // aquí.
+                      autofillHints: const [],
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                      status: hasNewContent
+                          ? (repeatMatches
+                              ? FieldStatus.valid
+                              : FieldStatus.invalid)
+                          : FieldStatus.pristine,
+                      badgeText: repeatMatches ? l.matchBadge : null,
+                      errorText: hasNewContent && !repeatMatches
+                          ? l.cpMatchFeedbackKo
+                          : null,
+                    ),
+                    const SizedBox(height: 32),
+                  ],
+                );
+              },
             ),
           ),
 

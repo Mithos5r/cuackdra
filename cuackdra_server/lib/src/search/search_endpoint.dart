@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../shared/rate_limit.dart';
 
 /// Case-insensitive, paginated product search.
 class SearchEndpoint extends Endpoint {
@@ -13,16 +14,32 @@ class SearchEndpoint extends Endpoint {
     required int page,
     required int pageSize,
   }) async {
+    await enforceRateLimit(
+      session,
+      source: 'search_read',
+      key: rateLimitClientKey(session),
+      maxAttempts: 120,
+      window: const Duration(minutes: 1),
+    );
     if (page < 0 || pageSize <= 0 || pageSize > 100) {
       throw CuackServerException(code: 'invalidPagination');
     }
 
     final q = query.trim();
+    if (q.length > 100) {
+      throw CuackServerException(code: 'queryTooLong');
+    }
     WhereExpressionBuilder<ProductTable> where;
     if (q.isEmpty) {
       where = (t) => t.published.equals(true);
     } else {
-      final pattern = '%$q%';
+      // Escapa los comodines de LIKE/ILIKE para que `%` o `_` busquen de forma
+      // literal y no devuelvan el catálogo entero.
+      final escaped = q
+          .replaceAll('\\', '\\\\')
+          .replaceAll('%', r'\%')
+          .replaceAll('_', r'\_');
+      final pattern = '%$escaped%';
       where = (t) =>
           t.published.equals(true) &
           (t.name.ilike(pattern) |
@@ -37,7 +54,13 @@ class SearchEndpoint extends Endpoint {
         where: (t) => t.slug.equals(categoryId),
       );
       if (category == null) {
-        where = (t) => t.published.equals(false);
+        return ProductPage(
+          items: const [],
+          totalCount: 0,
+          page: page,
+          pageSize: pageSize,
+          hasMore: false,
+        );
       } else {
         final categoryIdValue = category.id!;
         final previousWhere = where;

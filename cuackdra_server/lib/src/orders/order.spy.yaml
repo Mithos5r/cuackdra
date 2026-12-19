@@ -17,6 +17,10 @@ fields:
   billingTaxId: String?
   billingPostalCode: String?
   billingAddress: String?
+  idempotencyKey: String?
 indexes:
   order_user_created_idx:
     fields: serverUserId, createdAt
+  order_user_idempotency_unique_idx:
+    fields: serverUserId, idempotencyKey
+    unique: true

@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 
@@ -61,6 +63,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String searchResultsFor(int count, String query) {
     return '$count resultados para \"$query\"';
   }
+
+  @override
+  String get searchIdleTitle => 'Encuentra a tu patito ideal';
+
+  @override
+  String get searchIdleSubtitle =>
+      'Escribe en el buscador o elige una categoría para explorar la laguna.';
+
+  @override
+  String get searchNoResultsTitle => 'No encontramos patitos con esa búsqueda';
+
+  @override
+  String get searchNoResultsSubtitle =>
+      'Prueba con otras palabras o quita el filtro de categoría.';
+
+  @override
+  String get searchClearFilters => 'Limpiar búsqueda';
 
   @override
   String filterAll(int count) {
@@ -220,6 +239,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewerUnavailable => 'No se pudo cargar la vista 3D.';
 
   @override
+  String get viewerPause => 'Pausar rotación';
+
+  @override
+  String get viewerPlay => 'Reanudar rotación';
+
+  @override
+  String get viewerReset => 'Restablecer vista';
+
+  @override
   String get vipLabel => 'Coleccionista VIP';
 
   @override
@@ -295,6 +323,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loading => 'Cargando...';
+
+  @override
+  String get loadingContent => 'Cargando contenido...';
 
   @override
   String get retry => 'Reintentar';
@@ -731,6 +762,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Revisa los campos señalados antes de continuar 🐣';
 
   @override
+  String get bootstrapErrorTitle => 'No se pudo iniciar la aplicación';
+
+  @override
+  String get bootstrapErrorBody => 'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get errNetwork =>
+      'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get errServer =>
+      'El servidor no está disponible en este momento. Inténtalo de nuevo en unos minutos.';
+
+  @override
+  String get errTooManyAttempts =>
+      'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.';
+
+  @override
+  String get errEmailInUse => 'Ya existe una cuenta con ese correo.';
+
+  @override
+  String get errPasswordPolicy =>
+      'La contraseña no cumple la política de seguridad.';
+
+  @override
+  String get errNotFound => 'No encontramos el contenido solicitado.';
+
+  @override
+  String get errValidation =>
+      'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.';
+
+  @override
+  String get errActionFailed =>
+      'No se pudo completar la acción. Inténtalo de nuevo.';
+
+  @override
   String get loginInvalid => 'Correo o contraseña incorrectos.';
 
   @override
@@ -794,6 +861,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get verifyCodeInvalid =>
       'El código no es válido. Revisa e inténtalo de nuevo.';
+
+  @override
+  String get verifyCodeExpired => 'El código ha caducado. Solicita uno nuevo.';
+
+  @override
+  String get verifyResendSuccess => 'Te hemos enviado un código nuevo.';
+
+  @override
+  String get verifyResendError =>
+      'No se pudo reenviar el código. Inténtalo de nuevo.';
 
   @override
   String get pdSubtitle => 'Ajustes de Cuenta';
@@ -1023,6 +1100,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coBillingAddressHint => 'Calle, número, piso y ciudad fiscal';
 
   @override
+  String get coBillingNameRequired =>
+      'Escribe la razón social o nombre de facturación.';
+
+  @override
+  String get coBillingTaxIdRequired =>
+      'Indica el NIF, CIF o DNI de facturación.';
+
+  @override
+  String get coBillingPostalInvalid => 'El código postal fiscal no es válido.';
+
+  @override
+  String get coBillingAddressRequired => 'Indica la dirección fiscal completa.';
+
+  @override
   String get coPaymentTitle => '3. Método de Pago';
 
   @override
@@ -1033,6 +1124,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get coPayTransfer => 'Transferencia IBAN';
+
+  @override
+  String get coPayCardUnavailable =>
+      'El pago con tarjeta todavía no está disponible. Usa la transferencia IBAN para completar tu pedido.';
+
+  @override
+  String get coPaymentSubtitleTransfer =>
+      'Transferencia bancaria IBAN (pago con tarjeta próximamente)';
 
   @override
   String get coCardSecure =>
@@ -1226,4 +1325,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get coSubmitEmptyCart => 'Tu carrito está vacío.';
+
+  @override
+  String get coSubmitError =>
+      'No se pudo completar el pedido. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get coOrderNotFound => 'No encontramos el detalle de este pedido.';
 }

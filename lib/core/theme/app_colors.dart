@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
   static const Color primary = Color(0xff735c00);
@@ -51,7 +51,7 @@ abstract final class AppColors {
   static const Color surfaceTint = Color(0xff735c00);
   static const Color surfaceVariant = Color(0xffd8e3fb);
 
-  static const Color outline = Color(0xff7f7660);
+  static const Color outline = Color(0xff665d49);
   static const Color outlineVariant = Color(0xffd1c6ab);
 
   static const Color mint = Color(0xffa7f3d0);
@@ -65,16 +65,26 @@ abstract final class AppColors {
   static const Color cuackYellowText = Color(0xff854d0e);
 
   static const Color textPrimary = Color(0xff1e293b);
-  static const Color textMuted = Color(0xff64748b);
+  static const Color textMuted = Color(0xff475569);
 
   static const Color warmBorder = Color(0xffe2e8f0);
 
   static const Color emerald = Color(0xff10b981);
-  static const Color emeraldText = Color(0xff059669);
+  static const Color emeraldText = Color(0xff047857);
   static const Color emeraldSoft = Color(0xffecfdf5);
 
   static const Color ratingStar = Color(0xfffacc15);
   static const Color skyLight = Color(0xffe0f2fe);
   static const Color skyBlue = Color(0xffbae6fd);
   static const Color periwinkle = Color(0xff93c5fd);
+
+  /// Tinte dorado usado en los fondos de la cabecera del tema.
+  static const Color goldTint = Color(0xffd4af37);
+
+  /// Sombras centralizadas: antes estaban repartidas como literales opacos.
+  static const Color shadowStrong = Color(0x142e293b);
+  static const Color shadowMedium = Color(0x141e293b);
+  static const Color shadowField = Color(0x0a1e293b);
+  static const Color shadowSoft = Color(0x0a000000);
+  static const Color shadowBar = Color(0x0f000000);
 }

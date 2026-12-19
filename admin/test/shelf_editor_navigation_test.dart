@@ -1,6 +1,6 @@
 import 'package:cuackdra_admin/src/screens/shelf_editor_screen.dart';
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Réplica del `Expanded(child: screens[_index])` de `ShellScreen`: un único

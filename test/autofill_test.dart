@@ -1,7 +1,8 @@
 import 'package:cuackdra_ecommerce/l10n/app_localizations.dart';
+import 'package:cuackdra_ecommerce/l10n/app_localizations_delegates.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/otp_field.dart';
 import 'package:cuackdra_ecommerce/presentation/commons/widgets/validated_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Iterable<String>? hintsOf(WidgetTester tester, Finder finder) {
@@ -20,7 +21,7 @@ void main() {
     }) async {
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ValidatedField(
@@ -69,14 +70,14 @@ void main() {
         autofillHints: const [AutofillHints.newPassword],
       );
 
-      final editable = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editable.keyboardType, TextInputType.text);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.keyboardType, TextInputType.text);
     });
 
     testWidgets('respeta el teclado explícito del campo', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ValidatedField(
@@ -90,8 +91,8 @@ void main() {
         ),
       );
 
-      final editable = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editable.keyboardType, TextInputType.emailAddress);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.keyboardType, TextInputType.emailAddress);
     });
 
     testWidgets('onSubmitted se dispara al enviar con el teclado', (

@@ -1490,6 +1490,7 @@ Implementado (ver `flutter analyze` 0 issues y `test/store_events_test.dart`):
 Las rutas las sirve el **web server** (puerto `8082` por defecto), no el de la API (`8080`). Por eso:
 
 - `lib/src/web/routes/public_images_route.dart` se monta en `server.dart` con `pod.webServer.addRoute(PublicImagesRoute(), '/images')` y sirve `GET/HEAD /images/<file>` desde el almacenamiento `public`, con el MIME según la extensión, `Cache-Control: immutable` (cada subida usa un UUID nuevo) y guarda anti path-traversal.
+- Tanto `/images/**` como `/models/**` pasan por `PublicAssetsCorsMiddleware` (`lib/src/web/middleware/public_assets_cors.dart`, registrado con `pod.webServer.addMiddleware`): añade `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, HEAD, OPTIONS`, `Cross-Origin-Resource-Policy: cross-origin` y responde `OPTIONS` con `204`. Es necesario porque el admin y el storefront web corren en otro origen y piden las imágenes/modelos con `fetch` CORS; sin esas cabeceras el navegador bloquea los archivos subidos aunque la ruta devuelva `200`.
 - Como el cliente solo conoce el host de la API, el endpoint **no** devuelve una ruta relativa sino la URL absoluta del web server, construida con `publicScheme` / `publicHost` / `publicPort` de la sección `webServer` de `config/<env>.yaml` (en producción, esos valores son los públicos detrás del proxy).
 - Los clientes (`lib/core/utils/server_asset.dart` en el storefront y `admin/lib/src/util/assets.dart` en el admin) resuelven contra su propio host **solo** si el valor es relativo, y dejan intactas las URLs absolutas. Así el catálogo de seed (`picsum.photos`) y las subidas de admin conviven sin transformaciones.
 - Con un bucket real (S3/GCP) en vez del `DatabaseCloudStorage` por defecto, se devuelve la URL del proveedor, que es la única que puede servir el archivo.
@@ -1569,6 +1570,8 @@ Los patos despublicados que siguen en una lista se conservan en el panel pero **
 ### 18.1 Flujo
 
 1. El admin elige un `.glb` y lo convierte **en el navegador** a `.fsceneb` con `admin/lib/src/converters/glb_to_fsceneb.dart`, que usa el mismo `flutter_scene` (0.23.0, pinneado) que el visor. La conversión no toca disco ni red: los bytes se quedan en memoria hasta que se pulsan `Subir modelo` o `Descartar`.
+
+   Para no congelar la vista, la conversión corre **fuera del hilo principal**: en web va a un Web Worker (`admin/web/glb_worker.dart.js`, compilado con `admin/tool/build_worker.sh` desde `glb_worker_entry.dart`), y en VM (tests) a un isolate vía `compute`. El núcleo común es `glb_convert_pure.dart`, compartido por las dos rutas. `compute` en web **no** sirve para esto (Flutter lo ejecuta en el hilo principal), de ahí el worker. Si el worker no arranca (binario no desplegado, CSP), el orquestador cae a la conversión local: funciona, pero la vista se bloquea durante ella.
 2. `staff.uploadProductModel(bytes, {productId})` (`lib/src/admin/staff_endpoint.dart`) valida y guarda el `.fsceneb` en el almacenamiento público `public` como `models/<uuid>.fsceneb`, escribe `Product.modelUrl`, `modelBytes` y `modelAutoRotate`, y devuelve la **URL absoluta** servida (`<webServer>/models/<uuid>.fsceneb`).
 3. `PublicModelsRoute` sirve `GET/HEAD /models/**` con `Cache-Control: immutable` y `X-Content-Type-Options: nosniff`.
 4. El storefront mapea `Product.modelUrl` a un `ModelSource` sellado (`lib/domain/product.dart`): o asset empaquetado (modo mock) o URL. Un producto con `modelUrl == null` no ofrece 3D: sin badge y sin tap.
@@ -1581,7 +1584,7 @@ Los patos despublicados que siguen en una lista se conservan en el panel pero **
 
 El límite es de 4 MB **ya convertido** (no del `.glb` de origen): un `.glb` de 3 MB puede pasarse al convertir. Como los bytes viajan como `ByteData` (base64, ×1,37) dentro de un body JSON, 4 MB ≈ 5,5 MB de cuerpo, dentro de los 10 MB de `maxRequestSize` (`config/development.yaml`, `config/staging.yaml`). El admin muestra origen → destino y bloquea `Subir modelo` si el convertido se pasa; `kMaxConvertedModelBytes` es la fuente de ese número.
 
-El `flutter_duck.glb` del repo pesa 4,83 MB y convertido 8,59 MB: queda por encima del tope, así que sirve como ejemplo del aviso, no como modelo subible. `compressTextures` no lo reduce porque no tiene texturas.
+El `flutter_duck.glb` del repo pesa 4,83 MB y convertido 8,59 MB en VM (7,62 MB en el navegador, porque el gzip de `package: archive` comprime distinto según la plataforma): queda por encima del tope en ambos casos, así que sirve como ejemplo del aviso, no como modelo subible. `compressTextures` no lo reduce porque no tiene texturas.
 
 ### 18.4 Sustitución y borrado
 
@@ -1600,3 +1603,4 @@ El `flutter_duck.glb` del repo pesa 4,83 MB y convertido 8,59 MB: queda por enci
 - `cuackdra_viewer/test/scene_byte_cache_test.dart`: no re-descargar, descargas simultáneas compartidas, fallo no cacheado, expulsión LRU (no FIFO) y tope nunca excedido.
 - `admin/test/model_upload_field_test.dart`: pato nuevo sin `Subir modelo`, pato con modelo en el servidor, `modelBytes == null` sin inventar "0 B", y `modelPreviewLoader` elegiendo URL sobre bytes.
 - `test/pdp_model_3d_test.dart`: con modelo hay badge y abre; sin modelo, ni badge ni tap.
+- `admin/test/glb_to_fsceneb_test.dart` y `admin/test/glb_convert_pure_test.dart`: conversión del pato por la ruta completa y por el núcleo puro (la misma función que ejecuta el worker), rechazo de archivo vacío o renombrado, cabecera `glTF` v2 aceptada y el aviso de tope con los dos tamaños.

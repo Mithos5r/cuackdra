@@ -6,7 +6,9 @@
 //   SERVER_URL  -> http://localhost:8080/  (por defecto)
 //   SMOKE_LOG   -> ruta del log del servidor para leer el código de registro
 //                  (por defecto /tmp/cuackdra_server.log)
-//   SMOKE_PASSWORD -> credenciales para el paso autenticado.
+//   SMOKE_PASSWORD -> contraseña del usuario de prueba que se registra.
+//   SMOKE_ADMIN_EMAIL / SMOKE_ADMIN_PASSWORD -> admin (allowlist) para invocar
+//                  `admin.seed` en desarrollo, que ahora exige sesión admin.
 import 'dart:async';
 import 'dart:io';
 
@@ -25,6 +27,8 @@ const _logPath = String.fromEnvironment(
   'SMOKE_LOG',
   defaultValue: '/tmp/cuackdra_server.log',
 );
+const _adminEmail = String.fromEnvironment('SMOKE_ADMIN_EMAIL');
+const _adminPassword = String.fromEnvironment('SMOKE_ADMIN_PASSWORD');
 
 Future<void> main() async {
   final client = cuackdra.Client(_host);
@@ -35,9 +39,19 @@ Future<void> main() async {
 
   final results = <String, Object?>{};
   try {
-    // 1) Público: seed, home, catálogo y búsqueda.
-    final seeded = await client.admin.seed();
-    results['seeded'] = seeded;
+    // 1) Público: seed (si hay credenciales admin), home, catálogo y búsqueda.
+    //    `admin.seed` exige sesión admin en desarrollo (SEC-10).
+    if (_adminEmail.isNotEmpty && _adminPassword.isNotEmpty) {
+      final adminLogin = await client.emailIdp.login(
+        email: _adminEmail,
+        password: _adminPassword,
+      );
+      await client.auth.updateSignedInUser(adminLogin);
+      results['seeded'] = await client.admin.seed();
+      await sessionManager.signOutDevice();
+    } else {
+      results['seeded'] = 'skipped (sin SMOKE_ADMIN_EMAIL/PASSWORD)';
+    }
 
     final feed = await client.home.feed();
     results['home.novedades'] = feed.novedades.length;
@@ -65,9 +79,10 @@ Future<void> main() async {
       password: _password,
       name: 'Smoke Duck',
     );
-    results['registerToken'] = registerToken.split(':').first;
+    results['registerToken'] = '${registerToken.substring(0, 8)}…';
+    expectTokenIsOpaque(registerToken);
 
-    final code = await _readCodeFromLog(email, registerToken.split(':').first);
+    final code = await _readCodeFromLog(email);
     results['code'] = code;
 
     final verificationToken = await client.cuackAuth.verifyRegistrationCode(
@@ -91,7 +106,7 @@ Future<void> main() async {
     results['auth.userId'] = authSuccess.authUserId.toString();
 
     // 4) Flujo autenticado: favoritos, carrito, pedido y perfil.
-    await client.favorites.toggle(9);
+    await client.favorites.setFavorite(9, true);
     results['favorites.ids'] = await client.favorites.getIds();
 
     var cart = await client.cart.addItem(productId: 9, quantity: 2);
@@ -105,7 +120,7 @@ Future<void> main() async {
       shippingPostalCode: '28014',
       shippingCity: 'Madrid',
       shippingPhone: '+34 654 321 987',
-      paymentMethod: 'card',
+      paymentMethod: 'transfer',
       billingSameAsShipping: true,
     );
     results['order.id'] = order.order.id;
@@ -136,7 +151,13 @@ Future<void> main() async {
   }
 }
 
-Future<String> _readCodeFromLog(String email, String accountRequestId) async {
+void expectTokenIsOpaque(String token) {
+  if (token.contains(':')) {
+    throw StateError('registerToken no es opaco');
+  }
+}
+
+Future<String> _readCodeFromLog(String email) async {
   final logFile = File(_logPath);
   final marker = 'Código de registro para $email:';
   for (var attempt = 0; attempt < 60; attempt++) {

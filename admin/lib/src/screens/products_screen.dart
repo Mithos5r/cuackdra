@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 import '../util/formatters.dart';
 import '../widgets/product_form.dart';
 
@@ -21,7 +20,9 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  late Future<List<cuackdra.Product>> _products;
+  List<cuackdra.Product>? _products;
+  Object? _productsError;
+  bool _loading = false;
   final List<cuackdra.Category> _categories = [];
   Object? _categoriesError;
 
@@ -40,8 +41,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _loadProducts() {
-    _products = _fetch();
-    setState(() {});
+    if (!mounted) return;
+    setState(() => _loading = true);
+    _fetch().then((list) {
+      if (!mounted) return;
+      setState(() {
+        _products = list;
+        _productsError = null;
+        _loading = false;
+      });
+    }).catchError((Object e) {
+      if (!mounted) return;
+      setState(() {
+        _productsError = e;
+        _loading = false;
+      });
+    });
   }
 
   Future<List<cuackdra.Product>> _fetch() async {
@@ -85,10 +100,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Future<void> _openForm([cuackdra.Product? product]) async {
     if (_categoriesError != null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'No se pudieron cargar las categorías: $_categoriesError',
+            'No se pudieron cargar las categorías. '
+            '${adminErrorMessage(_categoriesError)}',
           ),
         ),
       );
@@ -103,6 +120,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ),
       ),
     );
+    if (!mounted) return;
     if (created != null) _loadProducts();
   }
 
@@ -111,6 +129,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       await widget.client.staff.updateProduct(
         product.copyWith(published: !product.published),
       );
+      if (!mounted) return;
       _loadProducts();
     } catch (e) {
       _showError(e);
@@ -118,8 +137,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _showError(Object e) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Error: $e')));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('No se pudo actualizar el pato. ${adminErrorMessage(e)}')),
+    );
   }
 
   @override
@@ -145,88 +166,107 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ],
           ),
         ),
-        Expanded(
-          child: FutureBuilder<List<cuackdra.Product>>(
-            future: _products,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    'No se pudieron cargar los productos: ${snapshot.error}',
-                  ),
-                );
-              }
-              final products = snapshot.data ?? const [];
-              if (products.isEmpty) {
-                return const Center(child: Text('No hay productos.'));
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                itemCount: products.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) {
-                  final p = products[i];
-                  return Card(
-                    child: ListTile(
-                      leading: p.imageUrl.isNotEmpty
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                resolveServerAsset(
-                                  p.imageUrl,
-                                  widget.client.host,
-                                ),
-                                width: 48,
-                                height: 48,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => SizedBox(
-                                  width: 48,
-                                  height: 48,
-                                  child: Icon(
-                                    Icons.egg_alt,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outline,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: Icon(
-                                Icons.egg_alt,
-                                color: Theme.of(context).colorScheme.outline,
-                              ),
-                            ),
-                      title: Text(p.name),
-                      subtitle: Text(
-                        '${formatCents(p.priceCents)} · ${p.series}',
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _PublishedChip(
-                            published: p.published,
-                            onToggle: () => _togglePublished(p),
-                          ),
-                          IconButton(
-                            tooltip: 'Editar',
-                            icon: const Icon(Icons.edit_outlined),
-                            onPressed: () => _openForm(p),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+        Expanded(child: _buildList()),
+      ],
+    );
+  }
+
+  Widget _buildList() {
+    if (_products == null && _loading) {
+      return Center(
+        child: Semantics(
+          label: 'Cargando patos',
+          liveRegion: true,
+          child: CircularProgressIndicator(),
         ),
+      );
+    }
+    if (_productsError != null && _products == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'No se pudieron cargar los productos. '
+              '${adminErrorMessage(_productsError)}',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: _loadProducts,
+              child: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      );
+    }
+    final products = _products ?? const <cuackdra.Product>[];
+    if (products.isEmpty && !_loading) {
+      return const Center(child: Text('No hay productos.'));
+    }
+    return Stack(
+      children: [
+        ListView.separated(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+          itemCount: products.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (context, i) {
+            final p = products[i];
+            return Card(
+              child: ListTile(
+                leading: p.imageUrl.isNotEmpty
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(
+                          resolveServerAsset(p.imageUrl, widget.client.host),
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => SizedBox(
+                            width: 48,
+                            height: 48,
+                            child: Icon(
+                              Icons.egg_alt,
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                          ),
+                        ),
+                      )
+                    : SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(
+                          Icons.egg_alt,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                      ),
+                title: Text(p.name),
+                subtitle: Text('${formatCents(p.priceCents)} · ${p.series}'),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _PublishedChip(
+                      published: p.published,
+                      onToggle: () => _togglePublished(p),
+                    ),
+                    IconButton(
+                      tooltip: 'Editar',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _openForm(p),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        if (_loading)
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: LinearProgressIndicator(),
+          ),
       ],
     );
   }

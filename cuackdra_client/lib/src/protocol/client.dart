@@ -16,6 +16,8 @@ import 'package:cuackdra_client/src/protocol/cart/cart_view.dart' as _ixg62wox;
 import 'package:cuackdra_client/src/protocol/catalog/category.dart'
     as _ijm9jt69;
 import 'package:cuackdra_client/src/protocol/catalog/product.dart' as _igswuzk6;
+import 'package:cuackdra_client/src/protocol/catalog/product_content.dart'
+    as _iku0l4au;
 import 'package:cuackdra_client/src/protocol/catalog/product_detail.dart'
     as _iohgosv1;
 import 'package:cuackdra_client/src/protocol/catalog/product_page.dart'
@@ -226,6 +228,39 @@ class EndpointStaff extends _isc.EndpointRef {
         {},
       );
 
+  /// Returns the specs and care tips of a product, for the admin form to edit.
+  ///
+  /// Both lists come back as plain rows instead of table objects because the
+  /// form rewrites them wholesale: the ids of the previous rows are not needed,
+  /// and asking the admin to keep them would mean diffing two lists to find out
+  /// which row is new.
+  _ida.Future<_iku0l4au.ProductContent> getProductContent({
+    required int productId,
+  }) => caller.callServerEndpoint<_iku0l4au.ProductContent>(
+    'staff',
+    'getProductContent',
+    {'productId': productId},
+  );
+
+  /// Replaces the specs and care tips of a product with [content].
+  ///
+  /// Both lists are required and neither may be empty nor hold blank entries: a
+  /// product without them leaves the PDP with two empty sections, so the form
+  /// asks for both before saving and the server rejects the half-filled cases
+  /// that could arrive from another client. Rows are deleted and rewritten
+  /// rather than diffed, so the saved order is the order the admin typed.
+  _ida.Future<void> saveProductContent({
+    required int productId,
+    required _iku0l4au.ProductContent content,
+  }) => caller.callServerEndpoint<void>(
+    'staff',
+    'saveProductContent',
+    {
+      'productId': productId,
+      'content': content,
+    },
+  );
+
   /// Creates a new product row and returns it with its assigned [Product.id].
   _ida.Future<_igswuzk6.Product> createProduct(_igswuzk6.Product product) =>
       caller.callServerEndpoint<_igswuzk6.Product>(
@@ -251,21 +286,6 @@ class EndpointStaff extends _isc.EndpointRef {
     {'id': id},
   );
 
-  /// Uploads a product image to the public cloud storage under
-  /// `images/<uuid>.<extension>` using the [extension] (without dot, e.g.
-  /// `png`) and returns the URL the clients can load it from.
-  ///
-  /// The bytes travel as [ByteData] (base64 on the wire) instead of a
-  /// `List<int>`, which Serverpod would encode as a JSON array of numbers and
-  /// inflate by roughly 3.4x before it even counts against
-  /// `maxRequestSize`.
-  ///
-  /// The returned URL points at the web server (`PublicImagesRoute`), because
-  /// that is the port the public storage is served from, not the API server the
-  /// clients talk to. The host, scheme and port come from the `webServer`
-  /// config, so it stays correct behind a proxy or in a deployed environment.
-  /// With a real cloud bucket instead of the database-backed default, the
-  /// provider URL is returned, since only the provider can serve it.
   _ida.Future<String> uploadProductImage(
     _idt.ByteData bytes,
     String extension, {
@@ -362,6 +382,7 @@ class EndpointCuackAuth extends _isc.EndpointRef {
 
   /// Step 1: creates a pending account request and triggers the verification
   /// email. Returns an opaque token the client must keep for the next steps.
+  /// The password is stored only server-side, never inside the token.
   _ida.Future<String> register({
     required String email,
     required String password,
@@ -390,8 +411,8 @@ class EndpointCuackAuth extends _isc.EndpointRef {
     },
   );
 
-  /// Step 3: completes the registration with the password and the token
-  /// returned by [verifyRegistrationCode].
+  /// Step 3: completes the registration with the password stored server-side
+  /// and the token returned by [verifyRegistrationCode].
   _ida.Future<void> completeRegistration({
     required String registerToken,
     required String verificationToken,
@@ -403,6 +424,16 @@ class EndpointCuackAuth extends _isc.EndpointRef {
       'verificationToken': verificationToken,
     },
   );
+
+  /// Reenvía el código de verificación para la solicitud [registerToken],
+  /// creando una nueva account request en el Email IDP y manteniendo el token
+  /// opaco del cliente.
+  _ida.Future<void> resendRegistrationCode({required String registerToken}) =>
+      caller.callServerEndpoint<void>(
+        'cuackAuth',
+        'resendRegistrationCode',
+        {'registerToken': registerToken},
+      );
 
   _ida.Future<_iacc.AuthSuccess> login({
     required String email,
@@ -667,10 +698,6 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
   @override
   String get name => 'googleIdp';
 
-  /// Validates a Google ID token and either logs in the associated user or
-  /// creates a new user account if the Google account ID is not yet known.
-  ///
-  /// If a new user is created an associated [UserProfile] is also created.
   @override
   _ida.Future<_iacc.AuthSuccess> login({
     required String idToken,
@@ -684,13 +711,6 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
     },
   );
 
-  /// Validates a Google authorization code from the web OAuth2 PKCE flow and
-  /// either logs in the associated user or creates a new account.
-  ///
-  /// This is the web counterpart of [login], which accepts an ID token directly
-  /// (used on native platforms via the `google_sign_in` package).
-  ///
-  /// If a new user is created an associated [UserProfile] is also created.
   @override
   _ida.Future<_iacc.AuthSuccess> loginWithCode({
     required String code,
@@ -727,29 +747,6 @@ class EndpointCuackRefreshJwtTokens extends _iacc.EndpointRefreshJwtTokens {
   @override
   String get name => 'cuackRefreshJwtTokens';
 
-  /// Creates a new token pair for the given [refreshToken].
-  ///
-  /// If [refreshToken] is omitted, cookie-mode web clients fall back to the
-  /// configured HttpOnly refresh cookie. When neither source is present this
-  /// throws [RefreshTokenNotFoundException], the same public "no usable refresh
-  /// credential" exception used for unknown refresh tokens.
-  ///
-  /// Can throw the following exceptions:
-  /// -[RefreshTokenMalformedException]: refresh token is malformed and could
-  ///   not be parsed. Not expected to happen for tokens issued by the server.
-  /// -[RefreshTokenNotFoundException]: refresh token is unknown to the server.
-  ///   Either the token was deleted or generated by a different server.
-  /// -[RefreshTokenExpiredException]: refresh token has expired. Will happen
-  ///   only if it has not been used within configured `refreshTokenLifetime`.
-  /// -[RefreshTokenInvalidSecretException]: refresh token is incorrect, meaning
-  ///   it does not refer to the current secret refresh token. This indicates
-  ///   either a malfunctioning client or a malicious attempt by someone who has
-  ///   obtained the refresh token. In this case the underlying refresh token
-  ///   will be deleted, and access to it will expire fully when the last access
-  ///   token is elapsed.
-  ///
-  /// This endpoint is unauthenticated, meaning the client won't include any
-  /// authentication information with the call.
   @override
   _ida.Future<_iacc.AuthSuccess> refreshAccessToken({String? refreshToken}) =>
       caller.callServerEndpoint<_iacc.AuthSuccess>(
@@ -895,12 +892,19 @@ class EndpointFavorites extends _isc.EndpointRef {
     {},
   );
 
-  /// Adds [productId] to favorites if it is not already there, or removes it
-  /// if it is. Returns `true` if the product is now a favorite after the call.
-  _ida.Future<bool> toggle(int productId) => caller.callServerEndpoint<bool>(
+  /// Idempotent setter: adds [productId] when [favorite] is true, removes it
+  /// otherwise. Returns `true` if the product is a favorite after the call.
+  /// Repeated calls with the same value do not fail or emit duplicate events.
+  _ida.Future<bool> setFavorite(
+    int productId,
+    bool favorite,
+  ) => caller.callServerEndpoint<bool>(
     'favorites',
-    'toggle',
-    {'productId': productId},
+    'setFavorite',
+    {
+      'productId': productId,
+      'favorite': favorite,
+    },
   );
 }
 
@@ -971,6 +975,7 @@ class EndpointOrder extends _isc.EndpointRef {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) => caller.callServerEndpoint<_idcziw17.OrderDetail>(
     'order',
     'create',
@@ -986,6 +991,7 @@ class EndpointOrder extends _isc.EndpointRef {
       'billingTaxId': billingTaxId,
       'billingPostalCode': billingPostalCode,
       'billingAddress': billingAddress,
+      'idempotencyKey': idempotencyKey,
     },
   );
 

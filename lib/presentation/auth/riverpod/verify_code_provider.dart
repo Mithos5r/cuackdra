@@ -4,13 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PendingRegistration {
   final String email;
-  final String password;
   final String name;
   final String registerToken;
 
   const PendingRegistration({
     required this.email,
-    required this.password,
     required this.name,
     required this.registerToken,
   });
@@ -52,7 +50,8 @@ class VerifyCodeNotifier extends StateNotifier<VerifyCodeState> {
   VerifyCodeNotifier() : super(const VerifyCodeState());
 
   void clearError() => state = state.copyWith(error: () => null);
-  void setError() => state = state.copyWith(error: () => 'invalid');
+  void setError([String code = 'invalid']) =>
+      state = state.copyWith(error: () => code);
   void setLoading(bool value) => state = state.copyWith(loading: value);
   void markSuccess() =>
       state = state.copyWith(phase: VerifyCodePhase.success, loading: false);

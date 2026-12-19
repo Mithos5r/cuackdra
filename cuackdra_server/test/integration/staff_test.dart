@@ -190,12 +190,22 @@ void main() {
       });
 
       group('uploadProductImage', () {
+        Uint8List pngBytes([int length = 16]) => Uint8List.fromList([
+          0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+          ...List<int>.generate(length - 8, (i) => i % 256),
+        ]);
+
+        Uint8List webpBytes([int length = 1024]) => Uint8List.fromList([
+          0x52, 0x49, 0x46, 0x46,
+          0x00, 0x00, 0x00, 0x00,
+          0x57, 0x45, 0x42, 0x50,
+          ...List<int>.generate(length - 12, (i) => i % 256),
+        ]);
+
         test('stores bytes and returns the public web URL', () async {
           final builder = await adminSession();
           final session = builder.build();
-          final bytes = ByteData.sublistView(
-            Uint8List.fromList(List<int>.generate(16, (i) => i)),
-          );
+          final bytes = ByteData.sublistView(pngBytes());
 
           final url = await endpoints.staff.uploadProductImage(
             builder,
@@ -215,14 +225,13 @@ void main() {
           );
           expect(file.size, 16);
           expect(file.contentType, 'image/png');
-          expect(file.cacheControl, contains('immutable'));
+          expect(file.cacheControl, contains('public'));
+          expect(file.cacheControl, contains('max-age=86400'));
         });
 
         test('round-trips the bytes through the storage', () async {
           final builder = await adminSession();
-          final payload = Uint8List.fromList(
-            List<int>.generate(1024, (i) => i % 256),
-          );
+          final payload = webpBytes(1024);
 
           final url = await endpoints.staff.uploadProductImage(
             builder,
@@ -243,7 +252,7 @@ void main() {
           );
         });
 
-        test('rejects unsupported extensions and empty payloads', () async {
+        test('rejects unsupported extensions, empty and fake payloads', () async {
           final session = await adminSession();
 
           await expectLater(
@@ -261,6 +270,37 @@ void main() {
               'png',
             ),
             throwsA(isA<proto.CuackServerException>()),
+          );
+          // Magic bytes que no coinciden con la extensión declarada.
+          await expectLater(
+            endpoints.staff.uploadProductImage(
+              session,
+              ByteData.sublistView(
+                Uint8List.fromList(List<int>.generate(32, (i) => i)),
+              ),
+              'png',
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'invalidImage',
+              ),
+            ),
+          );
+          await expectLater(
+            endpoints.staff.uploadProductImage(
+              session,
+              ByteData.sublistView(pngBytes()),
+              'webp',
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'invalidImage',
+              ),
+            ),
           );
         });
       });
@@ -672,6 +712,172 @@ void main() {
           );
           expect(detail, isNull);
         });
+      });
+
+      group('product content', () {
+        test('getProductContent returns seeded specs and care tips', () async {
+          final session = await adminSession();
+          final content = await endpoints.staff.getProductContent(
+            session,
+            productId: 1,
+          );
+
+          expect(content.product.id, 1);
+          expect(content.specs, isNotEmpty);
+          expect(content.careTips, isNotEmpty);
+          expect(content.specs.first.label, isNotEmpty);
+          expect(content.careTips.first.tip, isNotEmpty);
+        });
+
+        test('saveProductContent replaces rows and keeps order', () async {
+          final session = await adminSession();
+          final created = await endpoints.staff.createProduct(
+            session,
+            makeProduct(published: false),
+          );
+          final productId = created.id!;
+
+          await endpoints.staff.saveProductContent(
+            session,
+            productId: productId,
+            content: proto.ProductContent(
+              product: created,
+              specs: [
+                proto.ProductSpecRow(label: '  Material  ', value: '  Goma  '),
+                proto.ProductSpecRow(label: 'Altura', value: '8 cm'),
+              ],
+              careTips: [
+                proto.CareTipRow(tip: '  Lavar con agua tibia  '),
+                proto.CareTipRow(tip: 'No usar disolventes'),
+              ],
+            ),
+          );
+
+          final saved = await endpoints.staff.getProductContent(
+            session,
+            productId: productId,
+          );
+          expect(saved.specs.map((s) => s.label), ['Material', 'Altura']);
+          expect(saved.specs.map((s) => s.value), ['Goma', '8 cm']);
+          expect(saved.careTips.map((c) => c.tip), [
+            'Lavar con agua tibia',
+            'No usar disolventes',
+          ]);
+
+          // El reemplazo es total: guardar de nuevo elimina las filas previas.
+          await endpoints.staff.saveProductContent(
+            session,
+            productId: productId,
+            content: proto.ProductContent(
+              product: created,
+              specs: [proto.ProductSpecRow(label: 'Peso', value: '90 g')],
+              careTips: [proto.CareTipRow(tip: 'Secar al aire')],
+            ),
+          );
+          final replaced = await endpoints.staff.getProductContent(
+            session,
+            productId: productId,
+          );
+          expect(replaced.specs, hasLength(1));
+          expect(replaced.specs.single.label, 'Peso');
+          expect(replaced.careTips, hasLength(1));
+          expect(replaced.careTips.single.tip, 'Secar al aire');
+        });
+
+        test('saveProductContent rejects empty or oversized content', () async {
+          final session = await adminSession();
+          final created = await endpoints.staff.createProduct(
+            session,
+            makeProduct(published: false),
+          );
+          final id = created.id!;
+
+          Future<void> save(
+            List<proto.ProductSpecRow> specs,
+            List<proto.CareTipRow> tips,
+          ) {
+            return endpoints.staff.saveProductContent(
+              session,
+              productId: id,
+              content: proto.ProductContent(
+                product: created,
+                specs: specs,
+                careTips: tips,
+              ),
+            );
+          }
+
+          await expectLater(
+            save([], [proto.CareTipRow(tip: 'x')]),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'specsRequired',
+              ),
+            ),
+          );
+          await expectLater(
+            save(
+              [proto.ProductSpecRow(label: ' ', value: 'x')],
+              [proto.CareTipRow(tip: 'x')],
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'specsInvalid',
+              ),
+            ),
+          );
+          await expectLater(
+            save(
+              [proto.ProductSpecRow(label: 'a' * 61, value: 'x')],
+              [proto.CareTipRow(tip: 'x')],
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'specsInvalid',
+              ),
+            ),
+          );
+          await expectLater(
+            save(
+              [proto.ProductSpecRow(label: 'a', value: 'x')],
+              const [],
+            ),
+            throwsA(
+              isA<proto.CuackServerException>().having(
+                (e) => e.code,
+                'code',
+                'careTipsRequired',
+              ),
+            ),
+          );
+        });
+
+        test(
+          'getProductContent rejects non-admin and unknown products',
+          () async {
+            await expectLater(
+              endpoints.staff.getProductContent(sessionBuilder, productId: 1),
+              throwsA(anything),
+            );
+            final session = await adminSession();
+            await expectLater(
+              endpoints.staff.getProductContent(session, productId: 999999),
+              throwsA(
+                isA<proto.CuackServerException>().having(
+                  (e) => e.code,
+                  'code',
+                  'productNotFound',
+                ),
+              ),
+            );
+          },
+        );
       });
 
       group('categories', () {

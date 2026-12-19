@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/app_localizations.dart';
@@ -25,29 +27,16 @@ class AuthenticatedSection extends ConsumerWidget {
     final domain = ref.watch(profileContentProvider);
 
     return domain.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, error) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.cloud_off, color: AppColors.textMuted, size: 48),
-              const SizedBox(height: 12),
-              Text(errorMessageFor(l10n, error), textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => ref.invalidate(profileContentProvider),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryContainer,
-                  foregroundColor: AppColors.textPrimary,
-                ),
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.retry),
-              ),
-            ],
-          ),
+      loading: () => Center(
+        child: Semantics(
+          label: l10n.loadingContent,
+          liveRegion: true,
+          child: const CircularProgressIndicator(),
         ),
+      ),
+      error: (_, error) => ErrorState(
+        onRetry: () => ref.invalidate(profileContentProvider),
+        message: errorMessageFor(l10n, error),
       ),
       data: (content) {
         final user = content.user;
@@ -55,7 +44,7 @@ class AuthenticatedSection extends ConsumerWidget {
         final inTransit = orders.where((o) => o.inTransit).length;
 
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             ProfileHeader(user: user),
             const SizedBox(height: 16),
@@ -130,7 +119,16 @@ class AuthenticatedSection extends ConsumerWidget {
             const PatobotBubble(),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              onPressed: () => signOut(ref),
+              onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                try {
+                  await signOut(ref);
+                } catch (e) {
+                  messenger.showSnackBar(
+                    SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+                  );
+                }
+              },
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.error,
                 side: const BorderSide(color: AppColors.errorContainer),

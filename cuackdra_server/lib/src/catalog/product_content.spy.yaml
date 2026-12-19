@@ -1,0 +1,11 @@
+# Contenido editable de un pato: sus especificaciones y sus cuidados.
+#
+# No es una tabla: agrupa las filas de `product_spec` y `care_tip` de un pato
+# concreto para que el formulario las lea y las guarde de una vez. Viaja como un
+# solo objeto porque en el formulario las dos listas son obligatorias juntas:
+# separarlas dejaría la puerta abierta a guardar medio pato.
+class: ProductContent
+fields:
+  product: Product
+  specs: List<ProductSpecRow>
+  careTips: List<CareTipRow>

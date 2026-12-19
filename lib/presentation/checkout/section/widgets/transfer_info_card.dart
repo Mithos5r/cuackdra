@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../commons/widgets/snackbars.dart';
@@ -52,7 +53,7 @@ class TransferInfoCard extends StatelessWidget {
     final trailing = _trailing(context, l10n);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         border: Border.all(
@@ -70,7 +71,7 @@ class TransferInfoCard extends StatelessWidget {
                   label,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: AppColors.outline,
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -89,7 +90,7 @@ class TransferInfoCard extends StatelessWidget {
                     caption!,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: AppColors.secondary,
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -122,10 +123,10 @@ class TransferInfoCard extends StatelessWidget {
     }
     if (badge != null) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
         decoration: BoxDecoration(
           color: AppColors.primaryContainer,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: Text(
           badge!,

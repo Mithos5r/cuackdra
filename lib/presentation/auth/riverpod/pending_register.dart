@@ -1,16 +1,9 @@
-/// Credenciales pendientes de verificación. Las almacena `AuthContent` al
-/// completar el paso 1 del registro y las consume `VerifyCodeContent` al
-/// enviar la verificación o al reenviar el código.
+/// Credenciales pendientes de verificación (token opaco; sin contraseña).
 class PendingRegistration {
   final String email;
-  final String password;
   final String name;
 
-  const PendingRegistration({
-    required this.email,
-    required this.password,
-    required this.name,
-  });
+  const PendingRegistration({required this.email, required this.name});
 }
 
 /// Fuera del arbol de providers; solo `AuthContent` escribe y `VerifyCodeContent`

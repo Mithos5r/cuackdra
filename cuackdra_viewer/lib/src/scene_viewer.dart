@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_scene/scene.dart' hide Material;
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -30,6 +30,9 @@ class SceneViewer extends StatefulWidget {
     this.hintText,
     this.foregroundColor,
     this.framingMargin = 1.25,
+    this.pauseLabel,
+    this.playLabel,
+    this.resetLabel,
   });
 
   /// De dónde sale la escena.
@@ -64,6 +67,12 @@ class SceneViewer extends StatefulWidget {
 
   /// Holgura al encuadrar el modelo. Mayor = más aire alrededor.
   final double framingMargin;
+
+  /// Etiquetas accesibles de los controles. Las aporta la app que hospeda el
+  /// visor para no fijar idioma en este paquete; `null` oculta el tooltip.
+  final String? pauseLabel;
+  final String? playLabel;
+  final String? resetLabel;
 
   @override
   State<SceneViewer> createState() => _SceneViewerState();
@@ -268,12 +277,14 @@ class _SceneViewerState extends State<SceneViewer> {
               children: [
                 _ControlButton(
                   icon: _spinning ? Icons.pause : Icons.play_arrow,
+                  label: _spinning ? widget.pauseLabel : widget.playLabel,
                   onTap: _toggleSpin,
                   foreground: foreground,
                 ),
                 const SizedBox(width: 8),
                 _ControlButton(
                   icon: Icons.refresh,
+                  label: widget.resetLabel,
                   onTap: _resetView,
                   foreground: foreground,
                 ),
@@ -359,11 +370,13 @@ class _ControlButton extends StatelessWidget {
   const _ControlButton({
     required this.icon,
     required this.onTap,
+    this.label,
     this.foreground,
   });
 
   final IconData icon;
   final VoidCallback onTap;
+  final String? label;
   final Color? foreground;
 
   @override
@@ -373,16 +386,21 @@ class _ControlButton extends StatelessWidget {
       shape: const CircleBorder(),
       child: Semantics(
         button: true,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Icon(
-              icon,
-              color: foreground ?? const Color(0xFF1A1A2E),
-              size: 20,
+        label: label,
+        child: Tooltip(
+          message: label ?? '',
+          excludeFromSemantics: label == null,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                icon,
+                color: foreground ?? const Color(0xFF1A1A2E),
+                size: 20,
+              ),
             ),
           ),
         ),

@@ -39,6 +39,11 @@
     }
   },
   "searchResultsFor": "{count} resultados para \"{query}\"",
+  "searchIdleTitle": "Encuentra a tu patito ideal",
+  "searchIdleSubtitle": "Escribe en el buscador o elige una categoría para explorar la laguna.",
+  "searchNoResultsTitle": "No encontramos patitos con esa búsqueda",
+  "searchNoResultsSubtitle": "Prueba con otras palabras o quita el filtro de categoría.",
+  "searchClearFilters": "Limpiar búsqueda",
   "@searchResultsFor": {
     "placeholders": {
       "count": {
@@ -180,6 +185,9 @@
   },
   "viewerHint": "Gira y haz zoom en 3D",
   "viewerUnavailable": "No se pudo cargar la vista 3D.",
+  "viewerPause": "Pausar rotación",
+  "viewerPlay": "Reanudar rotación",
+  "viewerReset": "Restablecer vista",
   "vipLabel": "Coleccionista VIP",
   "welcomeUser": "Hola, {name}!",
   "@welcomeUser": {
@@ -227,6 +235,7 @@
   "favoriteAdd": "Agregar a favoritos",
   "favoriteRemove": "Quitar de favoritos",
   "loading": "Cargando...",
+  "loadingContent": "Cargando contenido...",
   "retry": "Reintentar",
   "errorLoadingContent": "No se pudo cargar el contenido. Revisa tu conexión e inténtalo de nuevo.",
   "loginRequired": "Necesitas iniciar sesión para continuar.",
@@ -522,6 +531,16 @@
   "loginSubmit": "Entrar a mi Estanque",
   "registerSubmit": "Crear mi Cuenta",
   "errCheckFields": "Revisa los campos señalados antes de continuar 🐣",
+  "bootstrapErrorTitle": "No se pudo iniciar la aplicación",
+  "bootstrapErrorBody": "Revisa tu conexión e inténtalo de nuevo.",
+  "errNetwork": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+  "errServer": "El servidor no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
+  "errTooManyAttempts": "Demasiados intentos. Espera unos minutos antes de volver a intentarlo.",
+  "errEmailInUse": "Ya existe una cuenta con ese correo.",
+  "errPasswordPolicy": "La contraseña no cumple la política de seguridad.",
+  "errNotFound": "No encontramos el contenido solicitado.",
+  "errValidation": "Algunos datos no son válidos. Revísalos e inténtalo de nuevo.",
+  "errActionFailed": "No se pudo completar la acción. Inténtalo de nuevo.",
   "loginInvalid": "Correo o contraseña incorrectos.",
   "authSecureFooter": "Conexión 100% segura • Tus datos están protegidos en el nido de Cuackdra",
   "continueAsGuest": "Continuar como Invitado",
@@ -550,6 +569,9 @@
   "verifyCancel": "Cancelar y volver al registro",
   "verifySuccess": "¡Bienvenido al Club Cuackdra!",
   "verifyCodeInvalid": "El código no es válido. Revisa e inténtalo de nuevo.",
+  "verifyCodeExpired": "El código ha caducado. Solicita uno nuevo.",
+  "verifyResendSuccess": "Te hemos enviado un código nuevo.",
+  "verifyResendError": "No se pudo reenviar el código. Inténtalo de nuevo.",
 
   "pdSubtitle": "Ajustes de Cuenta",
   "securityAndPayments": "Seguridad y Contraseña",
@@ -667,10 +689,16 @@
   "coBillingPostalHint": "28014",
   "coBillingAddressLabel": "Dirección Fiscal Completa",
   "coBillingAddressHint": "Calle, número, piso y ciudad fiscal",
+  "coBillingNameRequired": "Escribe la razón social o nombre de facturación.",
+  "coBillingTaxIdRequired": "Indica el NIF, CIF o DNI de facturación.",
+  "coBillingPostalInvalid": "El código postal fiscal no es válido.",
+  "coBillingAddressRequired": "Indica la dirección fiscal completa.",
   "coPaymentTitle": "3. Método de Pago",
   "coPaymentSubtitle": "Selecciona cómo deseas abonar tu compra",
   "coPayCard": "Tarjeta / Pasarela",
   "coPayTransfer": "Transferencia IBAN",
+  "coPayCardUnavailable": "El pago con tarjeta todavía no está disponible. Usa la transferencia IBAN para completar tu pedido.",
+  "coPaymentSubtitleTransfer": "Transferencia bancaria IBAN (pago con tarjeta próximamente)",
   "coCardSecure": "Pasarela encriptada SSL 256-bit (Stripe / Redsys)",
   "coCardProtectionBadge": "Protegida",
   "coCardNumberLabel": "Número de Tarjeta",
@@ -802,5 +830,7 @@
   },
   "coViewOrders": "Ver mis pedidos",
   "coBackHome": "Volver al inicio",
-  "coSubmitEmptyCart": "Tu carrito está vacío."
+  "coSubmitEmptyCart": "Tu carrito está vacío.",
+  "coSubmitError": "No se pudo completar el pedido. Revisa tu conexión e inténtalo de nuevo.",
+  "coOrderNotFound": "No encontramos el detalle de este pedido."
 }

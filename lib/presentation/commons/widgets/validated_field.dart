@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/motion.dart';
 import '../../../l10n/app_localizations.dart';
 
 enum FieldStatus { pristine, valid, invalid }
@@ -58,47 +60,29 @@ class ValidatedField extends StatefulWidget {
 
 class _ValidatedFieldState extends State<ValidatedField> {
   final FocusNode _focusNode = FocusNode();
+  final ValueNotifier<bool> _focused = ValueNotifier<bool>(false);
 
   @override
   void initState() {
     super.initState();
-    _focusNode.addListener(() => setState(() {}));
+    _focusNode.addListener(_onFocusChanged);
   }
+
+  void _onFocusChanged() => _focused.value = _focusNode.hasFocus;
 
   @override
   void dispose() {
+    _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
+    _focused.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final focused = _focusNode.hasFocus;
     final status = widget.status;
     final showBadge = status == FieldStatus.valid && widget.badgeText != null;
     final showError = status == FieldStatus.invalid && widget.errorText != null;
-
-    BorderSide borderSide;
-    Color containerColor = AppColors.surfaceContainerLowest;
-
-    if (!widget.enabled) {
-      borderSide = const BorderSide(color: AppColors.surfaceContainerHigh);
-      containerColor = AppColors.surfaceContainerLow;
-    } else if (status == FieldStatus.valid) {
-      borderSide = BorderSide(
-        color: focused ? AppColors.primary : AppColors.emerald,
-        width: focused ? 1.6 : 1.4,
-      );
-    } else if (status == FieldStatus.invalid) {
-      borderSide = BorderSide(
-        color: focused ? AppColors.error : AppColors.error,
-        width: focused ? 1.6 : 1.4,
-      );
-    } else {
-      borderSide = focused
-          ? BorderSide(color: AppColors.primary, width: 1.6)
-          : BorderSide(color: AppColors.outlineVariant.withValues(alpha: 0.45));
-    }
 
     final statusIcon = switch (status) {
       FieldStatus.valid => Icon(
@@ -131,10 +115,10 @@ class _ValidatedFieldState extends State<ValidatedField> {
             ),
             if (showBadge)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppColors.emeraldSoft,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -158,86 +142,120 @@ class _ValidatedFieldState extends State<ValidatedField> {
           ],
         ),
         const SizedBox(height: 8),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: containerColor,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.fromBorderSide(borderSide),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A1E293B),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              if (widget.icon != null) ...[
-                const SizedBox(width: 16),
-                Icon(widget.icon, size: 20, color: AppColors.onSurfaceVariant),
-              ],
-              Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: _focusNode,
-                  enabled: widget.enabled,
-                  obscureText: widget.obscure,
-                  keyboardType: widget.keyboardType,
-                  autofillHints: widget.autofillHints,
-                  textInputAction: widget.textInputAction,
-                  style:
-                      widget.textStyle ??
-                      Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.onSurface),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: widget.hint,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: widget.icon == null ? 16 : 14,
-                      vertical: 14,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
+        // El foco solo reconstruye la caja del campo, no el TextField ni el
+        // formulario que lo contiene (CODE-B-29).
+        ValueListenableBuilder<bool>(
+          valueListenable: _focused,
+          builder: (context, focused, _) {
+            late BorderSide borderSide;
+            var containerColor = AppColors.surfaceContainerLowest;
+
+            if (!widget.enabled) {
+              borderSide = const BorderSide(color: AppColors.surfaceContainerHigh);
+              containerColor = AppColors.surfaceContainerLow;
+            } else if (status == FieldStatus.valid) {
+              borderSide = BorderSide(
+                color: focused ? AppColors.primary : AppColors.emerald,
+                width: focused ? 1.6 : 1.4,
+              );
+            } else if (status == FieldStatus.invalid) {
+              borderSide = BorderSide(color: AppColors.error, width: focused ? 1.6 : 1.4);
+            } else {
+              borderSide = focused
+                  ? BorderSide(color: AppColors.primary, width: 1.6)
+                  : BorderSide(
+                      color: AppColors.outlineVariant.withValues(alpha: 0.45),
+                    );
+            }
+
+            return AnimatedContainer(
+              duration: appMotionDuration(context, const Duration(milliseconds: 200)),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: containerColor,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.fromBorderSide(borderSide),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shadowField,
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
-                  onChanged: widget.onChanged,
-                  onSubmitted: widget.onSubmitted,
-                ),
+                ],
               ),
-              if (statusIcon != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: statusIcon,
-                ),
-              if (widget.onObscureToggle != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: IconButton(
-                    onPressed: widget.onObscureToggle,
-                    icon: Icon(
-                      widget.obscure ? Icons.visibility : Icons.visibility_off,
-                      size: 20,
-                      color: AppColors.outline,
-                    ),
-                    tooltip: AppLocalizations.of(context).showPassword,
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 40,
-                      minHeight: 40,
+              child: Row(
+                children: [
+                  if (widget.icon != null) ...[
+                    const SizedBox(width: 16),
+                    Icon(widget.icon, size: 20, color: AppColors.onSurfaceVariant),
+                  ],
+                  Expanded(
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      obscureText: widget.obscure,
+                      keyboardType: widget.keyboardType,
+                      autofillHints: widget.autofillHints,
+                      textInputAction: widget.textInputAction,
+                      style:
+                          widget.textStyle ??
+                          Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.onSurface),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: widget.hint,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: widget.icon == null ? 16 : 14,
+                          vertical: 14,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                      onChanged: widget.onChanged,
+                      onSubmitted: widget.onSubmitted,
                     ),
                   ),
-                ),
-            ],
-          ),
+                  if (statusIcon != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: statusIcon,
+                    ),
+                  if (widget.onObscureToggle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Semantics(
+                        button: true,
+                        label: AppLocalizations.of(context).showPassword,
+                        child: IconButton(
+                          onPressed: widget.onObscureToggle,
+                          icon: Icon(
+                            widget.obscure
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            size: 20,
+                            color: AppColors.outline,
+                          ),
+                          tooltip: AppLocalizations.of(context).showPassword,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 44,
+                            minHeight: 44,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
         if (showError) ...[
           const SizedBox(height: 6),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             child: Text(
               widget.errorText!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

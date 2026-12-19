@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
 import '../../core/router/app_router.dart';
+import '../../domain/order_domain.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../commons/widgets/cuackdra/screen_app_bar.dart';
 import '../commons/widgets/empty_state.dart';
 import '../commons/widgets/error_state.dart';
+import '../commons/widgets/skeleton.dart';
 import 'riverpod/orders_provider.dart';
 import 'section/widgets/order_card.dart';
 import 'section/widgets/filter_tabs.dart';
@@ -32,7 +35,7 @@ class OrdersContent extends ConsumerWidget {
         subtitle: l10n.orderHistorySubtitle,
       ),
       body: allAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(itemCount: 4, itemHeight: 140),
         error: (_, error) => ErrorState(
           onRetry: () => ref.invalidate(ordersAllProvider),
           message: errorMessageFor(l10n, error),
@@ -45,7 +48,9 @@ class OrdersContent extends ConsumerWidget {
             0,
             (sum, o) => sum + o.cuacksEarned,
           );
-          final visible = ref.watch(ordersTabProvider);
+          final visible =
+              ref.watch(ordersTabProvider).valueOrNull ??
+              const <OrderListItemDomain>[];
 
           return CustomScrollView(
             slivers: [
@@ -77,7 +82,7 @@ class OrdersContent extends ConsumerWidget {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   sliver: SliverList.separated(
                     itemCount: visible.length,
                     itemBuilder: (context, index) => OrderCard(

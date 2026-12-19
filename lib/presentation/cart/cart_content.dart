@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
+import '../../core/errors/app_error.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -10,6 +12,7 @@ import '../../presentation/profile/riverpod/profile_provider.dart';
 import '../commons/widgets/cuackdra/screen_app_bar.dart';
 import '../commons/widgets/empty_state.dart';
 import '../commons/widgets/error_state.dart';
+import '../commons/widgets/skeleton.dart';
 import 'riverpod/cart_provider.dart';
 import 'section/widgets/cart_item_card.dart';
 import 'section/widgets/checkout_bar.dart';
@@ -40,9 +43,11 @@ class CartContent extends ConsumerWidget {
         ],
       ),
       body: cartAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) =>
-            ErrorState(onRetry: () => ref.invalidate(cartViewProvider)),
+        loading: () => const SkeletonList(itemCount: 3, itemHeight: 132),
+        error: (_, error) => ErrorState(
+          onRetry: () => ref.invalidate(cartViewProvider),
+          message: errorMessageFor(l10n, error),
+        ),
         data: (cart) => cart.items.isEmpty
             ? Center(
                 child: EmptyState(
@@ -64,32 +69,41 @@ class CartContent extends ConsumerWidget {
                   ),
                 ),
               )
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  FreeShippingBanner(cart: cart),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.selectedArticles.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.textMuted,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  ...cart.items.map(
-                    (item) => Padding(
+            : ListView.builder(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                itemCount: cart.items.length + 5,
+                itemBuilder: (context, index) {
+                  if (index == 0) return FreeShippingBanner(cart: cart);
+                  if (index == 1) return const SizedBox(height: 16);
+                  if (index == 2) {
+                    return Text(
+                      l10n.selectedArticles.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    );
+                  }
+                  if (index == 3) return const SizedBox(height: 10);
+                  final itemIndex = index - 4;
+                  if (itemIndex < cart.items.length) {
+                    return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: CartItemCard(item: item),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  CartOrderSummary(cart: cart),
-                  const SizedBox(height: 16),
-                  const TrustBadges(),
-                  const SizedBox(height: 24),
-                ],
+                      child: CartItemCard(item: cart.items[itemIndex]),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 8),
+                      CartOrderSummary(cart: cart),
+                      const SizedBox(height: 16),
+                      const TrustBadges(),
+                      const SizedBox(height: 24),
+                    ],
+                  );
+                },
               ),
       ),
       bottomNavigationBar: cartAsync.valueOrNull?.items.isNotEmpty ?? false
@@ -131,8 +145,14 @@ class CartContent extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed == true) {
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
       await clearCart(ref);
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(appErrorUserMessage(l10n, e))),
+      );
     }
   }
 }

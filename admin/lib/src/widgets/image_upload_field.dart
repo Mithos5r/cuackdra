@@ -3,9 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../util/assets.dart';
+import '../util/errors.dart';
 
 /// Botón que permite elegir una imagen local (web/desktop), subirla con
 /// `staff.uploadProductImage` y devolver la URL pública vía [onUploaded].
@@ -84,16 +85,15 @@ class _ImageUploadFieldState extends State<ImageUploadField> {
         _dimensions = dimensions;
       });
       widget.onUploaded(url);
-    } on cuackdra.ServerpodClientException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo subir la imagen: ${e.message}')),
-      );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('No se pudo subir la imagen: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'No se pudo subir la imagen. ${adminErrorMessage(e)}',
+          ),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _uploading = false);

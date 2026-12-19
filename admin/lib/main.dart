@@ -1,6 +1,8 @@
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:serverpod_auth_core_flutter/serverpod_auth_core_flutter.dart'
     hide UserProfile;
@@ -97,7 +99,12 @@ class _AuthGateState extends State<_AuthGate> {
             return ShellScreen(
               client: widget.client,
               onLogout: () async {
-                await widget.client.auth.signOutDevice();
+                try {
+                  await widget.client.auth.signOutDevice();
+                } catch (_) {
+                  // `signOutDevice` limpia la sesión local en `finally`, así
+                  // que un fallo de red no debe impedir cerrar sesión.
+                }
               },
             );
           },

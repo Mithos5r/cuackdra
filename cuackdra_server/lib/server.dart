@@ -7,6 +7,8 @@ import 'src/cache_busting.dart';
 import 'src/generated/serverpod.dart' hide Order;
 import 'src/generated/protocol.dart';
 import 'src/seed/seed_data.dart';
+import 'src/web/middleware/public_assets_cors.dart';
+import 'src/web/middleware/security_headers.dart';
 import 'src/web/routes/public_images_route.dart';
 import 'src/web/routes/public_models_route.dart';
 import 'src/web/routes/root.dart';
@@ -30,6 +32,24 @@ void run(List<String> args) async {
   pod.webServer.addRoute(PublicImagesRoute(), '/images');
   // 3D models under /models/<file>, matching StaffEndpoint.uploadProductModel.
   pod.webServer.addRoute(PublicModelsRoute(), '/models');
+  // Baseline security headers for every web-server response. HSTS is emitted
+  // in HTTPS deployments (staging/production configs declare publicScheme).
+  pod.webServer.addMiddleware(
+    SecurityHeadersMiddleware(
+      hsts: pod.config.webServer?.publicScheme == 'https',
+    ).call,
+    '/',
+  );
+  // Flutter web fetches these public files cross-origin (admin/storefront run
+  // on another port/domain), so without CORS the browser blocks the response.
+  pod.webServer.addMiddleware(
+    const PublicAssetsCorsMiddleware().call,
+    '/images',
+  );
+  pod.webServer.addMiddleware(
+    const PublicAssetsCorsMiddleware().call,
+    '/models',
+  );
 
   // Cloud storage
   pod.addCloudStorage(

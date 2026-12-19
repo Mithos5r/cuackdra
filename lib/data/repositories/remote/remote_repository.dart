@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:google_sign_in/google_sign_in.dart';
@@ -63,6 +64,15 @@ class RemoteAppRepository implements AppRepository {
   ///
   /// Canal del usuario actual (favoritos/pedidos propios): solo con sesión.
   StreamSubscription<cuackdra.StoreUpdate>? _userEventsSub;
+  StreamSubscription<cuackdra.StoreUpdate>? _catalogEventsSub;
+  Timer? _catalogRetryTimer;
+  Timer? _userRetryTimer;
+  int _catalogRetryAttempt = 0;
+  int _userRetryAttempt = 0;
+
+  /// Backoff compartido por las suscripciones de eventos: 1, 2, 4… hasta 30 s.
+  Duration _retryDelay(int attempt) =>
+      Duration(seconds: math.min(30, 1 << math.min(attempt, 5)));
 
   /// Construye el client junto con el gestor de sesión Flutter, lo conecta al
   /// servidor configurado y restaura la sesión persistida.
@@ -84,11 +94,9 @@ class RemoteAppRepository implements AppRepository {
       repository._onAuthSessionChanged();
     });
 
-    // Canal público de catálogo. Best-effort: si la conexión falla o el stream
-    // muere, la app sigue funcionando con los providers que ya están poblados.
-    client.storeEvents
-        .watchCatalog()
-        .listen(repository._publishStoreUpdate, onError: (_) {});
+    // Canal público de catálogo: una sola suscripción para toda la vida del
+    // repositorio, con reconexión si la red se cae. No depende de la sesión.
+    repository._connectCatalog();
 
     // Restaura y valida la sesión persistida (best-effort: sin red devuelve
     // false sin expulsar al usuario).
@@ -111,18 +119,85 @@ class RemoteAppRepository implements AppRepository {
     _syncUserEventsSubscription();
   }
 
+  /// Abre la suscripción al catálogo público y la mantiene viva. Un error o
+  /// cierre del stream agenda un reintento con backoff exponencial.
+  void _connectCatalog() {
+    if (_catalogEventsSub != null) return;
+    _catalogRetryTimer?.cancel();
+    _catalogRetryTimer = null;
+    try {
+      _catalogEventsSub = _client.storeEvents.watchCatalog().listen(
+        (update) {
+          _catalogRetryAttempt = 0;
+          _publishStoreUpdate(update);
+        },
+        onError: (_) => _scheduleCatalogReconnect(),
+        onDone: _scheduleCatalogReconnect,
+        cancelOnError: true,
+      );
+    } catch (_) {
+      _scheduleCatalogReconnect();
+    }
+  }
+
+  void _scheduleCatalogReconnect() {
+    _catalogEventsSub?.cancel();
+    _catalogEventsSub = null;
+    if (_catalogRetryTimer != null) return;
+    final delay = _retryDelay(_catalogRetryAttempt);
+    _catalogRetryAttempt++;
+    _catalogRetryTimer = Timer(delay, () {
+      _catalogRetryTimer = null;
+      _connectCatalog();
+    });
+  }
+
   /// Mantiene la suscripción al canal del usuario alineada con la sesión: se
   /// abre cuando hay sesión y se cierra cuando no. Idempotente.
   void _syncUserEventsSubscription() {
     final authenticated = _authSessionManager.isAuthenticated;
-    if (authenticated && _userEventsSub == null) {
-      _userEventsSub = _client.storeEvents
-          .watchMyUpdates()
-          .listen(_publishStoreUpdate, onError: (_) {});
-    } else if (!authenticated) {
+    if (authenticated) {
+      _connectUserEvents();
+    } else {
+      _userRetryTimer?.cancel();
+      _userRetryTimer = null;
+      _userRetryAttempt = 0;
       _userEventsSub?.cancel();
       _userEventsSub = null;
     }
+  }
+
+  void _connectUserEvents() {
+    if (!_authSessionManager.isAuthenticated || _userEventsSub != null) return;
+    _userRetryTimer?.cancel();
+    _userRetryTimer = null;
+    try {
+      _userEventsSub = _client.storeEvents.watchMyUpdates().listen(
+        (update) {
+          _userRetryAttempt = 0;
+          _publishStoreUpdate(update);
+        },
+        onError: (_) => _scheduleUserReconnect(),
+        onDone: _scheduleUserReconnect,
+        cancelOnError: true,
+      );
+    } catch (_) {
+      _scheduleUserReconnect();
+    }
+  }
+
+  void _scheduleUserReconnect() {
+    _userEventsSub?.cancel();
+    _userEventsSub = null;
+    if (!_authSessionManager.isAuthenticated || _userRetryTimer != null) {
+      return;
+    }
+    final delay = _retryDelay(_userRetryAttempt);
+    _userRetryAttempt++;
+    _userRetryTimer = Timer(delay, () {
+      _userRetryTimer = null;
+      _connectUserEvents();
+    });
   }
 
   /// Traduce un `StoreUpdate` del client al modelo de dominio y lo difunde.
@@ -154,6 +229,13 @@ class RemoteAppRepository implements AppRepository {
   Future<void> signInAsGuest() async {
     // En modo real "Invitado" entra en la cuenta demo sembrada por
     // `admin.seed()` con datos inventados, migrando el carrito del UUID.
+    // Las credenciales llegan por --dart-define; nunca van en el bundle.
+    if (!DemoAccount.isConfigured) {
+      throw StateError(
+        'El acceso de invitado no está configurado en esta build. '
+        'Compila con --dart-define=DEMO_EMAIL=... --dart-define=DEMO_PASSWORD=...',
+      );
+    }
     final success = await login(DemoAccount.email, DemoAccount.password);
     if (!success) {
       throw StateError(
@@ -193,6 +275,7 @@ class RemoteAppRepository implements AppRepository {
       password: password,
     );
     await _client.auth.updateSignedInUser(authSuccess);
+    _syncUserEventsSubscription();
     final isNowAuthenticated = _authSessionManager.isAuthenticated;
     if (isNowAuthenticated) {
       await _mergeGuestCart();
@@ -229,11 +312,19 @@ class RemoteAppRepository implements AppRepository {
       registerToken: registerToken,
       verificationToken: verificationToken,
     );
+    _syncUserEventsSubscription();
     if (isAuthenticated) {
       await _mergeGuestCart();
       await _flushAuthEmit();
     }
     return isAuthenticated;
+  }
+
+  @override
+  Future<void> resendRegistrationCode({required String registerToken}) async {
+    await _client.cuackAuth.resendRegistrationCode(
+      registerToken: registerToken,
+    );
   }
 
   /// Migra el carrito anónimo (UUID local) al del usuario recién autenticado.
@@ -301,7 +392,9 @@ class RemoteAppRepository implements AppRepository {
 
   @override
   Future<PdpContentDomain?> getProductDetail(String productId) async {
-    final detail = await _client.catalog.getProduct(int.parse(productId));
+    final id = int.tryParse(productId);
+    if (id == null || id <= 0) return null;
+    final detail = await _client.catalog.getProduct(id);
     return detail == null ? null : _toPdp(detail);
   }
 
@@ -314,17 +407,16 @@ class RemoteAppRepository implements AppRepository {
 
   @override
   Future<void> addFavorite(String productId) async {
-    await _client.favorites.toggle(int.parse(productId));
+    final id = int.tryParse(productId);
+    if (id == null) return;
+    await _client.favorites.setFavorite(id, true);
   }
 
   @override
   Future<void> removeFavorite(String productId) async {
-    await _client.favorites.toggle(int.parse(productId));
-  }
-
-  @override
-  Future<bool> toggleFavorite(String productId) async {
-    return await _client.favorites.toggle(int.parse(productId));
+    final id = int.tryParse(productId);
+    if (id == null) return;
+    await _client.favorites.setFavorite(id, false);
   }
 
   @override
@@ -388,9 +480,11 @@ class RemoteAppRepository implements AppRepository {
 
   @override
   Future<void> addToCart(String productId, int quantity) async {
+    final id = int.tryParse(productId);
+    if (id == null || id <= 0) return;
     await _getGuestCart();
     await _client.cart.addItem(
-      productId: int.parse(productId),
+      productId: id,
       quantity: quantity,
       anonymousId: _guestCartId.id,
     );
@@ -459,6 +553,7 @@ class RemoteAppRepository implements AppRepository {
     String? billingTaxId,
     String? billingPostalCode,
     String? billingAddress,
+    String? idempotencyKey,
   }) async {
     if (!isAuthenticated) throw const SessionRequiredException();
     final detail = await _client.order.create(
@@ -473,6 +568,7 @@ class RemoteAppRepository implements AppRepository {
       billingTaxId: billingTaxId,
       billingPostalCode: billingPostalCode,
       billingAddress: billingAddress,
+      idempotencyKey: idempotencyKey,
     );
     return _toOrderDetail(detail);
   }
@@ -736,10 +832,8 @@ class RemoteAppRepository implements AppRepository {
 /// Top-level para poder testearlo sin red ni client.
 StoreEvent storeUpdateToEvent(cuackdra.StoreUpdate update) {
   final kind = switch (update.kind) {
-    cuackdra.StoreUpdateKind.catalogChanged =>
-      StoreEventKind.catalogChanged,
-    cuackdra.StoreUpdateKind.favoriteChanged =>
-      StoreEventKind.favoriteChanged,
+    cuackdra.StoreUpdateKind.catalogChanged => StoreEventKind.catalogChanged,
+    cuackdra.StoreUpdateKind.favoriteChanged => StoreEventKind.favoriteChanged,
     cuackdra.StoreUpdateKind.orderCreated => StoreEventKind.orderCreated,
     cuackdra.StoreUpdateKind.orderStatusChanged =>
       StoreEventKind.orderStatusChanged,

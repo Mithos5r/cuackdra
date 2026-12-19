@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -31,7 +31,7 @@ class CheckoutBottomBar extends StatelessWidget {
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0F000000),
+            color: AppColors.shadowBar,
             blurRadius: 24,
             offset: Offset(0, -8),
           ),
@@ -51,7 +51,7 @@ class CheckoutBottomBar extends StatelessWidget {
                     l10n.coTotalWithShipping,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: AppColors.outline,
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 0.6,
                     ),
                   ),

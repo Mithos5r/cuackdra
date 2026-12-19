@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_tokens.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
@@ -10,7 +11,7 @@ import '../commons/widgets/cuackdra/screen_app_bar.dart';
 import 'section/widgets/transfer_info_card.dart';
 
 /// Confirmación de compra tras el checkout: resumen del pedido creado e
-/// instrucciones según el método de pago (tarjeta vs transferencia IBAN).
+/// instrucciones de pago por transferencia IBAN.
 class CheckoutConfirmationContent extends StatelessWidget {
   final OrderDetailDomain? order;
 
@@ -49,9 +50,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    order.shippingInfo?.paymentMethod == 'transfer'
-                        ? l10n.coSuccessSubtitlePending(order.order.label)
-                        : l10n.coSuccessSubtitle(order.order.label),
+                    l10n.coSuccessSubtitlePending(order.order.label),
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(color: AppColors.textMuted),
@@ -63,10 +62,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
                     _deliveryRow(context, l10n),
                   ],
                   const SizedBox(height: 12),
-                  if (order.shippingInfo?.paymentMethod == 'transfer')
-                    _transferCard(context, l10n, order)
-                  else
-                    _cardPaidRow(context, l10n),
+                  _transferCard(context, l10n, order),
                   const SizedBox(height: 28),
                   FilledButton(
                     onPressed: () => context.push(
@@ -76,7 +72,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primaryContainer,
                       foregroundColor: AppColors.onPrimaryContainer,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                     ),
                     child: Text(
                       l10n.coViewOrders,
@@ -111,7 +107,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
         border: Border.all(
           color: AppColors.outlineVariant.withValues(alpha: 0.3),
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +171,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
   Widget _deliveryRow(BuildContext context, AppLocalizations l10n) {
     final shipping = this.shipping!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
@@ -205,31 +201,6 @@ class CheckoutConfirmationContent extends StatelessWidget {
     );
   }
 
-  Widget _cardPaidRow(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.mintContainer,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Text('🦆', style: TextStyle(fontSize: 20)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              l10n.coPaymentCardSuccess,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.mintText,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _transferCard(
     BuildContext context,
     AppLocalizations l10n,
@@ -238,7 +209,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
     final shipping = order.shippingInfo!;
     final concept = shipping.transferConcept(order.order.label);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
         border: Border.all(color: AppColors.secondary.withValues(alpha: 0.2)),
@@ -293,7 +264,7 @@ class CheckoutConfirmationContent extends StatelessWidget {
         const Icon(Icons.error_outline, size: 48, color: AppColors.error),
         const SizedBox(height: 12),
         Text(
-          l10n.coSubmitEmptyCart,
+          l10n.coOrderNotFound,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),

@@ -19,7 +19,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.47.x"
+          flutter-version: "3.50.x"
           channel: stable
           cache: true
 
@@ -32,6 +32,57 @@ jobs:
       - run: flutter test
         working-directory: .
 
+  admin:
+    name: Admin analyze + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.x"
+          channel: stable
+          cache: true
+
+      # Workspace: `pub get` at the root resolves the admin package too.
+      - run: flutter pub get
+        working-directory: .
+
+      - run: flutter analyze --no-pub
+        working-directory: admin
+
+      - run: flutter test
+        working-directory: admin
+
+  web-release:
+    name: Release web build enforces MOCK=false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.x"
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+        working-directory: .
+
+      # A release/profile build with MOCK=true aborts at bootstrap (SEC-09).
+      # These placeholder defines are compile-time only: no backend is contacted.
+      - name: Build storefront with real backend flags
+        run: >-
+          flutter build web --release
+          --dart-define=MOCK=false
+          --dart-define=SERVER_URL=http://localhost:8080
+          --dart-define=GOOGLE_SERVER_CLIENT_ID=ci-placeholder.apps.googleusercontent.com
+        working-directory: .
+
+      - name: Build admin web
+        run: flutter build web --release --dart-define=SERVER_URL=http://localhost:8080
+        working-directory: admin
+
   server:
     name: Server analyze + integration tests
     runs-on: ubuntu-latest
@@ -41,7 +92,9 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: <REDACTED_SECRET_VALUE>
+          # Ephemeral service container bound to localhost in CI: trust auth
+          # avoids hardcoding any password in the workflow.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: cuackdra_test
         ports:
           - 7190:5432
@@ -51,31 +104,25 @@ jobs:
           --health-timeout=5s
           --health-retries=5
 
-    env:
-      # Serverpod looks for DATABASE_* in env when passwords.yaml is absent
-      DATABASE_HOST: localhost
-      DATABASE_PORT: "7190"
-      DATABASE_NAME: cuackdra_test
-      DATABASE_USER: postgres
-      DATABASE_PASSWORD: <REDACTED_SECRET_VALUE>
-
     steps:
       - uses: actions/checkout@v4
 
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: "3.13.x"
+          sdk: "3.14.x"
 
-      - name: Create passwords.yaml for test mode
+      - name: Create ephemeral passwords.yaml for test mode
         run: |
-          cat > cuackdra_server/config/passwords.yaml <<'EOF'
-          test:
-            database: '<REDACTED_SECRET_VALUE>'
-            emailSecretHashPepper: '<REDACTED_SECRET_VALUE>'
-            jwtRefreshTokenHashPepper: '<REDACTED_SECRET_VALUE>'
-            jwtHmacSha512PrivateKey: '<REDACTED_SECRET_VALUE>'
-            googleClientSecret: '{}'
-          EOF
+          {
+            echo "test:"
+            echo "  database: '$(openssl rand -base64 32)'"
+            echo "  emailSecretHashPepper: '$(openssl rand -base64 32)'"
+            echo "  jwtRefreshTokenHashPepper: '$(openssl rand -base64 32)'"
+            echo "  jwtHmacSha512PrivateKey: '$(openssl rand -base64 32)'"
+            echo "  googleClientSecret: '{}'"
+            echo "  adminEmails: 'duck@maspato.es'"
+          } > cuackdra_server/config/passwords.yaml
+          chmod 600 cuackdra_server/config/passwords.yaml
 
       - name: Install dependencies
         run: dart pub get

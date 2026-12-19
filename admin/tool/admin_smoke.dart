@@ -89,9 +89,7 @@ Uint8List buildNoisyPng({int width = 900, int height = 900}) {
     ..add(
       _chunk(
         'IDAT',
-        Uint8List.fromList(
-          ZLibEncoder(level: 1).convert(raw),
-        ),
+        Uint8List.fromList(ZLibEncoder(level: 1).convert(raw)),
       ).takeBytes(),
     )
     ..add(_chunk('IEND', Uint8List(0)).takeBytes());
@@ -107,33 +105,54 @@ String _resolveAsset(String value, String baseUrl) {
 }
 
 Future<void> main() async {
-  const serverUrl = 'http://localhost:8080';
+  const serverUrl = String.fromEnvironment(
+    'SERVER_URL',
+    defaultValue: 'http://localhost:8080',
+  );
+  const demoEmail = String.fromEnvironment('DEMO_EMAIL');
+  const demoPassword = String.fromEnvironment('DEMO_PASSWORD');
+  if (demoEmail.isEmpty || demoPassword.isEmpty) {
+    stderr.writeln(
+      'Define DEMO_EMAIL y DEMO_PASSWORD (--dart-define o dart run -D) '
+      'con las credenciales admin del servidor.',
+    );
+    exitCode = 64;
+    return;
+  }
   final client = cuackdra.Client(serverUrl);
   final sessionManager = ClientAuthSessionManager(
-    storage: KeyValueClientAuthSuccessStorage(keyValueStorage: _MemoryStorage()),
+    storage: KeyValueClientAuthSuccessStorage(
+      keyValueStorage: _MemoryStorage(),
+    ),
   );
   client.authSessionManager = sessionManager;
   try {
     final login = await client.cuackAuth.login(
-      email: 'duck@maspato.es',
-      password: 'CuackDemo!2026',
+      email: demoEmail,
+      password: demoPassword,
     );
     await client.auth.updateSignedInUser(login);
     print('LOGIN OK (authUserId ${login.authUserId})');
 
     final categories = await client.staff.listCategories();
-    print('CATEGORIES OK: ${categories.length} (${categories.map((c) => c.name).toList()})');
+    print(
+      'CATEGORIES OK: ${categories.length} (${categories.map((c) => c.name).toList()})',
+    );
 
     final products = await client.staff.listProducts(
       page: 0,
       pageSize: 100,
       includeUnpublished: true,
     );
-    print('LIST PRODUCTS OK: ${products.totalCount} productos (incl. no publicados)');
+    print(
+      'LIST PRODUCTS OK: ${products.totalCount} productos (incl. no publicados)',
+    );
 
     final png = buildNoisyPng();
-    print('UPLOAD sending ${(png.length / 1024).toStringAsFixed(1)} KB png '
-        '(${((png.length * 4 / 3) / 1024).toStringAsFixed(1)} KB base64)');
+    print(
+      'UPLOAD sending ${(png.length / 1024).toStringAsFixed(1)} KB png '
+      '(${((png.length * 4 / 3) / 1024).toStringAsFixed(1)} KB base64)',
+    );
     final stored = await client.staff.uploadProductImage(
       ByteData.sublistView(png),
       'png',
@@ -145,9 +164,14 @@ Future<void> main() async {
     try {
       final request = await httpClient.getUrl(Uri.parse(servedUrl));
       final response = await request.close();
-      final body = await response.fold<int>(0, (sum, chunk) => sum + chunk.length);
-      print('GET OK: $servedUrl -> ${response.statusCode} '
-          '${response.headers.contentType?.mimeType}, $body bytes');
+      final body = await response.fold<int>(
+        0,
+        (sum, chunk) => sum + chunk.length,
+      );
+      print(
+        'GET OK: $servedUrl -> ${response.statusCode} '
+        '${response.headers.contentType?.mimeType}, $body bytes',
+      );
       if (response.statusCode != 200) {
         throw StateError('La imagen servida devolvió ${response.statusCode}');
       }
@@ -156,14 +180,18 @@ Future<void> main() async {
           'La imagen servida pesa $body bytes y la subida ${png.length}',
         );
       }
+      final cors = response.headers.value('access-control-allow-origin');
+      print('CORS OK: Access-Control-Allow-Origin: $cors');
+      if (cors != '*') {
+        throw StateError(
+          'La imagen servida no envía Access-Control-Allow-Origin: $cors',
+        );
+      }
     } finally {
       httpClient.close(force: true);
     }
 
-    final orders = await client.staff.listOrdersAdmin(
-      page: 0,
-      pageSize: 10,
-    );
+    final orders = await client.staff.listOrdersAdmin(page: 0, pageSize: 10);
     print('LIST ORDERS OK: ${orders.totalCount} pedidos');
 
     if (orders.items.isNotEmpty) {
@@ -173,7 +201,10 @@ Future<void> main() async {
         'ORDER DETAIL OK: ${detail?.order.label} (${detail?.items.length} items, '
         'first product: ${detail?.items.first.product?.name})',
       );
-      await client.staff.setOrderStatus(orderId, cuackdra.OrderStatus.delivered);
+      await client.staff.setOrderStatus(
+        orderId,
+        cuackdra.OrderStatus.delivered,
+      );
       final after = await client.staff.listOrdersAdmin(
         page: 0,
         pageSize: 10,

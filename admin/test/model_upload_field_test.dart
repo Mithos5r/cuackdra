@@ -6,7 +6,7 @@ import 'package:cuackdra_admin/src/widgets/model_upload_field.dart';
 import 'package:cuackdra_admin/src/widgets/product_form.dart';
 import 'package:cuackdra_client/cuackdra_client.dart' as cuackdra;
 import 'package:cuackdra_viewer/cuackdra_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// El formulario es un `SingleChildScrollView` y la sección del modelo cae por
