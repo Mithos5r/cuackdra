@@ -162,7 +162,7 @@ incluido un admin de la allowlist, saltándose contraseña, segundo factor y rat
 
 ```dart
 static const email = 'duck@maspato.es';
-static const password = 'CuackDemo!2026';
+static const password = '<DEMO_PASSWORD_REDACTED>';
 ```
 
 **Matiz importante, verificado:** el email está en la allowlist de admin **solo en

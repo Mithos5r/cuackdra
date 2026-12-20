@@ -66,3 +66,21 @@ blender_project/
 # dotenv environment variables file
 .env*
 !.env.example
+
+# Local tool data
+.codegraph/
+
+# Lockfiles (policy: do not version; regenerate locally)
+*.lock
+
+# Generated registrants (regenerate with Flutter tooling)
+**/GeneratedPluginRegistrant.*
+**/generated_plugin_registrant.*
+**/generated_plugins.cmake
+
+# Firebase local config (keep examples; regenerate with FlutterFire)
+firebase.json
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
