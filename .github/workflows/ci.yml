@@ -140,7 +140,7 @@ jobs:
             echo "  emailSecretHashPepper: '$(openssl rand -base64 32)'"
             echo "  jwtRefreshTokenHashPepper: '$(openssl rand -base64 32)'"
             echo "  jwtHmacSha512PrivateKey: '$(openssl rand -base64 32)'"
-            echo "  googleClientSecret: '{}'"
+            echo "  googleClientSecret: '{\"web\":{\"client_id\":\"ci-placeholder.apps.googleusercontent.com\",\"client_secret\":\"ci-placeholder-secret\",\"redirect_uris\":[\"http://localhost:8080/auth/google/callback\"]}}'"
             echo "  adminEmails: 'duck@maspato.es'"
           } > cuackdra_server/config/passwords.yaml
           chmod 600 cuackdra_server/config/passwords.yaml
