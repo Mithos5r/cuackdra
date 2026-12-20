@@ -126,9 +126,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
         with:
-          sdk: "3.14.0"
+          flutter-version: "3.50.x"
+          channel: stable
+          cache: true
 
       - name: Create ephemeral passwords.yaml for test mode
         run: |
@@ -144,8 +146,8 @@ jobs:
           chmod 600 cuackdra_server/config/passwords.yaml
 
       - name: Install dependencies
-        run: dart pub get
-        working-directory: cuackdra_server
+        run: flutter pub get
+        working-directory: .
 
       - name: Analyze
         run: dart analyze --fatal-infos
