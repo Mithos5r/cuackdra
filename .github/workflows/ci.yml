@@ -24,6 +24,12 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate local Firebase options from example
+        run: cp lib/firebase_options.example.dart lib/firebase_options.dart
+
+      - name: Ensure generated assets directory exists
+        run: mkdir -p flutter_scene_generated
+
       - run: flutter pub get
         working-directory: .
 
@@ -46,6 +52,12 @@ jobs:
           cache: true
 
       # Workspace: `pub get` at the root resolves the admin package too.
+      - name: Generate local Firebase options from example
+        run: cp lib/firebase_options.example.dart lib/firebase_options.dart
+
+      - name: Ensure generated assets directory exists
+        run: mkdir -p flutter_scene_generated
+
       - run: flutter pub get
         working-directory: .
 
@@ -66,6 +78,12 @@ jobs:
           flutter-version: "3.50.x"
           channel: stable
           cache: true
+
+      - name: Generate local Firebase options from example
+        run: cp lib/firebase_options.example.dart lib/firebase_options.dart
+
+      - name: Ensure generated assets directory exists
+        run: mkdir -p flutter_scene_generated
 
       - run: flutter pub get
         working-directory: .
@@ -110,7 +128,7 @@ jobs:
 
       - uses: dart-lang/setup-dart@v1
         with:
-          sdk: "3.14.x"
+          sdk: "3.14.0"
 
       - name: Create ephemeral passwords.yaml for test mode
         run: |
